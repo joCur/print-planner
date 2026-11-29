@@ -80,6 +80,40 @@ export async function updateProject({ id, project }: { id: string; project: Proj
   throw new Error(`Saving the project failed with status ${response.status}`);
 }
 
+// The upload limit is configured on the server and changes only with a restart.
+export const uploadLimitQuery = queryOptions({
+  queryKey: ["upload-limit"],
+  queryFn: async () => {
+    const response = await apiClient.api["upload-limit"].$get();
+    if (!response.ok) {
+      throw new Error(`Loading the upload limit failed with status ${response.status}`);
+    }
+    return response.json();
+  },
+  staleTime: Number.POSITIVE_INFINITY,
+});
+
+// What saving the form does to a project's image.
+export type CoverChange = { kind: "keep" } | { kind: "remove" } | { kind: "replace"; file: File };
+
+export async function changeCover(id: string, change: CoverChange) {
+  if (change.kind === "replace") {
+    const response = await apiClient.api.projects[":id"].cover.$put({
+      param: { id },
+      form: { image: change.file },
+    });
+    if (response.status !== 200) {
+      throw new Error(`Storing the image failed with status ${response.status}`);
+    }
+  }
+  if (change.kind === "remove") {
+    const response = await apiClient.api.projects[":id"].cover.$delete({ param: { id } });
+    if (response.status !== 204) {
+      throw new Error(`Removing the image failed with status ${response.status}`);
+    }
+  }
+}
+
 export async function deleteProject(id: string) {
   const response = await apiClient.api.projects[":id"].$delete({ param: { id } });
   if (response.status !== 204) {

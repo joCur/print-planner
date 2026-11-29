@@ -159,10 +159,7 @@ function Hero({
       {/* No entrance motion here: the cover may be growing out of the card that was opened. */}
       <ProjectCover
         project={project}
-        className={cn(
-          "h-[190px] w-full rounded-[24px] text-[84px] min-[720px]:h-[230px]",
-          coverMorphClass,
-        )}
+        className={cn("h-[190px] w-full rounded-[24px] min-[720px]:h-[230px]", coverMorphClass)}
       />
       <div className="grid min-w-0 motion-safe:animate-rise" style={delay(entranceDelay.hero)}>
         <StatusChips project={project} />

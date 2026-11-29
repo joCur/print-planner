@@ -76,7 +76,7 @@ export function toProject(row: ProjectRow): Project {
       row.externalModelId !== null && row.externalProfileId !== null
         ? { modelId: row.externalModelId, profileId: row.externalProfileId }
         : null,
-    hasCover: row.coverFileId !== null,
+    coverId: row.coverFileId,
     createdAt: row.createdAt.toISOString(),
   };
 }

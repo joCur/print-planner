@@ -66,7 +66,9 @@ export const projectSchema = z.object({
       profileId: z.string(),
     })
     .nullable(),
-  hasCover: z.boolean(),
+  // The stored cover image. A new image gets a new id, so its address changes with it and no browser
+  // keeps showing an older image from its cache.
+  coverId: z.uuid().nullable(),
   createdAt: z.iso.datetime(),
 });
 

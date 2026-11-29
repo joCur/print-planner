@@ -93,6 +93,20 @@
       "link": "Link",
       "linkPlaceholder": "https://"
     },
+    "cover": {
+      "title": "Bild",
+      "hint": "Erscheint auf den Karten des Projekts. Ohne Bild stehen seine Filamentfarben dafür.",
+      "drop": "Zieh ein Bild hierher oder wähl eins aus. JPEG, PNG oder WebP, bis {{size}}.",
+      "current": "Das aktuelle Bild des Projekts.",
+      "choose": "Bild auswählen",
+      "replace": "Ersetzen",
+      "remove": "Entfernen",
+      "preview": "Vorschau des Projektbilds",
+      "errors": {
+        "tooLarge": "Das Bild ist größer als {{size}}. Wähl ein kleineres.",
+        "unsupportedType": "Diese Datei ist kein JPEG-, PNG- oder WebP-Bild."
+      }
+    },
     "plates": {
       "title": "Platten",
       "hint": "Geschätzte Druckzeit und Filament pro Platte, in Druckreihenfolge.",

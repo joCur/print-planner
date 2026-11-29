@@ -30,6 +30,7 @@ const server = new Hono().route(
       Date.now,
     ),
     storage: createFileSystemStorage(config.UPLOAD_DIR),
+    uploadMaxBytes: config.UPLOAD_MAX_MB * 1024 * 1024,
     mailer:
       config.SMTP_URL && config.MAIL_FROM
         ? createSmtpMailer({ url: new URL(config.SMTP_URL), from: config.MAIL_FROM })

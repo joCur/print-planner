@@ -2,6 +2,7 @@ import type {
   HealthResponse,
   PasswordResetResponse,
   RegistrationResponse,
+  UploadLimit,
 } from "@print-planner/contracts";
 import { type Database, pingDatabase } from "@print-planner/db";
 import type { ModelSource } from "@print-planner/importers";
@@ -21,6 +22,7 @@ export function createApp({
   registrationEnabled,
   modelSource,
   storage,
+  uploadMaxBytes,
   mailer,
   now,
 }: {
@@ -28,6 +30,7 @@ export function createApp({
   registrationEnabled: boolean;
   modelSource: ModelSource;
   storage: Storage;
+  uploadMaxBytes: number;
   // Null when no SMTP server is configured; password reset by email is then unavailable.
   mailer: Mailer | null;
   // The clock rate limits and caches read; tests move it instead of waiting.
@@ -54,7 +57,8 @@ export function createApp({
         c.set("userId", current.user.id);
         await next();
       })
-      .route("/projects", createProjectRoutes(db, storage))
+      .get("/upload-limit", (c) => c.json<UploadLimit>({ maxBytes: uploadMaxBytes }))
+      .route("/projects", createProjectRoutes(db, storage, uploadMaxBytes))
       .route("/imports", createImportRoutes(db, modelSource, storage, now))
       .route("/ideas", createIdeaRoutes(db))
       .route("/queue", createQueueRoutes(db))

@@ -1,12 +1,20 @@
+import type { ProjectRequest } from "@print-planner/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { CircleAlert, Link2, PenLine } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MakerWorldImport } from "./makerworld-import.tsx";
 import { ProjectForm } from "./project-form.tsx";
-import { createProject, type ImportFallback, projectsKey } from "./projects-client.ts";
+import {
+  type CoverChange,
+  changeCover,
+  createProject,
+  type ImportFallback,
+  projectsKey,
+  updateProject,
+} from "./projects-client.ts";
 
 type Mode = "link" | "manual";
 
@@ -94,8 +102,19 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
   const [mode, setMode] = useState<Mode>("link");
   // Set when an import could not be finished; the manual form then starts with the link.
   const [fallback, setFallback] = useState<Fallback>();
+  // Set once the project exists. If its image then fails to save, saving again updates this
+  // project instead of creating a second one.
+  const created = useRef<string>(undefined);
   const save = useMutation({
-    mutationFn: createProject,
+    mutationFn: async ({ request, cover }: { request: ProjectRequest; cover: CoverChange }) => {
+      const project =
+        created.current === undefined
+          ? await createProject(request)
+          : await updateProject({ id: created.current, project: request });
+      created.current = project.id;
+      await changeCover(project.id, cover);
+      return project;
+    },
     onSuccess: async (project) => {
       await queryClient.invalidateQueries({ queryKey: projectsKey });
       await navigate({ to: "/ideas", state: { savedProjectId: project.id } });
@@ -140,7 +159,7 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
         </>
       }
       submitLabel={t("projectForm.save")}
-      onSave={(request) => save.mutate(request)}
+      onSave={(request, cover) => save.mutate({ request, cover })}
       isSaving={save.isPending}
       saveFailed={save.isError}
     />

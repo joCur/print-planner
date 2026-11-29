@@ -24,8 +24,11 @@ import { Button } from "./components/ui/button.tsx";
 import { Card } from "./components/ui/card.tsx";
 import { Input } from "./components/ui/input.tsx";
 import { Label } from "./components/ui/label.tsx";
+import { CoverPicker, type CoverValue } from "./cover-picker.tsx";
 import { formatDuration, formatGrams } from "./format.ts";
 import { cn } from "./lib/utils.ts";
+import { coverSrc } from "./project-cover.tsx";
+import type { CoverChange } from "./projects-client.ts";
 import { shake } from "./shake.ts";
 
 interface PlateRow {
@@ -115,6 +118,22 @@ function toRequest(
       grams: toNumber(filament.grams),
     })),
   };
+}
+
+function coverValue(project: Project | undefined): CoverValue {
+  return project?.coverId
+    ? { kind: "stored", src: coverSrc(project.id, project.coverId) }
+    : { kind: "none" };
+}
+
+function coverChange(cover: CoverValue, project: Project | undefined): CoverChange {
+  if (cover.kind === "chosen") {
+    return { kind: "replace", file: cover.file };
+  }
+  if (cover.kind === "none" && project?.coverId) {
+    return { kind: "remove" };
+  }
+  return { kind: "keep" };
 }
 
 function delay(ms: number): CSSProperties {
@@ -220,7 +239,8 @@ export function ProjectForm({
   // Shown between the heading and the form, such as the add page's mode switch.
   intro?: ReactNode;
   submitLabel: string;
-  onSave: (request: ProjectRequest) => void;
+  // The image is saved apart from the fields, as a change to what the project had.
+  onSave: (request: ProjectRequest, cover: CoverChange) => void;
   isSaving: boolean;
   saveFailed: boolean;
   // The id of the project whose page cancelling returns to; without one, cancelling goes to Ideas.
@@ -241,10 +261,12 @@ export function ProjectForm({
   const [link, setLink] = useState(project?.link ?? initialLink ?? "");
   const [titleMissing, setTitleMissing] = useState(false);
   const [linkInvalid, setLinkInvalid] = useState(false);
-  // An imported project's link is the MakerWorld page it came from, which the API keeps.
-  const linkEditable = project?.source !== "makerworld";
+  // An imported project keeps the MakerWorld page it came from as its link and MakerWorld's image
+  // as its cover; the API keeps both.
+  const manual = project?.source !== "makerworld";
   const [plates, setPlates] = useState(() => plateRows(project));
   const [filaments, setFilaments] = useState(() => filamentRows(project));
+  const [cover, setCover] = useState(() => coverValue(project));
 
   function updatePlate(key: string, change: Partial<PlateRow>) {
     setPlates((rows) => rows.map((row) => (row.key === key ? { ...row, ...change } : row)));
@@ -265,7 +287,7 @@ export function ProjectForm({
       }
       return;
     }
-    if (linkEditable && !projectRequestSchema.shape.link.safeParse(link).success) {
+    if (manual && !projectRequestSchema.shape.link.safeParse(link).success) {
       setLinkInvalid(true);
       const field = linkRef.current;
       if (field) {
@@ -274,7 +296,7 @@ export function ProjectForm({
       }
       return;
     }
-    onSave(toRequest(title, notes, link, plates, filaments));
+    onSave(toRequest(title, notes, link, plates, filaments), coverChange(cover, project));
   }
 
   const totalMinutes = plates.reduce((sum, plate) => sum + plateMinutes(plate), 0);
@@ -318,7 +340,7 @@ export function ProjectForm({
               </span>
             ) : null}
           </div>
-          {linkEditable ? (
+          {manual ? (
             <div className="grid gap-1.5">
               <Label htmlFor={linkId}>
                 {t("projectForm.basics.link")}{" "}
@@ -373,10 +395,24 @@ export function ProjectForm({
           </div>
         </SectionCard>
 
+        {manual ? (
+          <SectionCard
+            title={t("projectForm.cover.title")}
+            hint={t("projectForm.cover.hint")}
+            delayMs={120}
+          >
+            <CoverPicker
+              value={cover}
+              onChange={setCover}
+              filamentColors={filaments.map((filament) => filament.color)}
+            />
+          </SectionCard>
+        ) : null}
+
         <SectionCard
           title={t("projectForm.plates.title")}
           hint={t("projectForm.plates.hint")}
-          delayMs={120}
+          delayMs={180}
         >
           {plates.length > 0 ? (
             <ol className="m-0 grid list-none gap-3 p-0">
@@ -467,7 +503,7 @@ export function ProjectForm({
         <SectionCard
           title={t("projectForm.filaments.title")}
           hint={t("projectForm.filaments.hint")}
-          delayMs={180}
+          delayMs={240}
         >
           <datalist id={filamentTypesId}>
             {filamentTypeSuggestions.map((type) => (

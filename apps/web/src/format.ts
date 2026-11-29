@@ -12,3 +12,19 @@ export function formatGrams(t: TFunction, language: string, grams: number): stri
   const formatted = new Intl.NumberFormat(language, { maximumFractionDigits: 0 }).format(grams);
   return t("units.weight", { grams: formatted });
 }
+
+const megabyte = 1024 * 1024;
+
+// Small files in whole kilobytes, at least one, so a file never reads as nothing.
+export function formatFileSize(language: string, bytes: number): string {
+  if (bytes >= megabyte) {
+    return new Intl.NumberFormat(language, {
+      style: "unit",
+      unit: "megabyte",
+      maximumFractionDigits: 1,
+    }).format(bytes / megabyte);
+  }
+  return new Intl.NumberFormat(language, { style: "unit", unit: "kilobyte" }).format(
+    Math.max(1, Math.round(bytes / 1024)),
+  );
+}

@@ -48,6 +48,7 @@ export function testServices(
       now,
     ),
     storage: createFileSystemStorage(config.UPLOAD_DIR),
+    uploadMaxBytes: config.UPLOAD_MAX_MB * 1024 * 1024,
     mailer,
     now,
   };

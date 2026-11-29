@@ -93,6 +93,20 @@
       "link": "Link",
       "linkPlaceholder": "https://"
     },
+    "cover": {
+      "title": "Image",
+      "hint": "Shown on the project's cards. Without one, its filament colours stand in.",
+      "drop": "Drop an image here or choose one. JPEG, PNG or WebP, up to {{size}}.",
+      "current": "The project's current image.",
+      "choose": "Choose image",
+      "replace": "Replace",
+      "remove": "Remove",
+      "preview": "Preview of the project's image",
+      "errors": {
+        "tooLarge": "This image is larger than {{size}}. Choose a smaller one.",
+        "unsupportedType": "This file is not a JPEG, PNG or WebP image."
+      }
+    },
     "plates": {
       "title": "Plates",
       "hint": "Estimated print time and filament per plate, in printing order.",
