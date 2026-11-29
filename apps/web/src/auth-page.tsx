@@ -80,7 +80,7 @@ function Hero() {
   );
 }
 
-export function AuthPage({ mode }: { mode: Mode }) {
+export function AuthPage({ mode, importUrl }: { mode: Mode; importUrl: string | undefined }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -113,7 +113,11 @@ export function AuthPage({ mode }: { mode: Mode }) {
       return;
     }
     queryClient.removeQueries({ queryKey: sessionQuery.queryKey });
-    await navigate({ to: "/queue" });
+    if (importUrl === undefined) {
+      await navigate({ to: "/queue" });
+    } else {
+      await navigate({ to: "/import", search: { url: importUrl } });
+    }
   }
 
   useEffect(() => {
@@ -212,6 +216,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
               {t(isSignIn ? "auth.signIn.switchPrompt" : "auth.signUp.switchPrompt")}{" "}
               <Link
                 to={isSignIn ? "/sign-up" : "/sign-in"}
+                search={importUrl === undefined ? {} : { importUrl }}
                 className="rounded-[4px] font-[650] text-accent-text underline-offset-4 hover:underline"
                 data-testid="auth-switch"
               >

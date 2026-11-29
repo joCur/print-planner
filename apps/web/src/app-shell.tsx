@@ -238,7 +238,9 @@ export function AppShell() {
   // The project form's own save bar takes the bottom of the screen on phones.
   const matchRoute = useMatchRoute();
   const onProjectForm = Boolean(
-    matchRoute({ to: "/add" }) || matchRoute({ to: "/projects/$projectId/edit" }),
+    matchRoute({ to: "/add" }) ||
+      matchRoute({ to: "/import" }) ||
+      matchRoute({ to: "/projects/$projectId/edit" }),
   );
 
   return (

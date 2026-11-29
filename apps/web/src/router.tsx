@@ -25,41 +25,69 @@ interface RouterContext {
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({ component: Outlet });
 
-async function redirectSignedInUsers({ context }: { context: RouterContext }) {
+interface AuthSearch {
+  // The text of an import link opened while signed out; the import continues after signing in.
+  importUrl?: string;
+}
+
+function validateAuthSearch(search: Record<string, unknown>): AuthSearch {
+  return typeof search.importUrl === "string" ? { importUrl: search.importUrl } : {};
+}
+
+async function redirectSignedInUsers({
+  context,
+  search,
+}: {
+  context: RouterContext;
+  search: AuthSearch;
+}) {
   const session = await context.queryClient.ensureQueryData(sessionQuery);
   if (session) {
-    throw redirect({ to: "/queue" });
+    throw search.importUrl === undefined
+      ? redirect({ to: "/queue" })
+      : redirect({ to: "/import", search: { url: search.importUrl } });
   }
 }
 
 const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/sign-in",
+  validateSearch: validateAuthSearch,
   beforeLoad: redirectSignedInUsers,
   loader: ({ context }) => context.queryClient.ensureQueryData(registrationQuery),
-  component: () => <AuthPage mode="sign-in" />,
+  component: function SignInRoute() {
+    return <AuthPage mode="sign-in" importUrl={signInRoute.useSearch().importUrl} />;
+  },
 });
 
 const signUpRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/sign-up",
-  beforeLoad: async ({ context }) => {
-    await redirectSignedInUsers({ context });
+  validateSearch: validateAuthSearch,
+  beforeLoad: async ({ context, search }) => {
+    await redirectSignedInUsers({ context, search });
     const registration = await context.queryClient.ensureQueryData(registrationQuery);
     if (!registration.enabled) {
-      throw redirect({ to: "/sign-in" });
+      throw redirect({ to: "/sign-in", search });
     }
   },
-  component: () => <AuthPage mode="sign-up" />,
+  component: function SignUpRoute() {
+    return <AuthPage mode="sign-up" importUrl={signUpRoute.useSearch().importUrl} />;
+  },
 });
 
 const appRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "app",
-  beforeLoad: async ({ context }) => {
+  beforeLoad: async ({ context, location }) => {
     const session = await context.queryClient.ensureQueryData(sessionQuery);
     if (!session) {
-      throw redirect({ to: "/sign-in" });
+      const { search } = location;
+      const importUrl =
+        location.pathname === "/import" && "url" in search && typeof search.url === "string"
+          ? search.url
+          : undefined;
+      throw redirect({ to: "/sign-in", search: importUrl === undefined ? {} : { importUrl } });
     }
     const settings = await context.queryClient.ensureQueryData(settingsQuery);
     await applyLanguage(settings.language);
@@ -103,6 +131,21 @@ const addProjectRoute = createRoute({
   component: AddProjectPage,
 });
 
+interface ImportSearch {
+  url?: string;
+}
+
+const importRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/import",
+  validateSearch: (search: Record<string, unknown>): ImportSearch =>
+    typeof search.url === "string" ? { url: search.url } : {},
+  component: function ImportRoute() {
+    const { url } = importRoute.useSearch();
+    return <AddProjectPage key={url} sharedText={url ?? ""} />;
+  },
+});
+
 const editProjectRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/projects/$projectId/edit",
@@ -126,6 +169,7 @@ const routeTree = rootRoute.addChildren([
     queueRoute,
     printedRoute,
     addProjectRoute,
+    importRoute,
     editProjectRoute,
     settingsRoute,
   ]),

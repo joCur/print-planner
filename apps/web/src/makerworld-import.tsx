@@ -7,7 +7,7 @@ import {
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, CircleAlert, Link2 } from "lucide-react";
-import { type CSSProperties, type FormEvent, useId, useRef, useState } from "react";
+import { type CSSProperties, type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./components/ui/button.tsx";
 import { Card } from "./components/ui/card.tsx";
@@ -311,12 +311,18 @@ const failureMessages = {
   profile_not_found: "addProject.link.errors.modelNotFound",
 } as const satisfies Record<Exclude<ImportFailure, ImportFallback>, string>;
 
-export function MakerWorldImport({ onFallback }: { onFallback: OnFallback }) {
+export function MakerWorldImport({
+  initialUrl,
+  onFallback,
+}: {
+  initialUrl: string | undefined;
+  onFallback: OnFallback;
+}) {
   const { t } = useTranslation();
   const urlId = useId();
   const errorId = useId();
   const urlRef = useRef<HTMLInputElement>(null);
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initialUrl ?? "");
   const load = useMutation({
     mutationFn: previewImport,
     onSuccess: (result, submittedUrl) => {
@@ -330,6 +336,17 @@ export function MakerWorldImport({ onFallback }: { onFallback: OnFallback }) {
       }
     },
   });
+
+  // Strict mode runs effects twice; one link must load once, not count twice against the limit.
+  const startedInitial = useRef(false);
+  const startLoad = load.mutate;
+  useEffect(() => {
+    if (!initialUrl || startedInitial.current) {
+      return;
+    }
+    startedInitial.current = true;
+    startLoad(initialUrl);
+  }, [initialUrl, startLoad]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
