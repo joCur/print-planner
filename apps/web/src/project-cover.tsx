@@ -2,8 +2,8 @@ import type { Project } from "@print-planner/contracts";
 import type { CSSProperties } from "react";
 import { cn } from "./lib/utils.ts";
 
-// Projects without filaments get a graphite cover, so the placeholder never looks like a colour choice.
-const neutralColor = "#3a3b40";
+// Projects without filaments get a neutral forest-grey cover, so the placeholder never looks like a colour choice.
+const neutralColor = "#4f585e";
 
 function isLight(hex: string): boolean {
   const value = Number.parseInt(hex.slice(1), 16);
@@ -33,6 +33,7 @@ function PlaceholderCover({
         className,
       )}
       style={{ "--cover": base } as CSSProperties}
+      data-cover=""
       aria-hidden="true"
     >
       {title.trim().charAt(0)}
@@ -51,6 +52,7 @@ export function ProjectCover({ project, className }: { project: Project; classNa
         loading="lazy"
         decoding="async"
         className={cn("block w-full bg-surface-2 object-cover", className)}
+        data-cover=""
         data-testid="project-cover-image"
       />
     );

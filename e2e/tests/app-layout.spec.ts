@@ -1,0 +1,78 @@
+import { randomUUID } from "node:crypto";
+import { expect, type Page, test } from "@playwright/test";
+
+async function signUp(page: Page) {
+  await page.goto("/sign-up");
+  await page.getByTestId("email-input").fill(`user-${randomUUID()}@example.com`);
+  await page.getByTestId("password-input").fill("correct horse battery");
+  await page.getByTestId("auth-submit").click();
+  await expect(page.getByTestId("app-shell")).toBeVisible();
+}
+
+// The queue is set up through the API; creating and queuing projects has its own tests.
+async function queueByApi(page: Page, title: string, quantity: number) {
+  const created = await page.request.post("/api/projects", { data: { title } });
+  expect(created.status()).toBe(201);
+  const { id } = (await created.json()) as { id: string };
+  const queued = await page.request.post(`/api/projects/${id}/jobs`, { data: { quantity } });
+  expect(queued.status()).toBe(201);
+}
+
+async function expectNoHorizontalScroll(page: Page) {
+  // A string, because the end-to-end project has no DOM types.
+  const overflow = await page.evaluate<number>(
+    "document.documentElement.scrollWidth - document.documentElement.clientWidth",
+  );
+  expect(overflow).toBe(0);
+}
+
+const longTitle = "Articulated dragon with an extremely long name that keeps going and going";
+
+test("no page scrolls sideways on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/sign-in");
+  await expect(page.getByTestId("auth-form")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  await signUp(page);
+  await queueByApi(page, longTitle, 2);
+  await page.goto("/queue");
+  await page.getByTestId("queue-job-start").first().click();
+  await expect(page.getByTestId("queue-job-printing")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  await page.getByTestId("queue-job-finish").click();
+  // The toast confirms the server saved it; leaving earlier would cancel the request.
+  await expect(page.getByTestId("toast")).toBeVisible();
+  await page.goto("/printed");
+  await expect(page.getByTestId("printed-job")).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  const idea = await page.request.post("/api/projects", { data: { title: longTitle } });
+  expect(idea.status()).toBe(201);
+  await page.goto("/ideas");
+  await expect(page.getByTestId("idea-card").first()).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  for (const path of ["/add", "/settings"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  }
+});
+
+test("the desktop sidebar stays in place while the content scrolls", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await signUp(page);
+  await queueByApi(page, "Cable clip", 12);
+  await page.goto("/queue");
+  await expect(page.getByTestId("queue-job")).toHaveCount(12);
+  const addButton = page.getByTestId("add-project");
+  const top = async () => (await addButton.boundingBox())?.y;
+  const before = await top();
+
+  await page.mouse.wheel(0, 2000);
+  await expect.poll(() => page.evaluate<number>("window.scrollY")).toBeGreaterThan(0);
+
+  expect(await top()).toBe(before);
+});

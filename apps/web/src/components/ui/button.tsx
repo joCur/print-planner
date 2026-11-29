@@ -14,7 +14,7 @@ const buttonVariants = cva(
         destructive:
           "bg-danger-soft text-destructive hover:bg-[color-mix(in_srgb,var(--pp-danger)_20%,transparent)]",
         ghost: "bg-transparent text-ink-2 hover:bg-surface-2 hover:text-foreground",
-        // For actions repeated on every row, so one yellow primary button per screen stays possible.
+        // For actions repeated on every row, so one accent primary button per screen stays possible.
         tint: "bg-accent-soft text-accent-text hover:bg-[color-mix(in_srgb,var(--pp-accent)_22%,transparent)]",
       },
       size: {

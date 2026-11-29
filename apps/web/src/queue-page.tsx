@@ -26,6 +26,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AreaPage } from "./area-page.tsx";
+import { burstFrom, coverIn, flyToArea, projectColor, projectColors } from "./celebrate.ts";
 import { Button } from "./components/ui/button.tsx";
 import {
   DropdownMenu,
@@ -33,8 +34,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./components/ui/dropdown-menu.tsx";
+import { useCountUp } from "./count-up.ts";
 import { formatDuration } from "./format.ts";
 import { cn } from "./lib/utils.ts";
+import { PrintLoop, restartPrintLoop } from "./print-loop.tsx";
 import { ProjectCover } from "./project-cover.tsx";
 import { ProjectMeta } from "./project-meta.tsx";
 import {
@@ -52,11 +55,6 @@ import { useUndoToast } from "./toasts.tsx";
 const cardEase = [0.2, 0.8, 0.2, 1] as const;
 const cardExit = { opacity: 0, scale: 0.95, transition: { duration: 0.24, ease: cardEase } };
 const cardLayout = { layout: { duration: 0.32, ease: cardEase } };
-
-// One stripe period of the 45-degree tape measured along the strip (18 px × √2), so the moving
-// tape repeats without a seam. Set inline because the tape utility's background shorthand would
-// otherwise reset it.
-const tapeTile = { backgroundSize: "25.5px 100%" } satisfies CSSProperties;
 
 // The stats line rises right after the title; cards follow one after another, capped after eight.
 const statsDelay = { "--delay": 60 } as CSSProperties;
@@ -274,16 +272,22 @@ function JobActions({
       {job.status === "in_progress" ? (
         <>
           <span
-            className="mr-1.5 inline-flex h-6 items-center gap-1.5 rounded-full bg-primary px-2.5 font-[650] text-[12px] text-primary-foreground"
+            className="mr-1.5 inline-flex h-6 items-center gap-1.5 rounded-full bg-accent-soft px-2.5 font-[650] text-[12px] text-accent-text"
             data-testid="queue-job-printing"
           >
-            <span
-              className="size-[7px] rounded-full bg-current motion-safe:animate-pulse-dot"
-              aria-hidden="true"
+            <PrintLoop
+              kind="chip"
+              colors={["currentColor"]}
+              loopKey={`job-${job.id}`}
+              className="w-[17px]"
             />
             {t("queue.printing")}
           </span>
-          <Button size="sm" onClick={() => actions.onStatus("done")} data-testid="queue-job-finish">
+          <Button
+            size="sm"
+            onClick={(event) => actions.onStatus("done", event.currentTarget)}
+            data-testid="queue-job-finish"
+          >
             <Check aria-hidden="true" />
             {t("queue.finish")}
           </Button>
@@ -292,7 +296,7 @@ function JobActions({
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => actions.onStatus("in_progress")}
+          onClick={() => actions.onStatus("in_progress", null)}
           data-testid="queue-job-start"
         >
           <Play aria-hidden="true" />
@@ -303,8 +307,8 @@ function JobActions({
         job={job}
         isFirst={isFirst}
         onMoveToTop={actions.onMoveToTop}
-        onMarkDone={() => actions.onStatus("done")}
-        onNotStarted={() => actions.onStatus("queued")}
+        onMarkDone={() => actions.onStatus("done", null)}
+        onNotStarted={() => actions.onStatus("queued", null)}
         onRemove={actions.onRemove}
       />
     </div>
@@ -312,7 +316,8 @@ function JobActions({
 }
 
 type JobCardActions = {
-  onStatus: (status: JobStatusChange["status"]) => void;
+  // The pressed button, when there is one on screen, is where a finished print bursts from.
+  onStatus: (status: JobStatusChange["status"], button: HTMLElement | null) => void;
   onMoveToTop: () => void;
   onRemove: () => void;
 };
@@ -379,7 +384,7 @@ function JobCard({
           "relative grid items-center gap-3.5 rounded-xl bg-card p-3 shadow-[var(--pp-shadow),inset_0_0_0_1px_var(--pp-line)] transition-[background-color,box-shadow] duration-200 motion-safe:animate-rise min-[720px]:flex min-[720px]:gap-4 min-[720px]:p-3.5",
           sortable ? "grid-cols-[auto_auto_minmax(0,1fr)]" : "grid-cols-[auto_minmax(0,1fr)]",
           printing &&
-            "bg-[linear-gradient(180deg,color-mix(in_srgb,var(--pp-accent)_7%,var(--pp-surface)),var(--pp-surface)_70%)] shadow-[var(--pp-shadow),inset_0_0_0_1px_color-mix(in_srgb,var(--pp-accent)_45%,transparent)]",
+            "bg-[linear-gradient(120deg,color-mix(in_srgb,var(--pp-accent)_13%,var(--pp-surface))_0%,var(--pp-surface)_55%)] shadow-[0_14px_34px_-18px_color-mix(in_srgb,var(--pp-accent)_70%,transparent),var(--pp-shadow),inset_0_0_0_1.5px_color-mix(in_srgb,var(--pp-accent)_50%,transparent)]",
           drag.isDragging && "z-10 shadow-[var(--pp-shadow-pop),inset_0_0_0_1px_var(--pp-line)]",
         )}
         style={{
@@ -388,20 +393,11 @@ function JobCard({
           transition: drag.transition,
         }}
       >
-        {printing ? (
-          <>
-            <span
-              className="tape absolute inset-x-[18px] top-0 h-1 rounded-b-[4px] motion-safe:animate-tape"
-              style={tapeTile}
-              aria-hidden="true"
-            />
-            {justStarted ? (
-              <span
-                className="pointer-events-none absolute inset-0 rounded-xl motion-safe:animate-flash"
-                aria-hidden="true"
-              />
-            ) : null}
-          </>
+        {printing && justStarted ? (
+          <span
+            className="pointer-events-none absolute inset-0 rounded-xl motion-safe:animate-flash"
+            aria-hidden="true"
+          />
         ) : null}
         {sortable ? (
           <button
@@ -454,10 +450,10 @@ export function QueuePage() {
   const { t } = useTranslation();
   const { data: jobs } = useSuspenseQuery(queueQuery);
   const copies = copyNumbers(jobs);
-  const totalMinutes = jobs.reduce((sum, job) => sum + job.project.totalMinutes, 0);
+  const totalMinutes = useCountUp(jobs.reduce((sum, job) => sum + job.project.totalMinutes, 0));
   const moveJob = useMoveJob();
   const changeJob = useChangeJob();
-  // Only a job started on this visit flashes; jobs already printing on load just show their tape.
+  // Only a job started on this visit flashes; jobs already printing on load are just highlighted.
   const [startedId, setStartedId] = useState<string>();
   // A single job has nowhere to go, so dragging only exists for two or more.
   const sortable = jobs.length > 1;
@@ -521,9 +517,18 @@ export function QueuePage() {
                       copy={copies.get(job.id)}
                       justStarted={job.id === startedId}
                       actions={{
-                        onStatus: (next) => {
+                        onStatus: (next, button) => {
                           if (next === "in_progress") {
                             setStartedId(job.id);
+                            restartPrintLoop(`job-${job.id}`);
+                          }
+                          if (next === "done") {
+                            burstFrom(button, projectColors(job.project.filaments));
+                            flyToArea(
+                              coverIn(document.querySelector(`[data-job-id="${job.id}"]`)),
+                              "printed",
+                              projectColor(job.project.filaments),
+                            );
                           }
                           changeJob.change(job.id, next);
                         },

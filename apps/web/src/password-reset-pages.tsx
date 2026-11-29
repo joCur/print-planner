@@ -5,7 +5,7 @@ import { ArrowRight, Check, type LucideIcon, MailCheck } from "lucide-react";
 import { type FormEvent, type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { authClient, sessionQuery } from "./auth-client.ts";
-import { delay, Hero, maxPasswordLength, minPasswordLength } from "./auth-page.tsx";
+import { delay, maxPasswordLength, minPasswordLength } from "./auth-page.tsx";
 import { Wordmark } from "./brand.tsx";
 import { Button } from "./components/ui/button.tsx";
 import { Card } from "./components/ui/card.tsx";
@@ -24,34 +24,31 @@ function PasswordResetLayout({
   const { t } = useTranslation();
   return (
     <main className="grid min-h-dvh place-items-center px-4 py-8">
-      <div className="grid w-full max-w-[980px] items-center gap-7 min-[900px]:grid-cols-[400px_minmax(0,1fr)] min-[900px]:gap-14">
-        <div className="grid w-full max-w-[400px] gap-[22px] justify-self-center">
-          <span className="motion-safe:animate-rise">
-            <Wordmark />
-          </span>
-          <div className="motion-safe:animate-rise" style={delay(60)}>
-            <h1 className="m-0 font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em]">
-              {title}
-            </h1>
-            <p className="m-0 mt-2 text-ink-2">{subtitle}</p>
-          </div>
-          <Card className="p-[22px] motion-safe:animate-rise" style={delay(120)}>
-            {children}
-          </Card>
-          <p
-            className="m-0 text-center text-[14px] text-ink-2 motion-safe:animate-rise"
-            style={delay(180)}
-          >
-            <Link
-              to="/sign-in"
-              className="rounded-[4px] font-[650] text-accent-text underline-offset-4 hover:underline"
-              data-testid="back-to-sign-in"
-            >
-              {t("auth.backToSignIn")}
-            </Link>
-          </p>
+      <div className="grid w-full max-w-[400px] gap-[22px]">
+        <span className="motion-safe:animate-rise">
+          <Wordmark />
+        </span>
+        <div className="motion-safe:animate-rise" style={delay(60)}>
+          <h1 className="m-0 font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em]">
+            {title}
+          </h1>
+          <p className="m-0 mt-2 text-ink-2">{subtitle}</p>
         </div>
-        <Hero />
+        <Card className="p-[22px] motion-safe:animate-rise" style={delay(120)}>
+          {children}
+        </Card>
+        <p
+          className="m-0 text-center text-[14px] text-ink-2 motion-safe:animate-rise"
+          style={delay(180)}
+        >
+          <Link
+            to="/sign-in"
+            className="rounded-[4px] font-[650] text-accent-text underline-offset-4 hover:underline"
+            data-testid="back-to-sign-in"
+          >
+            {t("auth.backToSignIn")}
+          </Link>
+        </p>
       </div>
     </main>
   );

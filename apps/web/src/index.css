@@ -3,25 +3,25 @@
 @import "@fontsource-variable/bricolage-grotesque/opsz.css";
 @import "@fontsource-variable/figtree";
 
-/* "Workshop": graphite surfaces, safety yellow from construction tape as the only accent. Dark is the primary theme. */
+/* "Moss", after the Everforest editor theme: forest surfaces, warm text and one moss-green accent.
+   Dark is the primary theme. */
 :root {
-  --pp-accent: #ffd60a;
-  /* The accent as text on light backgrounds, where plain yellow is unreadable. */
-  --pp-accent-deep: #7a5c00;
+  --pp-accent: #a7c080;
+  /* The accent as text on light backgrounds, where the plain accent is too pale to read. */
+  --pp-accent-deep: #4f6b2e;
 
-  --pp-bg: #0e0f11;
-  --pp-surface: #16171a;
-  --pp-surface-2: #1e1f23;
-  --pp-surface-3: #2a2b30;
+  --pp-bg: #1e2326;
+  --pp-surface: #272e33;
+  --pp-surface-2: #2e383c;
+  --pp-surface-3: #374145;
   --pp-line: rgb(255 255 255 / 0.07);
   --pp-line-strong: rgb(255 255 255 / 0.13);
-  --pp-ink: #f3f2ed;
-  --pp-ink-2: #a5a59e;
-  --pp-ink-3: #6f6f6a;
-  --pp-on-accent: #121212;
+  --pp-ink: #d3c6aa;
+  --pp-ink-2: #9da9a0;
+  --pp-ink-3: #7a8478;
+  --pp-on-accent: #1e2326;
   --pp-accent-text: var(--pp-accent);
   --pp-accent-soft: color-mix(in srgb, var(--pp-accent) 13%, transparent);
-  --pp-tape-dark: #141414;
   --pp-ok: #5fd394;
   --pp-ok-soft: rgb(95 211 148 / 0.12);
   --pp-danger: #ff6d5e;
@@ -30,9 +30,11 @@
   --pp-shadow: 0 1px 0 rgb(255 255 255 / 0.035) inset, 0 10px 30px rgb(0 0 0 / 0.35);
   --pp-shadow-pop: 0 20px 60px rgb(0 0 0 / 0.55);
   /* Toasts stay a dark pill in both themes. */
-  --pp-toast: #2c2d32;
-  --pp-toast-ink: #f3f2ed;
-  --pp-glass: rgb(22 23 26 / 0.78);
+  --pp-toast: #374145;
+  --pp-toast-ink: #d3c6aa;
+  --pp-glass: rgb(39 46 51 / 0.8);
+  /* The outline of each printed layer in the print loop. */
+  --pp-layer-edge: rgb(255 255 255 / 0.12);
   --pp-scrim: rgb(5 5 6 / 0.6);
   color-scheme: dark;
 
@@ -63,15 +65,15 @@
 
 @media (prefers-color-scheme: light) {
   :root {
-    --pp-bg: #f2f2ee;
-    --pp-surface: #ffffff;
-    --pp-surface-2: #f0f0eb;
-    --pp-surface-3: #e5e5df;
+    --pp-bg: #efebd4;
+    --pp-surface: #fdf6e3;
+    --pp-surface-2: #f4f0d9;
+    --pp-surface-3: #e6e2cc;
     --pp-line: rgb(20 20 20 / 0.08);
     --pp-line-strong: rgb(20 20 20 / 0.15);
-    --pp-ink: #151515;
-    --pp-ink-2: #5d5d57;
-    --pp-ink-3: #8b8b84;
+    --pp-ink: #2f3b40;
+    --pp-ink-2: #5c6a72;
+    --pp-ink-3: #939f91;
     --pp-accent-text: var(--pp-accent-deep);
     --pp-accent-soft: color-mix(in srgb, var(--pp-accent) 22%, transparent);
     --pp-ok: #1d8a4f;
@@ -81,8 +83,10 @@
     --pp-dot: rgb(20 20 20 / 0.09);
     --pp-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 30px rgb(0 0 0 / 0.06);
     --pp-shadow-pop: 0 24px 60px rgb(0 0 0 / 0.18);
-    --pp-toast: #1b1b1d;
-    --pp-glass: rgb(255 255 255 / 0.8);
+    --pp-toast: #2f3b40;
+    --pp-toast-ink: #fdf6e3;
+    --pp-glass: rgb(253 246 227 / 0.82);
+    --pp-layer-edge: rgb(0 0 0 / 0.14);
     --pp-scrim: rgb(20 20 20 / 0.32);
     color-scheme: light;
   }
@@ -138,12 +142,7 @@
   --animate-rise-highlight:
     rise 460ms var(--pp-ease) calc(var(--delay, 0) * 1ms) both,
     highlight 1800ms var(--pp-ease) calc(var(--delay, 0) * 1ms + 300ms) both;
-  --animate-lay: lay 420ms var(--pp-spring) calc(var(--delay, 0) * 1ms) both;
-  --animate-glide: glide 2.4s var(--pp-ease) 1.2s infinite alternate;
-  --animate-tape: tape 1s linear infinite;
-  --animate-pulse-dot: pulse-dot 1.4s var(--pp-ease) infinite;
   --animate-flash: flash 900ms var(--pp-ease);
-  --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-pop: pop 320ms var(--pp-spring) both;
   --animate-toast-in: toast-in 340ms var(--pp-spring) both;
   --animate-drain: drain linear both;
@@ -154,7 +153,7 @@
       transform: translateY(12px);
     }
   }
-  /* A just-saved card is outlined in yellow, then settles into the normal card shadow. */
+  /* A just-saved card is outlined in the accent colour, then settles into the normal card shadow. */
   @keyframes highlight {
     from {
       box-shadow:
@@ -169,40 +168,11 @@
       transform: translateX(-12px);
     }
   }
-  @keyframes lay {
-    from {
-      opacity: 0;
-      transform: translateY(-22px) scaleX(0.7);
-    }
-  }
-  /* One stripe period along the strip, so the loop has no visible seam. */
-  @keyframes tape {
-    to {
-      background-position: 25.5px 0;
-    }
-  }
-  @keyframes pulse-dot {
-    0% {
-      box-shadow: 0 0 0 0 currentColor;
-    }
-    70%,
-    100% {
-      box-shadow: 0 0 0 6px transparent;
-    }
-  }
   @keyframes flash {
     from {
       box-shadow:
         inset 0 0 0 2px var(--pp-accent),
         0 0 0 5px var(--pp-accent-soft);
-    }
-  }
-  @keyframes shimmer {
-    from {
-      background-position: 100% 0;
-    }
-    to {
-      background-position: -100% 0;
     }
   }
   @keyframes pop {
@@ -222,28 +192,22 @@
       transform: scaleX(0);
     }
   }
-  @keyframes glide {
-    from {
-      transform: translateX(-70px);
-    }
-    to {
-      transform: translateX(70px);
-    }
-  }
 }
 
 @layer base {
   * {
     @apply border-border;
   }
+  /* Pulling past the top or bottom must not rubber-band the whole screen with its tab bar. */
   html {
     -webkit-text-size-adjust: 100%;
+    overscroll-behavior-y: none;
   }
   body {
     @apply min-h-dvh bg-background font-sans text-[15px] text-foreground leading-normal antialiased;
     font-variant-numeric: tabular-nums;
   }
-  /* The build plate: a fine dot grid that fades out downward, with a faint yellow glow top right. */
+  /* The build plate: a fine dot grid that fades out downward, with a faint accent glow top right. */
   body::after {
     content: "";
     position: fixed;
@@ -269,12 +233,51 @@
   }
 }
 
-@utility tape {
-  background: repeating-linear-gradient(
-    -45deg,
-    var(--pp-accent) 0 9px,
-    var(--pp-tape-dark) 9px 18px
-  );
+/* The parts of the print loop's printer; the layers carry their own filament colours. */
+@layer components {
+  .pp-loop-frame {
+    fill: var(--pp-surface-2);
+    stroke: var(--pp-line-strong);
+  }
+  .pp-loop-rail {
+    fill: var(--pp-surface-3);
+    stroke: var(--pp-line-strong);
+  }
+  .pp-loop-bed {
+    fill: var(--pp-surface-3);
+  }
+  .pp-loop-carriage {
+    fill: var(--pp-surface-3);
+    stroke: var(--pp-line-strong);
+    stroke-width: 1.2;
+  }
+  .pp-loop-tube {
+    fill: none;
+    stroke: var(--pp-ink-3);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+  }
+  .pp-loop-heater {
+    fill: var(--pp-ink-3);
+  }
+  .pp-loop-nozzle {
+    fill: var(--pp-ink-2);
+  }
+  .pp-loop-led,
+  .pp-loop-spark {
+    fill: var(--pp-accent);
+  }
+  .pp-loop-layer {
+    stroke: var(--pp-layer-edge);
+    stroke-width: 0.8;
+  }
+  .pp-loop-highlight {
+    fill: #fff;
+    opacity: 0.3;
+  }
+  .pp-loop-tip-bare {
+    fill: var(--pp-ink);
+  }
 }
 
 /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion has to win over every component's own animation and transition. */

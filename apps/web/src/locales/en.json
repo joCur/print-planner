@@ -48,8 +48,7 @@
       "doneText": "Sign in with your new password. Other devices are signed out.",
       "invalidLink": "This link has expired or was already used.",
       "requestNew": "Request a new link"
-    },
-    "heroTape": "NOW PRINTING"
+    }
   },
   "nav": {
     "label": "Areas",
@@ -242,6 +241,10 @@
         "modelNotFound": "MakerWorld has no public model behind this link.",
         "loadFailed": "The model could not be loaded. Please try again.",
         "saveFailed": "The project could not be added. Please try again."
+      },
+      "loading": {
+        "title": "Fetching the model from MakerWorld …",
+        "text": "Title, picture and every print profile."
       }
     },
     "fallback": {
@@ -272,5 +275,16 @@
   "toast": {
     "undo": "Undo",
     "undoFailed": "Undoing did not work. The lists show what is saved."
+  },
+  "summary": {
+    "title": "Planned print time",
+    "jobs_one": "{{count}} job",
+    "jobs_other": "{{count}} jobs",
+    "printing_one": "1 print running",
+    "printing_other": "{{count}} prints running"
+  },
+  "loading": {
+    "title": "Loading …",
+    "text": "One moment, the nozzle is already warm."
   }
 }

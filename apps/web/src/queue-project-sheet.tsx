@@ -2,8 +2,9 @@ import { maxQueueQuantity, type Project } from "@print-planner/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ListPlus, Minus, Plus } from "lucide-react";
 import { motion } from "motion/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { coverIn, flyToArea, projectColor } from "./celebrate.ts";
 import { Button } from "./components/ui/button.tsx";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./components/ui/sheet.tsx";
 import { formatDuration } from "./format.ts";
@@ -18,9 +19,11 @@ function QuantityForm({ project, onDone }: { project: Project; onDone: () => voi
   const queryClient = useQueryClient();
   const showUndo = useUndoToast();
   const [quantity, setQuantity] = useState(1);
+  const heading = useRef<HTMLDivElement>(null);
   const queue = useMutation({
     mutationFn: queueProject,
     onSuccess: async (jobs) => {
+      flyToArea(coverIn(heading.current), "queue", projectColor(project.filaments));
       onDone();
       showUndo(t("queueSheet.toast.queued", { count: jobs.length }), () =>
         removeJobs(jobs.map((job) => job.id)),
@@ -31,7 +34,7 @@ function QuantityForm({ project, onDone }: { project: Project; onDone: () => voi
 
   return (
     <>
-      <div className="flex items-center gap-3">
+      <div ref={heading} className="flex items-center gap-3">
         <ProjectCover project={project} className="size-14 flex-none rounded-[14px] text-[24px]" />
         <div className="grid min-w-0 gap-0.5">
           <SheetTitle className="truncate">{t("queueSheet.title")}</SheetTitle>
