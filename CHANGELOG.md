@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.0](https://github.com/joCur/print-planner/compare/v1.3.0...v1.4.0) (2026-11-29)
+
+
+### Features
+
+* attach a sliced 3MF to a project ([#86](https://github.com/joCur/print-planner/issues/86)) ([ea2311b](https://github.com/joCur/print-planner/commit/ea2311b4d7e45f0584d22e5ebf1feec0c699c9f3)), closes [#16](https://github.com/joCur/print-planner/issues/16)
+
+
+### Bug Fixes
+
+* **web:** show the empty state on the Ideas page when there are no ideas ([#90](https://github.com/joCur/print-planner/issues/90)) ([c6fd89a](https://github.com/joCur/print-planner/commit/c6fd89a511908f8d69ee29d42ae29f26634ed1f1)), closes [#88](https://github.com/joCur/print-planner/issues/88)
+
 ## [1.3.0](https://github.com/joCur/print-planner/compare/v1.2.0...v1.3.0) (2026-11-29)
 
 
