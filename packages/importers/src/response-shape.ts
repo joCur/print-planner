@@ -45,7 +45,6 @@ export function responseShape(value: unknown): ResponseShape {
 
 export type ShapeDifference =
   | { path: string; change: "removed"; recorded: ValueKind[] }
-  | { path: string; change: "added"; live: ValueKind[] }
   | { path: string; change: "retyped"; recorded: ValueKind[]; live: ValueKind[] };
 
 function sorted(kinds: Set<ValueKind>): ValueKind[] {
@@ -56,8 +55,9 @@ function sameKinds(a: Set<ValueKind>, b: Set<ValueKind>): boolean {
   return a.size === b.size && [...a].every((kind) => b.has(kind));
 }
 
-// Paths below a removed or added path are left out: they follow from the parent and would only
-// bury it.
+// Only fields the importer may rely on count: a recorded path that is missing or holds other
+// kinds. New paths are left out, because MakerWorld adding data breaks nothing. Paths below a
+// removed path are left out too: they follow from the parent and would only bury it.
 export function compareShapes(recorded: unknown, live: unknown): ShapeDifference[] {
   const recordedShape = responseShape(recorded);
   const liveShape = responseShape(live);
@@ -66,24 +66,16 @@ export function compareShapes(recorded: unknown, live: unknown): ShapeDifference
   const belowReported = (path: string): boolean =>
     reported.some((parent) => path.startsWith(`${parent}.`) || path.startsWith(`${parent}[]`));
 
-  const paths = [...new Set([...recordedShape.keys(), ...liveShape.keys()])].toSorted();
-  for (const path of paths) {
+  const byPath = [...recordedShape].toSorted(([a], [b]) => (a < b ? -1 : 1));
+  for (const [path, recordedKinds] of byPath) {
     if (belowReported(path)) {
       continue;
     }
-    const recordedKinds = recordedShape.get(path);
     const liveKinds = liveShape.get(path);
-    if (liveKinds === undefined && recordedKinds !== undefined) {
+    if (liveKinds === undefined) {
       differences.push({ path, change: "removed", recorded: sorted(recordedKinds) });
       reported.push(path);
-    } else if (recordedKinds === undefined && liveKinds !== undefined) {
-      differences.push({ path, change: "added", live: sorted(liveKinds) });
-      reported.push(path);
-    } else if (
-      recordedKinds !== undefined &&
-      liveKinds !== undefined &&
-      !sameKinds(recordedKinds, liveKinds)
-    ) {
+    } else if (!sameKinds(recordedKinds, liveKinds)) {
       differences.push({
         path,
         change: "retyped",
