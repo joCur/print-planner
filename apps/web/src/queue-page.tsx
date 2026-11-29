@@ -8,6 +8,7 @@ import {
   Check,
   Ellipsis,
   Play,
+  Trash2,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, useState } from "react";
@@ -24,7 +25,13 @@ import { formatDuration } from "./format.ts";
 import { cn } from "./lib/utils.ts";
 import { PlaceholderCover } from "./project-cover.tsx";
 import { ProjectMeta } from "./project-meta.tsx";
-import { changeJobStatus, projectsKey, queueQuery, reorderQueue } from "./projects-client.ts";
+import {
+  changeJobStatus,
+  projectsKey,
+  queueQuery,
+  removeJob,
+  reorderQueue,
+} from "./projects-client.ts";
 
 const cardEase = [0.2, 0.8, 0.2, 1] as const;
 const cardExit = { opacity: 0, scale: 0.95, transition: { duration: 0.24, ease: cardEase } };
@@ -120,28 +127,37 @@ function useMoveJob() {
   };
 }
 
-// A started job changes in place and a done one leaves at once; the server's answer then
-// refreshes the queue, Ideas and Printed.
-function useChangeStatus() {
+// A started job changes in place and a done or removed one leaves at once; the server's answer
+// then refreshes the queue, Ideas and Printed.
+function useChangeJob() {
   const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: projectsKey });
   const change = useMutation({
     scope: queueScope,
     mutationFn: changeJobStatus,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: projectsKey }),
+    onSettled: refresh,
   });
+  const remove = useMutation({ scope: queueScope, mutationFn: removeJob, onSettled: refresh });
+  const show = (update: (jobs: Job[]) => Job[]) => {
+    void queryClient.cancelQueries({ queryKey: queueQuery.queryKey });
+    queryClient.setQueryData(queueQuery.queryKey, (jobs) =>
+      jobs === undefined ? jobs : update(jobs),
+    );
+  };
   return {
-    change: (id: string, status: JobStatusChange["status"]) => {
-      void queryClient.cancelQueries({ queryKey: queueQuery.queryKey });
-      queryClient.setQueryData(queueQuery.queryKey, (jobs) =>
-        jobs === undefined
-          ? jobs
-          : status === "done"
-            ? jobs.filter((job) => job.id !== id)
-            : jobs.map((job) => (job.id === id ? { ...job, status } : job)),
+    change: (id: string, status: QueueStatusChange) => {
+      show((jobs) =>
+        status === "done"
+          ? jobs.filter((job) => job.id !== id)
+          : jobs.map((job) => (job.id === id ? { ...job, status } : job)),
       );
       change.mutate({ id, status });
     },
-    failed: change.isError,
+    remove: (id: string) => {
+      show((jobs) => jobs.filter((job) => job.id !== id));
+      remove.mutate(id);
+    },
+    failed: change.isError || remove.isError,
   };
 }
 
@@ -150,17 +166,15 @@ function JobMenu({
   isFirst,
   onMoveToTop,
   onMarkDone,
+  onRemove,
 }: {
   job: Job;
   isFirst: boolean;
   onMoveToTop: () => void;
   onMarkDone: () => void;
+  onRemove: () => void;
 }) {
   const { t } = useTranslation();
-  // A printing job at the top has nothing to offer yet, so it gets no menu.
-  if (isFirst && job.status !== "queued") {
-    return null;
-  }
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -186,6 +200,10 @@ function JobMenu({
             {t("queue.markDone")}
           </DropdownMenuItem>
         ) : null}
+        <DropdownMenuItem variant="destructive" onSelect={onRemove} data-testid="queue-job-remove">
+          <Trash2 aria-hidden="true" />
+          {t("queue.remove")}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -236,14 +254,19 @@ function JobActions({
         isFirst={isFirst}
         onMoveToTop={actions.onMoveToTop}
         onMarkDone={() => actions.onStatus("done")}
+        onRemove={actions.onRemove}
       />
     </div>
   );
 }
 
+// Sending a job back to the queue happens in Printed, not here.
+type QueueStatusChange = Exclude<JobStatusChange["status"], "queued">;
+
 type JobCardActions = {
-  onStatus: (status: JobStatusChange["status"]) => void;
+  onStatus: (status: QueueStatusChange) => void;
   onMoveToTop: () => void;
+  onRemove: () => void;
 };
 
 function MoveButtons({
@@ -387,7 +410,7 @@ export function QueuePage() {
   const totalMinutes = jobs.reduce((sum, job) => sum + job.project.totalMinutes, 0);
   const [sortMode, setSortMode] = useState(false);
   const moveJob = useMoveJob();
-  const status = useChangeStatus();
+  const changeJob = useChangeJob();
   // Only a job started on this visit flashes; jobs already printing on load just show their tape.
   const [startedId, setStartedId] = useState<string>();
   // A single job has nowhere to go, so sorting only exists for two or more.
@@ -422,7 +445,7 @@ export function QueuePage() {
               {t("queue.reorderFailed")}
             </p>
           ) : null}
-          {status.failed ? (
+          {changeJob.failed ? (
             <p role="alert" className="m-0 mb-3 font-semibold text-[13px] text-destructive">
               {t("queue.statusFailed")}
             </p>
@@ -441,9 +464,10 @@ export function QueuePage() {
                       if (next === "in_progress") {
                         setStartedId(job.id);
                       }
-                      status.change(job.id, next);
+                      changeJob.change(job.id, next);
                     },
                     onMoveToTop: () => moveJob.moveToTop(index),
+                    onRemove: () => changeJob.remove(job.id),
                   }}
                   sorting={
                     sorting
