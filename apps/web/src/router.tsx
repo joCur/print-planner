@@ -8,7 +8,7 @@ import {
 } from "@tanstack/react-router";
 import { AppShell } from "./app-shell.tsx";
 import { AreaPage } from "./area-page.tsx";
-import { sessionQuery } from "./auth-client.ts";
+import { registrationQuery, sessionQuery } from "./auth-client.ts";
 import { AuthPage } from "./auth-page.tsx";
 
 interface RouterContext {
@@ -28,13 +28,20 @@ const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/sign-in",
   beforeLoad: redirectSignedInUsers,
+  loader: ({ context }) => context.queryClient.ensureQueryData(registrationQuery),
   component: () => <AuthPage mode="sign-in" />,
 });
 
 const signUpRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/sign-up",
-  beforeLoad: redirectSignedInUsers,
+  beforeLoad: async ({ context }) => {
+    await redirectSignedInUsers({ context });
+    const registration = await context.queryClient.ensureQueryData(registrationQuery);
+    if (!registration.enabled) {
+      throw redirect({ to: "/sign-in" });
+    }
+  },
   component: () => <AuthPage mode="sign-up" />,
 });
 
