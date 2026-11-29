@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ProjectForm } from "./project-form.tsx";
-import { projectQuery, projectsQuery, updateProject } from "./projects-client.ts";
+import { projectQuery, projectsKey, updateProject } from "./projects-client.ts";
 
 const editRoute = getRouteApi("/app/projects/$projectId/edit");
 
@@ -15,8 +15,7 @@ export function EditProjectPage() {
   const save = useMutation({
     mutationFn: updateProject,
     onSuccess: async (saved) => {
-      // The list key prefixes the project's own key, so this refreshes both.
-      await queryClient.invalidateQueries({ queryKey: projectsQuery.queryKey });
+      await queryClient.invalidateQueries({ queryKey: projectsKey });
       await navigate({ to: "/ideas", state: { savedProjectId: saved.id } });
     },
   });

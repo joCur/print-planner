@@ -1,7 +1,7 @@
 import type { Project } from "@print-planner/contracts";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { Clock, Ellipsis, Layers, Pencil, Trash2, Weight } from "lucide-react";
+import { Ellipsis, ListPlus, Pencil, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,10 +14,11 @@ import {
   DropdownMenuTrigger,
 } from "./components/ui/dropdown-menu.tsx";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./components/ui/sheet.tsx";
-import { formatDuration, formatGrams } from "./format.ts";
 import { cn } from "./lib/utils.ts";
 import { PlaceholderCover } from "./project-cover.tsx";
-import { deleteProject, projectsQuery } from "./projects-client.ts";
+import { ProjectMeta } from "./project-meta.tsx";
+import { deleteProject, ideasQuery, projectsKey } from "./projects-client.ts";
+import { QueueProjectSheet } from "./queue-project-sheet.tsx";
 
 const cardEase = [0.2, 0.8, 0.2, 1] as const;
 const cardExit = { opacity: 0, scale: 0.95, transition: { duration: 0.24, ease: cardEase } };
@@ -30,21 +31,6 @@ function cardDelay(index: number): CSSProperties {
   return {
     "--delay": cardStagger.first + Math.min(index, cardStagger.cappedAfter) * cardStagger.step,
   } as CSSProperties;
-}
-
-function Swatches({ colors }: { colors: string[] }) {
-  return (
-    <span className="flex" aria-hidden="true">
-      {colors.map((color, index) => (
-        <span
-          // biome-ignore lint/suspicious/noArrayIndexKey: colours can repeat within a project and the list is never reordered.
-          key={index}
-          className="-ml-1 size-3.5 rounded-full shadow-[0_0_0_2px_var(--pp-surface)] first:ml-0"
-          style={{ background: color }}
-        />
-      ))}
-    </span>
-  );
 }
 
 function CardMenu({ project, onDelete }: { project: Project; onDelete: () => void }) {
@@ -95,7 +81,7 @@ function DeleteProjectSheet({
     mutationFn: deleteProject,
     onSuccess: async () => {
       onClose();
-      await queryClient.invalidateQueries({ queryKey: projectsQuery.queryKey });
+      await queryClient.invalidateQueries({ queryKey: projectsKey });
     },
   });
 
@@ -146,15 +132,16 @@ function IdeaCard({
   project,
   highlighted,
   index,
+  onQueue,
   onDelete,
 }: {
   project: Project;
   highlighted: boolean;
   index: number;
+  onQueue: () => void;
   onDelete: () => void;
 }) {
-  const { t, i18n } = useTranslation();
-  const grams = project.plates.reduce((sum, plate) => sum + plate.filamentGrams, 0);
+  const { t } = useTranslation();
   return (
     // The list item carries the layout and exit motion; the card inside keeps its CSS entrance.
     <motion.li
@@ -183,7 +170,7 @@ function IdeaCard({
             {t(`project.source.${project.source}`)}
           </span>
         </div>
-        <div className="grid content-start gap-2 p-3.5 min-[560px]:p-4">
+        <div className="flex flex-col gap-2 p-3.5 min-[560px]:p-4">
           <div className="flex items-start justify-between gap-2">
             <h2
               className="m-0 line-clamp-2 font-[650] text-[15.5px] leading-snug"
@@ -193,33 +180,17 @@ function IdeaCard({
             </h2>
             <CardMenu project={project} onDelete={onDelete} />
           </div>
-          <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
-            {project.plates.length > 0 ? (
-              <>
-                <span
-                  className="inline-flex items-center gap-1"
-                  data-testid="idea-total-time"
-                  data-total-minutes={project.totalMinutes}
-                >
-                  <Clock className="size-3.5" aria-hidden="true" />
-                  {formatDuration(t, project.totalMinutes)}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Layers className="size-3.5" aria-hidden="true" />
-                  {t("project.plateCount", { count: project.plates.length })}
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <Weight className="size-3.5" aria-hidden="true" />
-                  {formatGrams(t, i18n.language, grams)}
-                </span>
-              </>
-            ) : (
-              <span>{t("project.noEstimate")}</span>
-            )}
-            {project.filaments.length > 0 ? (
-              <Swatches colors={project.filaments.map((filament) => filament.color)} />
-            ) : null}
-          </p>
+          <ProjectMeta project={project} timeTestId="idea-total-time" />
+          <Button
+            variant="tint"
+            size="sm"
+            className="mt-auto self-start"
+            onClick={onQueue}
+            data-testid="idea-queue"
+          >
+            <ListPlus aria-hidden="true" />
+            {t("queueSheet.open")}
+          </Button>
         </div>
       </div>
     </motion.li>
@@ -227,9 +198,10 @@ function IdeaCard({
 }
 
 export function IdeasPage() {
-  const { data: projects } = useSuspenseQuery(projectsQuery);
+  const { data: projects } = useSuspenseQuery(ideasQuery);
   const savedProjectId = useRouterState({ select: (state) => state.location.state.savedProjectId });
   const [deleting, setDeleting] = useState<Project>();
+  const [queuing, setQueuing] = useState<Project>();
 
   return (
     <AreaPage area="ideas">
@@ -245,12 +217,14 @@ export function IdeasPage() {
                 project={project}
                 index={index}
                 highlighted={project.id === savedProjectId}
+                onQueue={() => setQueuing(project)}
                 onDelete={() => setDeleting(project)}
               />
             ))}
           </AnimatePresence>
         </ul>
       )}
+      <QueueProjectSheet project={queuing} onClose={() => setQueuing(undefined)} />
       <DeleteProjectSheet project={deleting} onClose={() => setDeleting(undefined)} />
     </AreaPage>
   );

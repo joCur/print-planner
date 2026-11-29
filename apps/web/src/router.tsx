@@ -13,7 +13,8 @@ import { registrationQuery, sessionQuery } from "./auth-client.ts";
 import { AuthPage } from "./auth-page.tsx";
 import { EditProjectPage } from "./edit-project-page.tsx";
 import { IdeasPage } from "./ideas-page.tsx";
-import { projectQuery, projectsQuery } from "./projects-client.ts";
+import { ideasQuery, projectQuery, queueQuery } from "./projects-client.ts";
+import { QueuePage } from "./queue-page.tsx";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -73,14 +74,15 @@ const indexRoute = createRoute({
 const ideasRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/ideas",
-  loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery),
+  loader: ({ context }) => context.queryClient.ensureQueryData(ideasQuery),
   component: IdeasPage,
 });
 
 const queueRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/queue",
-  component: () => <AreaPage area="queue" />,
+  loader: ({ context }) => context.queryClient.ensureQueryData(queueQuery),
+  component: QueuePage,
 });
 
 const printedRoute = createRoute({

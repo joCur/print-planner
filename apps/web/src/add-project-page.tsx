@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { ProjectForm } from "./project-form.tsx";
-import { createProject, projectsQuery } from "./projects-client.ts";
+import { createProject, projectsKey } from "./projects-client.ts";
 
 export function AddProjectPage() {
   const { t } = useTranslation();
@@ -11,7 +11,7 @@ export function AddProjectPage() {
   const save = useMutation({
     mutationFn: createProject,
     onSuccess: async (project) => {
-      await queryClient.invalidateQueries({ queryKey: projectsQuery.queryKey });
+      await queryClient.invalidateQueries({ queryKey: projectsKey });
       await navigate({ to: "/ideas", state: { savedProjectId: project.id } });
     },
   });

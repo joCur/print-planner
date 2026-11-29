@@ -124,5 +124,21 @@
       "confirm": "Löschen",
       "failed": "Das Projekt konnte nicht gelöscht werden. Bitte versuche es noch einmal."
     }
+  },
+  "queueSheet": {
+    "open": "Einreihen",
+    "title": "Projekt einreihen",
+    "quantity": "Anzahl",
+    "decrease": "Ein Exemplar weniger",
+    "increase": "Ein Exemplar mehr",
+    "sum": "{{quantity}} × {{each}} = {{total}}",
+    "confirm_one": "{{count}} Auftrag einreihen",
+    "confirm_other": "{{count}} Aufträge einreihen",
+    "failed": "Das Projekt konnte nicht eingereiht werden. Bitte versuche es noch einmal."
+  },
+  "queue": {
+    "stats_one": "{{count}} Auftrag · {{duration}} Druckzeit",
+    "stats_other": "{{count}} Aufträge · {{duration}} Druckzeit",
+    "copy": "{{number}} von {{count}}"
   }
 }
