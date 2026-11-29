@@ -102,3 +102,42 @@ test("an order that could not be saved is taken back", async ({ page }) => {
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(titles).toHaveText(["A", "B"]);
 });
+
+test("the arrows move a job one place and the order stays after reloading", async ({ page }) => {
+  const titles = await openQueue(page, ["A", "B", "C"]);
+
+  let saved = queueSaved(page);
+  await job(page, "A").getByTestId("queue-job-move-down").click();
+  await expect(titles).toHaveText(["B", "A", "C"]);
+  expect((await saved).status()).toBe(200);
+
+  saved = queueSaved(page);
+  await job(page, "C").getByTestId("queue-job-move-up").click();
+  await expect(titles).toHaveText(["B", "C", "A"]);
+  expect((await saved).status()).toBe(200);
+
+  await page.reload();
+  await expect(titles).toHaveText(["B", "C", "A"]);
+});
+
+test("the first job cannot move up and the last cannot move down", async ({ page }) => {
+  await openQueue(page, ["A", "B", "C"]);
+
+  await expect(job(page, "A").getByTestId("queue-job-move-up")).toHaveCount(0);
+  await expect(job(page, "A").getByTestId("queue-job-move-down")).toHaveCount(1);
+  await expect(job(page, "B").getByTestId("queue-job-move-up")).toHaveCount(1);
+  await expect(job(page, "B").getByTestId("queue-job-move-down")).toHaveCount(1);
+  await expect(job(page, "C").getByTestId("queue-job-move-up")).toHaveCount(1);
+  await expect(job(page, "C").getByTestId("queue-job-move-down")).toHaveCount(0);
+});
+
+test("a move by arrow that could not be saved is taken back", async ({ page }) => {
+  const titles = await openQueue(page, ["A", "B"]);
+  await page.route("**/api/queue", (route) =>
+    route.request().method() === "PUT" ? route.fulfill({ status: 500 }) : route.continue(),
+  );
+
+  await job(page, "A").getByTestId("queue-job-move-down").click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(titles).toHaveText(["A", "B"]);
+});

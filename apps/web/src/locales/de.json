@@ -167,6 +167,11 @@
     "stats_one": "{{count}} Auftrag · {{duration}} Druckzeit",
     "stats_other": "{{count}} Aufträge · {{duration}} Druckzeit",
     "copy": "{{number}} von {{count}}",
+    "columns": {
+      "position": "#",
+      "project": "Projekt",
+      "actions": "Aktionen"
+    },
     "drag": {
       "handle": "{{title}} ziehen, um die Reihenfolge zu ändern",
       "instructions": "Um einen Auftrag zu verschieben, drück auf seinem Griff Leertaste oder Enter, verschieb ihn mit den Pfeiltasten und drück dann wieder Leertaste oder Enter zum Ablegen oder Escape zum Abbrechen.",
@@ -182,6 +187,8 @@
     "finish": "Fertig",
     "menu": "Aktionen für {{title}}",
     "moveToTop": "Ganz nach oben",
+    "moveUp": "{{title}} nach oben",
+    "moveDown": "{{title}} nach unten",
     "markDone": "Als fertig markieren",
     "notStarted": "Doch noch nicht gestartet",
     "statusFailed": "Der Auftrag wurde nicht aktualisiert. Versuch es noch einmal.",
