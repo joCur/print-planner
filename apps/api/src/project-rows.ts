@@ -21,13 +21,14 @@ export async function insertPlatesAndFilaments(
   }
 }
 
-export function coverKey(userId: string, fileId: string): string {
+export function fileKey(userId: string, fileId: string): string {
   return `${userId}/${fileId}`;
 }
 
 export const projectDetails = {
   plates: { orderBy: (row, { asc }) => [asc(row.position)] },
   filaments: { orderBy: (row, { asc }) => [asc(row.position)] },
+  threemfFile: { columns: { name: true, size: true } },
 } satisfies NonNullable<
   NonNullable<Parameters<Database["query"]["project"]["findMany"]>[0]>["with"]
 >;
@@ -77,6 +78,7 @@ export function toProject(row: ProjectRow): Project {
         ? { modelId: row.externalModelId, profileId: row.externalProfileId }
         : null,
     coverId: row.coverFileId,
+    threemf: row.threemfFile,
     createdAt: row.createdAt.toISOString(),
   };
 }

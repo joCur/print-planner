@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, TriangleAlert } from "lucide-react";
+import { Check, Info, TriangleAlert } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,6 +7,8 @@ import { Toaster, toast } from "sonner";
 import { projectsKey } from "./projects-client.ts";
 
 const undoWindowMs = 4200;
+// A notice explains something, so it stays long enough to be read.
+const noticeMs = 8000;
 
 // The tab bar holds the bottom of the screen below the large layout, so toasts sit above it there.
 const largeLayout = "(min-width: 1024px)";
@@ -121,5 +123,20 @@ export function useUndoToast() {
         </ToastCard>
       ),
       { duration: undoWindowMs },
+    );
+}
+
+// Tells the user something about a change the server has saved that needs no undo.
+export function useNoticeToast() {
+  return (message: string) =>
+    toast.custom(
+      () => (
+        <ToastCard
+          icon={<Info className="size-5 flex-none text-primary" aria-hidden="true" />}
+          message={message}
+          testId="toast-notice"
+        />
+      ),
+      { duration: noticeMs },
     );
 }

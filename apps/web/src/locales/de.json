@@ -207,6 +207,30 @@
       "toIdeas": "Zu den Ideen"
     }
   },
+  "threemf": {
+    "title": "3MF-Datei",
+    "formHint": "Eine aus Bambu Studio exportierte geslicte Datei (.gcode.3mf) bringt ihre Druckzeiten und ihren Filamentverbrauch mit. Sie ersetzen dann die Platten und Filamente unten.",
+    "drop": "Zieh eine 3MF hierher oder wähl eine aus, bis {{size}}.",
+    "none": "Noch keine 3MF angehängt. Eine aus Bambu Studio exportierte geslicte Datei (.gcode.3mf) ersetzt die Schätzung durch ihre Druckzeiten und ihren Filamentverbrauch.",
+    "choose": "3MF auswählen",
+    "attach": "3MF anhängen",
+    "replace": "Ersetzen",
+    "remove": "Entfernen",
+    "download": "Herunterladen",
+    "uploading": "Wird hochgeladen …",
+    "sliced": "Die Platten und Filamente kommen jetzt aus dieser Datei.",
+    "unsliced": "Diese Datei enthält keine Slicing-Daten, deshalb bleibt die Schätzung, wie sie war. Für Druckzeiten exportier die geslicte Datei aus Bambu Studio (.gcode.3mf) und häng diese an.",
+    "errors": {
+      "tooLarge": "Die Datei ist größer als {{size}}. Wähl eine kleinere.",
+      "notThreemf": "Diese Datei ist keine 3MF.",
+      "sliceDataTooLarge": "Die Slicing-Daten dieser Datei sind zu groß zum Lesen.",
+      "unreadableSliceData": "Die Slicing-Daten dieser Datei konnten nicht gelesen werden.",
+      "failed": "Die Datei konnte nicht angehängt werden. Bitte versuch es noch einmal."
+    },
+    "toast": {
+      "unsliced": "Die 3MF enthält keine Slicing-Daten, deine eingetragenen Platten und Filamente bleiben."
+    }
+  },
   "queueSheet": {
     "open": "Einreihen",
     "title": "Projekt einreihen",

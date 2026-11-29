@@ -9,6 +9,7 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.1",
-    "@print-planner/importers": "workspace:*"
+    "@print-planner/importers": "workspace:*",
+    "@print-planner/threemf": "workspace:*"
   }
 }

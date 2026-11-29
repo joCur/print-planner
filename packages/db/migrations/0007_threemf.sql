@@ -1,0 +1,2 @@
+ALTER TABLE "project" ADD COLUMN "threemf_file_id" uuid;--> statement-breakpoint
+ALTER TABLE "project" ADD CONSTRAINT "project_threemf_file_id_file_id_fk" FOREIGN KEY ("threemf_file_id") REFERENCES "public"."file"("id") ON DELETE no action ON UPDATE no action;

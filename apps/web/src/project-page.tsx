@@ -1,9 +1,10 @@
 import type { ProjectDetail, ProjectJob } from "@print-planner/contracts";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
   Clock,
+  Download,
   Ellipsis,
   ExternalLink,
   ListPlus,
@@ -31,8 +32,9 @@ import { PrintLoop } from "./print-loop.tsx";
 import { ProjectCover } from "./project-cover.tsx";
 import { coverMorphClass } from "./project-link.tsx";
 import { ProjectMeta } from "./project-meta.tsx";
-import { projectQuery } from "./projects-client.ts";
+import { attachThreemf, projectQuery, projectsKey, threemfHref } from "./projects-client.ts";
 import { QueueProjectSheet } from "./queue-project-sheet.tsx";
+import { ThreemfPicker } from "./threemf-picker.tsx";
 
 const projectRoute = getRouteApi("/app/projects/$projectId");
 
@@ -354,10 +356,68 @@ function Plates({ project }: { project: ProjectDetail }) {
   );
 }
 
+// Choosing a file attaches it right away; what it changed is told below the picker.
+function Threemf({ project }: { project: ProjectDetail }) {
+  const { t } = useTranslation();
+  const queryClient = useQueryClient();
+  const attach = useMutation({
+    mutationFn: (upload: File) => attachThreemf(project.id, upload),
+    onSuccess: async (outcome) => {
+      if ("attached" in outcome) {
+        await queryClient.invalidateQueries({ queryKey: projectsKey });
+      }
+    },
+  });
+  const outcome = attach.isSuccess ? attach.data : undefined;
+  const sliced =
+    outcome !== undefined && "attached" in outcome ? outcome.attached.sliced : undefined;
+  return (
+    <Section title={t("threemf.title")} order={1} testId="project-threemf">
+      <ThreemfPicker
+        file={project.threemf}
+        emptyText={t("threemf.none")}
+        chooseLabel={project.threemf === null ? t("threemf.attach") : t("threemf.replace")}
+        onChoose={(upload) => attach.mutate(upload)}
+        failure={outcome !== undefined && "failure" in outcome ? outcome.failure : undefined}
+        busy={attach.isPending}
+        actions={
+          project.threemf === null ? null : (
+            <Button variant="ghost" size="sm" asChild>
+              <a href={threemfHref(project.id)} download data-testid="threemf-download">
+                <Download aria-hidden="true" />
+                {t("threemf.download")}
+              </a>
+            </Button>
+          )
+        }
+      />
+      {sliced === undefined ? null : (
+        <p
+          role="status"
+          className="m-0 text-[13.5px] text-ink-2"
+          data-testid="threemf-status"
+          data-sliced={sliced}
+        >
+          {sliced ? t("threemf.sliced") : t("threemf.unsliced")}
+        </p>
+      )}
+      {attach.isError ? (
+        <span
+          role="alert"
+          className="font-semibold text-[13px] text-destructive"
+          data-testid="threemf-attach-error"
+        >
+          {t("threemf.errors.failed")}
+        </span>
+      ) : null}
+    </Section>
+  );
+}
+
 function Notes({ project }: { project: ProjectDetail }) {
   const { t } = useTranslation();
   return (
-    <Section title={t("projectPage.notes.title")} order={1} testId="project-notes-section">
+    <Section title={t("projectPage.notes.title")} order={2} testId="project-notes-section">
       {project.notes === null ? (
         <Empty>
           {t("projectPage.notes.empty")}{" "}
@@ -386,7 +446,7 @@ function Notes({ project }: { project: ProjectDetail }) {
 function Filaments({ project }: { project: ProjectDetail }) {
   const { t, i18n } = useTranslation();
   return (
-    <Section title={t("projectPage.filaments.title")} order={2} testId="project-filaments">
+    <Section title={t("projectPage.filaments.title")} order={3} testId="project-filaments">
       {project.filaments.length === 0 ? (
         <Empty>{t("projectPage.filaments.empty")}</Empty>
       ) : (
@@ -450,7 +510,7 @@ function Jobs({ project }: { project: ProjectDetail }) {
   const { t, i18n } = useTranslation();
   const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium", timeStyle: "short" });
   return (
-    <Section title={t("projectPage.jobs.title")} order={3} testId="project-jobs">
+    <Section title={t("projectPage.jobs.title")} order={4} testId="project-jobs">
       {project.jobs.length === 0 ? (
         <Empty>{t("projectPage.jobs.empty")}</Empty>
       ) : (
@@ -545,6 +605,7 @@ export function ProjectPage() {
       <div className="grid items-start gap-3.5 min-[900px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="grid gap-3.5">
           <Plates project={project} />
+          <Threemf project={project} />
           <Notes project={project} />
         </div>
         <div className="grid gap-3.5">

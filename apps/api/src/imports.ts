@@ -13,7 +13,7 @@ import { type ModelSource, ModelSourceError } from "@print-planner/importers";
 import type { Storage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
-import { coverKey, findProjects, insertPlatesAndFilaments, toProject } from "./project-rows.ts";
+import { fileKey, findProjects, insertPlatesAndFilaments, toProject } from "./project-rows.ts";
 import { appendJobs, queueStatuses } from "./queue.ts";
 import { createRateLimit } from "./rate-limit.ts";
 import type { SessionVariables } from "./session.ts";
@@ -171,7 +171,7 @@ export function createImportRoutes(
       try {
         for (const profile of chosen) {
           const fileId = crypto.randomUUID();
-          const key = coverKey(userId, fileId);
+          const key = fileKey(userId, fileId);
           await storage.put(key, cover.bytes);
           stored.push({ profile, fileId, key });
         }
