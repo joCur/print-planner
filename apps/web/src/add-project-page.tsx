@@ -84,13 +84,14 @@ function firstUrl(text: string) {
   return /https?:\/\/[^\s<>"']+/i.exec(text)?.[0].replace(/[.,;:!?)\]}]+$/, "") ?? text.trim();
 }
 
-// One page for both ways of adding a project; neither is a fallback for the other.
+// One page for both ways of adding a project; neither is a fallback for the other. It opens on the
+// link because MakerWorld is where most models come from.
 // With shared text, from the import link, the import starts right away.
 export function AddProjectPage({ sharedText }: { sharedText?: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [mode, setMode] = useState<Mode>(sharedText === undefined ? "manual" : "link");
+  const [mode, setMode] = useState<Mode>("link");
   // Set when an import could not be finished; the manual form then starts with the link.
   const [fallback, setFallback] = useState<Fallback>();
   const save = useMutation({
