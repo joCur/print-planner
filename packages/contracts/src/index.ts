@@ -4,7 +4,9 @@ export {
   jobSchema,
   jobStatuses,
   maxQueueQuantity,
+  type QueueOrder,
   type QueueRequest,
+  queueOrderSchema,
   queueRequestSchema,
 } from "./jobs.ts";
 export {

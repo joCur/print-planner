@@ -73,6 +73,16 @@ async function listQueue(cookie: string) {
   return z.array(jobSchema).parse(await response.json());
 }
 
+function reorderQueue(cookie: string, jobIds: unknown): Promise<Response> {
+  return Promise.resolve(
+    app.request("/api/queue", {
+      method: "PUT",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ jobIds }),
+    }),
+  );
+}
+
 async function listIdeas(cookie: string) {
   const response = await app.request("/api/ideas", { headers: { cookie } });
   expect(response.status).toBe(200);
@@ -137,6 +147,52 @@ describe("the queue", () => {
   });
 });
 
+describe("reordering the queue", () => {
+  it("moves the last job to the front and keeps that order on the next read", async () => {
+    const cookie = await signedInUser();
+    for (const title of ["A", "B", "C"]) {
+      await queued(cookie, await createdProjectId(cookie, title), 1);
+    }
+    const [a, b, c] = (await listQueue(cookie)).map((job) => job.id);
+
+    const response = await reorderQueue(cookie, [c, a, b]);
+
+    expect(response.status).toBe(200);
+    const titles = (jobs: { project: { title: string } }[]) => jobs.map((job) => job.project.title);
+    expect(titles(z.array(jobSchema).parse(await response.json()))).toEqual(["C", "A", "B"]);
+    expect(titles(await listQueue(cookie))).toEqual(["C", "A", "B"]);
+  });
+
+  it("puts jobs queued afterwards behind the reordered ones", async () => {
+    const cookie = await signedInUser();
+    await queued(cookie, await createdProjectId(cookie, "A"), 1);
+    await queued(cookie, await createdProjectId(cookie, "B"), 1);
+    const [a, b] = (await listQueue(cookie)).map((job) => job.id);
+    expect((await reorderQueue(cookie, [b, a])).status).toBe(200);
+
+    await queued(cookie, await createdProjectId(cookie, "C"), 1);
+
+    expect((await listQueue(cookie)).map((job) => job.project.title)).toEqual(["B", "A", "C"]);
+  });
+
+  it.each([
+    { name: "leaves out a job", status: 409, order: ([a, b]: string[]) => [b, a] },
+    { name: "names a job twice", status: 409, order: ([a, b, c]: string[]) => [c, c, a, b] },
+    { name: "is not a list of job ids", status: 400, order: () => "C, A, B" },
+  ])("refuses an order that $name and keeps the queue as it was", async ({ status, order }) => {
+    const cookie = await signedInUser();
+    for (const title of ["A", "B", "C"]) {
+      await queued(cookie, await createdProjectId(cookie, title), 1);
+    }
+    const ids = (await listQueue(cookie)).map((job) => job.id);
+
+    const response = await reorderQueue(cookie, order(ids));
+
+    expect(response.status).toBe(status);
+    expect((await listQueue(cookie)).map((job) => job.project.title)).toEqual(["A", "B", "C"]);
+  });
+});
+
 describe("deleting a queued project", () => {
   it("removes its jobs from the queue", async () => {
     const cookie = await signedInUser();
@@ -175,6 +231,46 @@ describe("jobs of another user", () => {
     expect(await listQueue(owner)).toEqual([]);
     expect(await listQueue(other)).toEqual([]);
     expect((await listIdeas(owner)).map((project) => project.id)).toEqual([id]);
+  });
+
+  it("keep their order when someone else reorders", async () => {
+    const owner = await signedInUser();
+    const other = await signedInUser();
+    for (const title of ["A", "B", "C"]) {
+      await queued(owner, await createdProjectId(owner, title), 1);
+      await queued(other, await createdProjectId(other, title), 1);
+    }
+    const [a, b, c] = (await listQueue(other)).map((job) => job.id);
+
+    expect((await reorderQueue(other, [c, a, b])).status).toBe(200);
+
+    expect((await listQueue(owner)).map((job) => job.project.title)).toEqual(["A", "B", "C"]);
+    expect((await listQueue(other)).map((job) => job.project.title)).toEqual(["C", "A", "B"]);
+  });
+
+  it("cannot be moved by a reorder, which changes no order at all", async () => {
+    const owner = await signedInUser();
+    const other = await signedInUser();
+    await queued(owner, await createdProjectId(owner, "Not yours"), 1);
+    await queued(owner, await createdProjectId(owner, "Also not yours"), 1);
+    await queued(other, await createdProjectId(other, "Mine"), 1);
+    await queued(other, await createdProjectId(other, "Also mine"), 1);
+    const foreign = (await listQueue(owner)).map((job) => job.id);
+    const [mine, alsoMine] = (await listQueue(other)).map((job) => job.id);
+
+    for (const order of [
+      [alsoMine, mine, foreign[0]],
+      [alsoMine, foreign[0]],
+      [foreign[1], foreign[0]],
+    ]) {
+      expect((await reorderQueue(other, order)).status).toBe(409);
+    }
+
+    expect((await listQueue(owner)).map((job) => job.project.title)).toEqual([
+      "Not yours",
+      "Also not yours",
+    ]);
+    expect((await listQueue(other)).map((job) => job.project.title)).toEqual(["Mine", "Also mine"]);
   });
 
   it("answers 404, not a server error, for an id that is not a project id", async () => {

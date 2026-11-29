@@ -16,5 +16,11 @@ export const jobSchema = z.object({
   project: projectSchema,
 });
 
+// The whole queue in its new order: every waiting or printing job of the user, each exactly once.
+export const queueOrderSchema = z.object({
+  jobIds: z.array(z.uuid()),
+});
+
 export type QueueRequest = z.infer<typeof queueRequestSchema>;
 export type Job = z.infer<typeof jobSchema>;
+export type QueueOrder = z.infer<typeof queueOrderSchema>;
