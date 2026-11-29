@@ -5,6 +5,8 @@ import type {
   JobStatusChange,
   Project,
   ProjectRequest,
+  ThreemfAttachment,
+  ThreemfError,
 } from "@print-planner/contracts";
 import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
@@ -112,6 +114,31 @@ export async function changeCover(id: string, change: CoverChange) {
       throw new Error(`Removing the image failed with status ${response.status}`);
     }
   }
+}
+
+export type ThreemfFailure = ThreemfError["error"];
+
+// A refused file is an expected answer the page explains, so it is returned rather than thrown;
+// anything else is a fault.
+export async function attachThreemf(
+  id: string,
+  upload: File,
+): Promise<{ attached: ThreemfAttachment } | { failure: ThreemfFailure }> {
+  const response = await apiClient.api.projects[":id"].threemf.$put({
+    param: { id },
+    form: { threemf: upload },
+  });
+  if (response.status === 200) {
+    return { attached: await response.json() };
+  }
+  if (response.status === 413 || response.status === 415 || response.status === 422) {
+    return { failure: (await response.json()).error };
+  }
+  throw new Error(`Attaching the 3MF failed with status ${response.status}`);
+}
+
+export function threemfHref(projectId: string): string {
+  return `/api/projects/${projectId}/threemf`;
 }
 
 export async function deleteProject(id: string) {

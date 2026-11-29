@@ -10,7 +10,7 @@ const configSchema = z
     REGISTRATION_ENABLED: z.stringbool().default(true),
     UPLOAD_DIR: z.string().min(1),
     // The largest file a user may upload, in megabytes.
-    UPLOAD_MAX_MB: z.coerce.number().positive().default(20),
+    UPLOAD_MAX_MB: z.coerce.number().positive().default(100),
     // MakerWorld's design API and image host. Only tests point them at a local stand-in.
     MAKERWORLD_API_URL: z.url().default("https://api.bambulab.com"),
     MAKERWORLD_IMAGE_URL: z.url().default("https://makerworld.bblmw.com"),

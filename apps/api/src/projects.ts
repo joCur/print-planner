@@ -7,16 +7,21 @@ import {
   projectRequestSchema,
   type QueueRequest,
   queueRequestSchema,
+  type ThreemfAttachment,
+  type ThreemfError,
+  type ThreemfRefusal,
+  threemfMediaType,
   type ValidationError,
 } from "@print-planner/contracts";
-import { and, type Database, eq, filament, file, plate, project } from "@print-planner/db";
+import { and, type Database, eq, filament, file, inArray, plate, project } from "@print-planner/db";
 import type { Storage } from "@print-planner/storage";
+import { readThreemf } from "@print-planner/threemf";
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { validator } from "hono/validator";
 import { z } from "zod";
 import {
-  coverKey,
+  fileKey,
   findProjects,
   insertPlatesAndFilaments,
   type Transaction,
@@ -43,8 +48,35 @@ const coverRequest = validator("form", (value, c) => {
   return { image };
 });
 
-// Room for the multipart boundaries and part headers around the image itself.
+const threemfRequest = validator("form", (value, c) => {
+  const threemf = value.threemf;
+  if (!(threemf instanceof File)) {
+    return c.json({ error: "validation_failed" } satisfies ValidationError, 400);
+  }
+  return { threemf };
+});
+
+const refusalStatus = {
+  not_threemf: 415,
+  slice_data_too_large: 413,
+  unreadable_slice_data: 422,
+} as const satisfies Record<ThreemfRefusal, number>;
+
+// Room for the multipart boundaries and part headers around the file itself.
 const formOverheadBytes = 64 * 1024;
+
+// The name the file was uploaded with, encoded for browsers that read it that way, and with every
+// character outside printable ASCII replaced for the ones that do not.
+function attachmentDisposition(name: string): string {
+  const plain = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
+  const encoded = encodeURIComponent(name).replace(
+    /[!'()*]/g,
+    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${plain}"; filename*=UTF-8''${encoded}`;
+}
+
+type ThreemfTarget = { found: false } | { found: true; replacedFileId: string | null };
 
 type CoverTarget = { found: false } | { found: true; manual: boolean; coverFileId: string | null };
 
@@ -96,8 +128,8 @@ export function createIdeaRoutes(db: Database) {
 }
 
 export function createProjectRoutes(db: Database, storage: Storage, uploadMaxBytes: number) {
-  const tooLarge = { error: "too_large" } satisfies CoverError;
-  const coverLimit = bodyLimit({
+  const tooLarge = { error: "too_large" } as const satisfies CoverError & ThreemfError;
+  const uploadLimit = bodyLimit({
     maxSize: uploadMaxBytes + formOverheadBytes,
     onError: (c) => c.json(tooLarge, 413),
   });
@@ -135,7 +167,7 @@ export function createProjectRoutes(db: Database, storage: Storage, uploadMaxByt
         if (!cover) {
           return c.body(null, 404);
         }
-        const bytes = await storage.read(coverKey(userId, cover.id));
+        const bytes = await storage.read(fileKey(userId, cover.id));
         return c.body(bytes, 200, {
           "content-type": cover.mediaType,
           "cache-control": "private, max-age=86400",
@@ -144,7 +176,7 @@ export function createProjectRoutes(db: Database, storage: Storage, uploadMaxByt
       })
       // A manual project's image; an imported project keeps the one from MakerWorld. The image is
       // stored before its row is written, and removed again if the row cannot be.
-      .put("/:id/cover", coverLimit, coverRequest, async (c) => {
+      .put("/:id/cover", uploadLimit, coverRequest, async (c) => {
         const id = projectId.safeParse(c.req.param("id"));
         if (!id.success) {
           return c.body(null, 404);
@@ -160,7 +192,7 @@ export function createProjectRoutes(db: Database, storage: Storage, uploadMaxByt
           return c.json({ error: "unsupported_type" } satisfies CoverError, 415);
         }
         const fileId = crypto.randomUUID();
-        const key = coverKey(userId, fileId);
+        const key = fileKey(userId, fileId);
         await storage.put(key, bytes);
         let target: CoverTarget;
         try {
@@ -192,7 +224,7 @@ export function createProjectRoutes(db: Database, storage: Storage, uploadMaxByt
             : c.body(null, 404);
         }
         if (target.coverFileId) {
-          await storage.delete(coverKey(userId, target.coverFileId));
+          await storage.delete(fileKey(userId, target.coverFileId));
         }
         const [row] = await findProjects(db, userId, { id: id.data });
         if (!row) {
@@ -224,9 +256,113 @@ export function createProjectRoutes(db: Database, storage: Storage, uploadMaxByt
           return c.json({ error: "imported_project" } satisfies CoverError, 409);
         }
         if (target.coverFileId) {
-          await storage.delete(coverKey(userId, target.coverFileId));
+          await storage.delete(fileKey(userId, target.coverFileId));
         }
         return c.body(null, 204);
+      })
+      .get("/:id/threemf", async (c) => {
+        const id = projectId.safeParse(c.req.param("id"));
+        if (!id.success) {
+          return c.body(null, 404);
+        }
+        const userId = c.get("userId");
+        const [threemf] = await db
+          .select({ id: file.id, name: file.name })
+          .from(project)
+          .innerJoin(file, eq(file.id, project.threemfFileId))
+          .where(and(eq(project.id, id.data), eq(project.userId, userId)));
+        if (!threemf) {
+          return c.body(null, 404);
+        }
+        const bytes = await storage.read(fileKey(userId, threemf.id));
+        return c.body(bytes, 200, {
+          "content-type": threemfMediaType,
+          "content-disposition": attachmentDisposition(threemf.name),
+          // A replaced file keeps the address, so a browser must not hand out the one before.
+          "cache-control": "private, no-cache",
+          "x-content-type-options": "nosniff",
+        });
+      })
+      // Attaching replaces the file the project had. A file with slice data replaces the plates
+      // and filaments too; one without is kept all the same and leaves the estimates as they were.
+      // The file is stored before its row is written, and removed again if the row cannot be.
+      .put("/:id/threemf", uploadLimit, threemfRequest, async (c) => {
+        const id = projectId.safeParse(c.req.param("id"));
+        if (!id.success) {
+          return c.body(null, 404);
+        }
+        const userId = c.get("userId");
+        const { threemf: upload } = c.req.valid("form");
+        if (upload.size > uploadMaxBytes) {
+          return c.json(tooLarge, 413);
+        }
+        const bytes = new Uint8Array(await upload.arrayBuffer());
+        const reading = readThreemf(bytes);
+        if (reading.kind === "refused") {
+          return c.json(
+            { error: reading.reason } satisfies ThreemfError,
+            refusalStatus[reading.reason],
+          );
+        }
+        const fileId = crypto.randomUUID();
+        const key = fileKey(userId, fileId);
+        await storage.put(key, bytes);
+        let target: ThreemfTarget;
+        try {
+          target = await db.transaction(async (tx) => {
+            // Locked, so two attachments at once cannot both replace the file that was there.
+            const [row] = await tx
+              .select({ threemfFileId: project.threemfFileId })
+              .from(project)
+              .where(and(eq(project.id, id.data), eq(project.userId, userId)))
+              .for("update");
+            if (!row) {
+              return { found: false };
+            }
+            await tx.insert(file).values({
+              id: fileId,
+              userId,
+              name: upload.name,
+              size: bytes.byteLength,
+              mediaType: threemfMediaType,
+            });
+            await tx
+              .update(project)
+              .set({ threemfFileId: fileId, updatedAt: new Date() })
+              .where(eq(project.id, id.data));
+            if (reading.kind === "sliced") {
+              await tx
+                .update(project)
+                .set({ estimateOrigin: "threemf" })
+                .where(eq(project.id, id.data));
+              await tx.delete(plate).where(eq(plate.projectId, id.data));
+              await tx.delete(filament).where(eq(filament.projectId, id.data));
+              await insertPlatesAndFilaments(tx, id.data, reading);
+            }
+            if (row.threemfFileId) {
+              await tx.delete(file).where(eq(file.id, row.threemfFileId));
+            }
+            return { found: true, replacedFileId: row.threemfFileId };
+          });
+        } catch (error) {
+          await storage.delete(key);
+          throw error;
+        }
+        if (!target.found) {
+          await storage.delete(key);
+          return c.body(null, 404);
+        }
+        if (target.replacedFileId) {
+          await storage.delete(fileKey(userId, target.replacedFileId));
+        }
+        const [row] = await findProjects(db, userId, { id: id.data });
+        if (!row) {
+          throw new Error(`Project ${id.data} vanished right after its 3MF was stored`);
+        }
+        return c.json<ThreemfAttachment, 200>(
+          { project: toProject(row), sliced: reading.kind === "sliced" },
+          200,
+        );
       })
       .post("/", projectRequest, async (c) => {
         const body = c.req.valid("json");
@@ -297,23 +433,25 @@ export function createProjectRoutes(db: Database, storage: Storage, uploadMaxByt
         }
         const userId = c.get("userId");
         // Plates, filaments and print jobs go with the project through their foreign keys; the
-        // cover's row is removed here and its bytes once the rows are gone for good.
+        // rows of its cover and 3MF are removed here and their bytes once the rows are gone for good.
         const deleted = await db.transaction(async (tx) => {
           const [row] = await tx
             .delete(project)
             .where(and(eq(project.id, id.data), eq(project.userId, userId)))
-            .returning({ coverFileId: project.coverFileId });
-          if (row?.coverFileId) {
-            await tx.delete(file).where(eq(file.id, row.coverFileId));
+            .returning({ coverFileId: project.coverFileId, threemfFileId: project.threemfFileId });
+          if (!row) {
+            return undefined;
           }
-          return row;
+          const fileIds = [row.coverFileId, row.threemfFileId].filter((fileId) => fileId !== null);
+          if (fileIds.length > 0) {
+            await tx.delete(file).where(inArray(file.id, fileIds));
+          }
+          return fileIds;
         });
         if (!deleted) {
           return c.body(null, 404);
         }
-        if (deleted.coverFileId) {
-          await storage.delete(coverKey(userId, deleted.coverFileId));
-        }
+        await Promise.all(deleted.map((fileId) => storage.delete(fileKey(userId, fileId))));
         return c.body(null, 204);
       })
       .post("/:id/jobs", queueRequest, async (c) => {

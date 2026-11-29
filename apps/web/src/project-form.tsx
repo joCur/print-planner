@@ -7,8 +7,9 @@ import {
   projectRequestSchema,
   titleMaxLength,
 } from "@print-planner/contracts";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Plus, X } from "lucide-react";
+import { Plus, Trash2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   type ComponentProps,
@@ -25,11 +26,12 @@ import { Card } from "./components/ui/card.tsx";
 import { Input } from "./components/ui/input.tsx";
 import { Label } from "./components/ui/label.tsx";
 import { CoverPicker, type CoverValue } from "./cover-picker.tsx";
-import { formatDuration, formatGrams } from "./format.ts";
+import { formatDuration, formatFileSize, formatGrams } from "./format.ts";
 import { cn } from "./lib/utils.ts";
 import { coverSrc } from "./project-cover.tsx";
-import type { CoverChange } from "./projects-client.ts";
+import { type CoverChange, type ThreemfFailure, uploadLimitQuery } from "./projects-client.ts";
 import { shake } from "./shake.ts";
+import { ThreemfPicker } from "./threemf-picker.tsx";
 
 interface PlateRow {
   key: number;
@@ -239,6 +241,7 @@ export function ProjectForm({
   onSave,
   isSaving,
   saveFailed,
+  threemfRefusal,
   returnToProject,
 }: {
   project?: Project;
@@ -248,14 +251,18 @@ export function ProjectForm({
   // Shown between the heading and the form, such as the add page's mode switch.
   intro?: ReactNode;
   submitLabel: string;
-  // The image is saved apart from the fields, as a change to what the project had.
-  onSave: (request: ProjectRequest, cover: CoverChange) => void;
+  // The image is saved apart from the fields, as a change to what the project had, and so is a 3MF
+  // chosen for a new project.
+  onSave: (request: ProjectRequest, cover: CoverChange, threemf: File | undefined) => void;
   isSaving: boolean;
   saveFailed: boolean;
+  // A 3MF the API refused for a new project, and why.
+  threemfRefusal?: { file: File; failure: ThreemfFailure } | undefined;
   // The id of the project whose page cancelling returns to; without one, cancelling goes to Ideas.
   returnToProject?: string | undefined;
 }) {
   const { t, i18n } = useTranslation();
+  const { data: uploadLimit } = useSuspenseQuery(uploadLimitQuery);
   const titleId = useId();
   const titleErrorId = useId();
   const notesId = useId();
@@ -276,6 +283,8 @@ export function ProjectForm({
   const [plates, setPlates] = useState(() => plateRows(project));
   const [filaments, setFilaments] = useState(() => filamentRows(project));
   const [cover, setCover] = useState(() => coverValue(project));
+  // A project being edited gets its 3MF on its own page.
+  const [threemf, setThreemf] = useState<File>();
 
   function updatePlate(key: number, change: Partial<PlateRow>) {
     setPlates((rows) => rows.map((row) => (row.key === key ? { ...row, ...change } : row)));
@@ -305,7 +314,7 @@ export function ProjectForm({
       }
       return;
     }
-    onSave(toRequest(title, notes, link, plates, filaments), coverChange(cover, project));
+    onSave(toRequest(title, notes, link, plates, filaments), coverChange(cover, project), threemf);
   }
 
   const totalMinutes = plates.reduce((sum, plate) => sum + plateMinutes(plate), 0);
@@ -414,6 +423,34 @@ export function ProjectForm({
               value={cover}
               onChange={setCover}
               filamentColors={filaments.map((filament) => filament.color)}
+            />
+          </SectionCard>
+        ) : null}
+
+        {project === undefined ? (
+          <SectionCard title={t("threemf.title")} hint={t("threemf.formHint")} delayMs={150}>
+            <ThreemfPicker
+              file={threemf ?? null}
+              emptyText={t("threemf.drop", {
+                size: formatFileSize(i18n.language, uploadLimit.maxBytes),
+              })}
+              chooseLabel={threemf === undefined ? t("threemf.choose") : t("threemf.replace")}
+              onChoose={setThreemf}
+              failure={threemfRefusal?.file === threemf ? threemfRefusal?.failure : undefined}
+              actions={
+                threemf === undefined ? null : (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setThreemf(undefined)}
+                    data-testid="threemf-remove"
+                  >
+                    <Trash2 aria-hidden="true" />
+                    {t("threemf.remove")}
+                  </Button>
+                )
+              }
             />
           </SectionCard>
         ) : null}

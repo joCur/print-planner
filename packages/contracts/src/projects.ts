@@ -69,6 +69,13 @@ export const projectSchema = z.object({
   // The stored cover image. A new image gets a new id, so its address changes with it and no browser
   // keeps showing an older image from its cache.
   coverId: z.uuid().nullable(),
+  // The attached 3MF, by the name and size it was uploaded with.
+  threemf: z
+    .object({
+      name: z.string(),
+      size: z.number().int().nonnegative(),
+    })
+    .nullable(),
   createdAt: z.iso.datetime(),
 });
 

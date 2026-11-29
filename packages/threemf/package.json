@@ -4,12 +4,15 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./fixtures": "./fixtures/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@print-planner/contracts": "workspace:*"
+    "@print-planner/contracts": "workspace:*",
+    "@xmldom/xmldom": "0.9.12",
+    "fflate": "0.8.3"
   }
 }

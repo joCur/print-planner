@@ -13,15 +13,21 @@ import {
 } from "./makerworld-import.tsx";
 import { ProjectForm } from "./project-form.tsx";
 import {
+  attachThreemf,
   type CoverChange,
   changeCover,
   createProject,
   type ImportFallback,
   projectsKey,
+  type ThreemfFailure,
   updateProject,
 } from "./projects-client.ts";
+import { useNoticeToast } from "./toasts.tsx";
 
 type Mode = "link" | "manual";
+
+// What became of a 3MF chosen for the new project.
+type ThreemfOutcome = { refused: { file: File; failure: ThreemfFailure } } | { sliced: boolean };
 
 const modes = [
   { mode: "link", icon: Link2, labelKey: "addProject.modes.link" },
@@ -120,16 +126,23 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
       }
     },
   });
-  // Set once the project exists. If its image then fails to save, saving again updates this
+  // Set once the project exists. If its image or 3MF then fails to save, saving again updates this
   // project instead of creating a second one.
   const created = useRef<string>(undefined);
+  const [threemfRefusal, setThreemfRefusal] = useState<{
+    file: File;
+    failure: ThreemfFailure;
+  }>();
+  const showNotice = useNoticeToast();
   const save = useMutation({
     mutationFn: async ({
       request,
       cover,
+      threemf,
     }: {
       request: ProjectRequest;
       cover: CoverChange;
+      threemf: File | undefined;
       linkKey: number | undefined;
     }) => {
       const project =
@@ -138,11 +151,27 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
           : await updateProject({ id: created.current, project: request });
       created.current = project.id;
       await changeCover(project.id, cover);
-      return project;
+      if (threemf === undefined) {
+        return { project, threemf: undefined };
+      }
+      const attached = await attachThreemf(project.id, threemf);
+      const outcome: ThreemfOutcome =
+        "failure" in attached
+          ? { refused: { file: threemf, failure: attached.failure } }
+          : { sliced: attached.attached.sliced };
+      return { project, threemf: outcome };
     },
-    onSuccess: async (project, { linkKey }) => {
+    onMutate: () => setThreemfRefusal(undefined),
+    onSuccess: async ({ project, threemf }, { linkKey }) => {
+      if (threemf !== undefined && "refused" in threemf) {
+        setThreemfRefusal(threemf.refused);
+        return;
+      }
       created.current = undefined;
       await queryClient.invalidateQueries({ queryKey: projectsKey });
+      if (threemf !== undefined && !threemf.sliced) {
+        showNotice(t("threemf.toast.unsliced"));
+      }
       const { waiting, added } = imports.addedByHand(project.id, linkKey);
       if (waiting) {
         switchMode("link");
@@ -176,9 +205,12 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
         </>
       }
       submitLabel={t("projectForm.save")}
-      onSave={(request, cover) => save.mutate({ request, cover, linkKey: fallback?.key })}
+      onSave={(request, cover, threemf) =>
+        save.mutate({ request, cover, threemf, linkKey: fallback?.key })
+      }
       isSaving={save.isPending}
       saveFailed={save.isError}
+      threemfRefusal={threemfRefusal}
     />
   );
 }

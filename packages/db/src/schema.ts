@@ -134,6 +134,7 @@ export const project = pgTable(
     // The model's web page: the MakerWorld page of an imported project, any page for a manual one.
     sourceUrl: text("source_url"),
     coverFileId: uuid("cover_file_id").references(() => file.id),
+    threemfFileId: uuid("threemf_file_id").references(() => file.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -192,10 +193,11 @@ export const printJob = pgTable(
   ],
 );
 
-export const projectRelations = relations(project, ({ many }) => ({
+export const projectRelations = relations(project, ({ many, one }) => ({
   plates: many(plate),
   filaments: many(filament),
   jobs: many(printJob),
+  threemfFile: one(file, { fields: [project.threemfFileId], references: [file.id] }),
 }));
 
 export const printJobRelations = relations(printJob, ({ one }) => ({

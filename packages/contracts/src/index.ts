@@ -72,3 +72,11 @@ export {
   type Settings,
   settingsSchema,
 } from "./settings.ts";
+export {
+  type ThreemfAttachment,
+  type ThreemfError,
+  type ThreemfRefusal,
+  threemfAttachmentSchema,
+  threemfMediaType,
+  threemfRefusals,
+} from "./threemf.ts";
