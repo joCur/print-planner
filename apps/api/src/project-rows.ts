@@ -84,6 +84,7 @@ export function toProject(row: ProjectRow): Project {
     filaments: row.filaments.map(({ type, color, grams }) => ({ type, color, grams })),
     totalMinutes: plates.reduce((sum, { estimatedMinutes }) => sum + estimatedMinutes, 0),
     link: row.sourceUrl,
+    dueDate: row.dueDate,
     external:
       row.externalModelId !== null && row.externalProfileId !== null
         ? { modelId: row.externalModelId, profileId: row.externalProfileId }

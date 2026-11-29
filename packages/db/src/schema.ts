@@ -8,6 +8,7 @@ import {
 import { relations } from "drizzle-orm";
 import {
   boolean,
+  date,
   doublePrecision,
   index,
   integer,
@@ -133,6 +134,7 @@ export const project = pgTable(
     externalProfileId: text("external_profile_id"),
     // The model's web page: the MakerWorld page of an imported project, any page for a manual one.
     sourceUrl: text("source_url"),
+    dueDate: date("due_date", { mode: "string" }),
     coverFileId: uuid("cover_file_id").references(() => file.id),
     threemfFileId: uuid("threemf_file_id").references(() => file.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

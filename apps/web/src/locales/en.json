@@ -91,7 +91,10 @@
       "titlePlaceholder": "For example: cable clip",
       "notes": "Notes",
       "link": "Link",
-      "linkPlaceholder": "https://"
+      "linkPlaceholder": "https://",
+      "dueDate": "Due date",
+      "dueDateHint": "The queue shows whether the print will be done by the end of this day.",
+      "clearDueDate": "Remove due date"
     },
     "cover": {
       "title": "Image",
@@ -256,6 +259,7 @@
     "columns": {
       "position": "#",
       "project": "Project",
+      "finish": "Finishes",
       "actions": "Actions"
     },
     "drag": {
@@ -270,6 +274,11 @@
     "reorderFailed": "The new order could not be saved. Please try again.",
     "start": "Start",
     "printing": "Printing",
+    "finishIn": "in {{duration}}",
+    "due": {
+      "fits": "On time · {{date}}",
+      "late": "Late · {{date}}"
+    },
     "finish": "Done",
     "menu": "Actions for {{title}}",
     "moveToTop": "Move to top",

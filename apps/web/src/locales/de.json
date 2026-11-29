@@ -91,7 +91,10 @@
       "titlePlaceholder": "Zum Beispiel: Kabelclip",
       "notes": "Notizen",
       "link": "Link",
-      "linkPlaceholder": "https://"
+      "linkPlaceholder": "https://",
+      "dueDate": "Fällig am",
+      "dueDateHint": "Die Warteschlange zeigt dir, ob der Druck bis zum Ende dieses Tages fertig ist.",
+      "clearDueDate": "Fälligkeitsdatum entfernen"
     },
     "cover": {
       "title": "Bild",
@@ -256,6 +259,7 @@
     "columns": {
       "position": "#",
       "project": "Projekt",
+      "finish": "Fertig",
       "actions": "Aktionen"
     },
     "drag": {
@@ -270,6 +274,11 @@
     "reorderFailed": "Die neue Reihenfolge wurde nicht gespeichert. Versuch es noch einmal.",
     "start": "Starten",
     "printing": "Druckt",
+    "finishIn": "in {{duration}}",
+    "due": {
+      "fits": "Passt · {{date}}",
+      "late": "Zu spät · {{date}}"
+    },
     "finish": "Fertig",
     "menu": "Aktionen für {{title}}",
     "moveToTop": "Ganz nach oben",
