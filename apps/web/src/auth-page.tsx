@@ -1,8 +1,10 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type FormEvent, useId, useState } from "react";
+import { ArrowRight } from "lucide-react";
+import { type CSSProperties, type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { authClient, registrationQuery, sessionQuery } from "./auth-client.ts";
+import { Wordmark } from "./brand.tsx";
 import { Button } from "./components/ui/button.tsx";
 import { Card } from "./components/ui/card.tsx";
 import { Input } from "./components/ui/input.tsx";
@@ -23,13 +25,68 @@ const errorKeys: Record<string, string> = {
 const minPasswordLength = 8;
 const maxPasswordLength = 128;
 
-const stackLayers = [
-  { width: "30%", color: "#e8e2d0" },
-  { width: "44%", color: "#e8e2d0" },
-  { width: "58%", color: "#d9682b" },
-  { width: "70%", color: "#d9682b" },
-  { width: "80%", color: "#2f5d74" },
+// Bottom layer first; widths in px. The yellow layers use the accent so they follow the theme.
+const towerLayers = [
+  { width: 210, color: "#ece7da" },
+  { width: 200, color: "#ece7da" },
+  { width: 180, color: "#2f2f33" },
+  { width: 150, color: "#2f2f33" },
+  { width: 110, color: "var(--pp-accent)" },
+  { width: 70, color: "var(--pp-accent)" },
 ];
+
+const shakeKeyframes: Keyframe[] = [
+  { transform: "translateX(0)" },
+  { transform: "translateX(-6px)", offset: 0.2 },
+  { transform: "translateX(5px)", offset: 0.4 },
+  { transform: "translateX(-3px)", offset: 0.6 },
+  { transform: "translateX(2px)", offset: 0.8 },
+  { transform: "translateX(0)" },
+];
+
+function delay(ms: number): CSSProperties {
+  return { "--delay": ms } as CSSProperties;
+}
+
+function Hero() {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="relative hidden h-[480px] place-items-center overflow-hidden rounded-[28px] bg-card shadow-[inset_0_0_0_1px_var(--pp-line)] motion-safe:animate-rise min-[900px]:grid"
+      style={delay(200)}
+      aria-hidden="true"
+    >
+      <span className="absolute inset-0 bg-[radial-gradient(var(--pp-dot)_1.1px,transparent_1.4px)] bg-size-[18px_18px]" />
+      <span className="tape absolute top-[46px] -right-[10%] -left-[10%] grid h-[34px] -rotate-8 place-items-center">
+        <span className="rounded-[4px] bg-primary px-2.5 py-1 font-extrabold text-[13px] text-primary-foreground leading-none tracking-[0.2em]">
+          {t("auth.heroTape")}
+        </span>
+      </span>
+      <div className="relative grid h-[196px] content-end justify-items-center">
+        <span className="absolute top-1 left-1/2 -ml-[150px] h-1.5 w-[300px] rounded-full bg-surface-3 shadow-[inset_0_0_0_1px_var(--pp-line-strong)]" />
+        <span className="absolute top-0 left-1/2 -ml-[17px] h-10 w-[34px] motion-safe:animate-glide">
+          <span className="absolute inset-x-0 top-0 bottom-3 rounded-sm bg-surface-3 shadow-[inset_0_0_0_1px_var(--pp-line-strong),0_6px_16px_rgb(0_0_0/0.25)]" />
+          <span className="absolute inset-x-[11px] bottom-0.5 h-3 bg-ink-2 drop-shadow-[0_4px_6px_var(--pp-accent)] [clip-path:polygon(0_0,100%_0,70%_100%,30%_100%)]" />
+        </span>
+        {towerLayers.toReversed().map((layer, index) => (
+          <span
+            key={`${layer.width}-${layer.color}`}
+            className="mt-[3px] block h-[18px] rounded-[6px] bg-linear-180 from-[color-mix(in_srgb,var(--layer),#fff_15%)] to-[color-mix(in_srgb,var(--layer),#000_15%)] motion-safe:animate-lay"
+            style={
+              {
+                width: layer.width,
+                "--layer": layer.color,
+                "--delay": 500 + (towerLayers.length - 1 - index) * 110,
+              } as CSSProperties
+            }
+          />
+        ))}
+        <span className="mt-1.5 block h-3.5 w-[260px] rounded-[7px] bg-surface-3 shadow-[inset_0_0_0_1px_var(--pp-line-strong)]" />
+      </div>
+      <span className="tape absolute -right-[10%] bottom-[52px] -left-[10%] h-[34px] rotate-5 opacity-90" />
+    </div>
+  );
+}
 
 export function AuthPage({ mode }: { mode: Mode }) {
   const { t } = useTranslation();
@@ -39,6 +96,8 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const passwordId = useId();
   const errorId = useId();
   const [errorKey, setErrorKey] = useState<string | null>(null);
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const { data: registration } = useSuspenseQuery(registrationQuery);
 
@@ -58,39 +117,49 @@ export function AuthPage({ mode }: { mode: Mode }) {
 
     if (error) {
       setErrorKey((error.code && errorKeys[error.code]) || "auth.errors.unknown");
+      setFailedAttempts((count) => count + 1);
       return;
     }
     queryClient.removeQueries({ queryKey: sessionQuery.queryKey });
     await navigate({ to: "/queue" });
   }
 
+  useEffect(() => {
+    const field = passwordRef.current;
+    if (failedAttempts === 0 || !field) {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    field.animate(shakeKeyframes, { duration: 360, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+  }, [failedAttempts]);
+
   const isSignIn = mode === "sign-in";
 
   return (
-    <main className="grid min-h-dvh items-center px-4 py-10">
-      <div className="mx-auto grid w-full max-w-[1040px] items-center gap-10 min-[900px]:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
-        <div className="grid justify-items-start gap-7">
-          <div className="grid gap-2.5">
-            <span className="glyph size-[34px]" aria-hidden="true" />
-            <h1 className="relative m-0 motion-safe:animate-rise pb-3.5 font-display font-extrabold text-display-xl uppercase tracking-[0.02em] min-[900px]:text-[4.75rem]">
-              {t("app.title")}
-              <span className="nozzle motion-safe:animate-sweep" aria-hidden="true" />
+    <main className="grid min-h-dvh place-items-center px-4 py-8">
+      <div className="grid w-full max-w-[980px] items-center gap-7 min-[900px]:grid-cols-[400px_minmax(0,1fr)] min-[900px]:gap-14">
+        <div className="grid w-full max-w-[400px] gap-[22px] justify-self-center">
+          <span className="motion-safe:animate-rise">
+            <Wordmark />
+          </span>
+          <div className="motion-safe:animate-rise" style={delay(60)}>
+            <h1 className="m-0 font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em]">
+              {t(isSignIn ? "auth.signIn.title" : "auth.signUp.title")}
             </h1>
-            <p className="m-0 max-w-[34ch] motion-safe:animate-rise text-muted-foreground">
-              {t("auth.tagline")}
+            <p className="m-0 mt-2 text-ink-2">
+              {t(isSignIn ? "auth.signIn.subtitle" : "auth.signUp.subtitle")}
             </p>
           </div>
 
-          <Card className="w-full max-w-[420px] motion-safe:animate-print-in p-6 motion-safe:[animation-delay:275ms]">
+          <Card className="p-[22px] motion-safe:animate-rise" style={delay(120)}>
             <form
-              className="grid gap-4"
+              className="grid gap-3.5"
               onSubmit={handleSubmit}
               aria-describedby={errorKey ? errorId : undefined}
               data-testid="auth-form"
             >
-              <h2 className="m-0 font-bold font-display text-display-md uppercase tracking-[0.03em]">
-                {t(isSignIn ? "auth.signIn.title" : "auth.signUp.title")}
-              </h2>
               <div className="grid gap-1.5">
                 <Label htmlFor={emailId}>{t("auth.email")}</Label>
                 <Input
@@ -106,6 +175,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
               <div className="grid gap-1.5">
                 <Label htmlFor={passwordId}>{t("auth.password")}</Label>
                 <Input
+                  ref={passwordRef}
                   id={passwordId}
                   name="password"
                   type="password"
@@ -117,7 +187,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
                   data-testid="password-input"
                 />
                 {isSignIn ? null : (
-                  <span className="text-muted-foreground text-sm">
+                  <span className="text-[13px] text-ink-3">
                     {t("auth.passwordHint", { count: minPasswordLength })}
                   </span>
                 )}
@@ -125,52 +195,44 @@ export function AuthPage({ mode }: { mode: Mode }) {
                   <span
                     id={errorId}
                     role="alert"
-                    className="text-destructive text-sm"
+                    className="font-semibold text-[13px] text-destructive"
                     data-testid="auth-error"
                   >
                     {t(errorKey)}
                   </span>
                 ) : null}
               </div>
-              <Button type="submit" disabled={submitting} data-testid="auth-submit">
+              <Button
+                type="submit"
+                size="lg"
+                className="mt-1"
+                disabled={submitting}
+                data-testid="auth-submit"
+              >
                 {t(isSignIn ? "auth.signIn.submit" : "auth.signUp.submit")}
+                <ArrowRight aria-hidden="true" />
               </Button>
-              {isSignIn && !registration.enabled ? null : (
-                <p className="m-0 text-muted-foreground text-sm">
-                  {t(isSignIn ? "auth.signIn.switchPrompt" : "auth.signUp.switchPrompt")}{" "}
-                  <Link
-                    to={isSignIn ? "/sign-up" : "/sign-in"}
-                    className="font-semibold text-gold-strong underline-offset-4 hover:underline"
-                    data-testid="auth-switch"
-                  >
-                    {t(isSignIn ? "auth.signIn.switchLink" : "auth.signUp.switchLink")}
-                  </Link>
-                </p>
-              )}
             </form>
           </Card>
+
+          {isSignIn && !registration.enabled ? null : (
+            <p
+              className="m-0 text-center text-[14px] text-ink-2 motion-safe:animate-rise"
+              style={delay(180)}
+            >
+              {t(isSignIn ? "auth.signIn.switchPrompt" : "auth.signUp.switchPrompt")}{" "}
+              <Link
+                to={isSignIn ? "/sign-up" : "/sign-in"}
+                className="rounded-[4px] font-[650] text-accent-text underline-offset-4 hover:underline"
+                data-testid="auth-switch"
+              >
+                {t(isSignIn ? "auth.signIn.switchLink" : "auth.signUp.switchLink")}
+              </Link>
+            </p>
+          )}
         </div>
 
-        <div
-          className="relative hidden h-[420px] content-end justify-items-center min-[900px]:grid"
-          aria-hidden="true"
-        >
-          <span className="absolute top-4 right-0 font-bold text-label text-muted-foreground uppercase tracking-[0.08em]">
-            {t("auth.layerReadout", { current: stackLayers.length, total: stackLayers.length })}
-          </span>
-          {stackLayers.toReversed().map((layer, index) => (
-            <div
-              key={`${layer.width}-${layer.color}`}
-              className="layer h-[22px] motion-safe:animate-print-in rounded-sm motion-safe:[animation-duration:300ms]"
-              style={{
-                width: layer.width,
-                ["--layer-color" as string]: layer.color,
-                animationDelay: `${220 + (stackLayers.length - index) * 55}ms`,
-              }}
-            />
-          ))}
-          <div className="bg-pei mt-1 h-[18px] w-[92%] rounded-[3px] shadow-[0_4px_0_var(--pp-gold-press)]" />
-        </div>
+        <Hero />
       </div>
     </main>
   );

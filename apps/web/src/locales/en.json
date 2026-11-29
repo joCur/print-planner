@@ -3,20 +3,20 @@
     "title": "Print Planner"
   },
   "auth": {
-    "tagline": "Your MakerWorld models as an ordered print queue.",
     "email": "Email",
     "password": "Password",
     "passwordHint_one": "At least {{count}} character.",
     "passwordHint_other": "At least {{count}} characters.",
-    "layerReadout": "Layer {{current}} / {{total}}",
     "signIn": {
-      "title": "Sign in",
+      "title": "Welcome back",
+      "subtitle": "Sign in to see your print queue.",
       "submit": "Sign in",
       "switchPrompt": "No account yet?",
       "switchLink": "Create one"
     },
     "signUp": {
       "title": "Create account",
+      "subtitle": "Your queue belongs to you alone.",
       "submit": "Create account",
       "switchPrompt": "Already have an account?",
       "switchLink": "Sign in"
@@ -28,7 +28,8 @@
       "passwordTooLong": "The password is too long.",
       "invalidEmail": "This is not a valid email address.",
       "unknown": "Something went wrong. Please try again."
-    }
+    },
+    "heroTape": "NOW PRINTING"
   },
   "nav": {
     "label": "Areas",
@@ -44,15 +45,18 @@
   "areas": {
     "ideas": {
       "title": "Ideas",
-      "empty": "No ideas yet. Projects you add but have not queued wait here."
+      "emptyTitle": "No ideas yet",
+      "empty": "Projects you add but have not queued wait here."
     },
     "queue": {
       "title": "Queue",
-      "empty": "Nothing in the queue. Print jobs line up here in the order you print them."
+      "emptyTitle": "The queue is empty",
+      "empty": "Print jobs line up here in the order you print them."
     },
     "printed": {
       "title": "Printed",
-      "empty": "Nothing printed yet. Finished jobs are listed here, newest first."
+      "emptyTitle": "Nothing printed yet",
+      "empty": "Finished jobs are listed here, newest first."
     }
   }
 }

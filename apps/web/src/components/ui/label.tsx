@@ -6,10 +6,7 @@ function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimiti
   return (
     <LabelPrimitive.Root
       data-slot="label"
-      className={cn(
-        "font-bold text-label text-muted-foreground uppercase tracking-[0.08em] select-none",
-        className,
-      )}
+      className={cn("font-[650] text-[13px] text-ink-2 select-none", className)}
       {...props}
     />
   );

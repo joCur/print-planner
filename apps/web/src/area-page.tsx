@@ -1,37 +1,42 @@
-import { useEffect, useState } from "react";
+import { CircleCheck, Layers, Lightbulb, type LucideIcon } from "lucide-react";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
 type Area = "ideas" | "queue" | "printed";
 
-// The print-in plays on the first visit of each area per page load, not on every route change.
-const areasShown = new Set<Area>();
+const emptyIcons: Record<Area, LucideIcon> = {
+  ideas: Lightbulb,
+  queue: Layers,
+  printed: CircleCheck,
+};
+
+// The content rises on every area switch; only the first view also staggers the sidebar.
+const emptyStateDelay = { "--delay": 90 } as CSSProperties;
 
 export function AreaPage({ area }: { area: Area }) {
   const { t } = useTranslation();
-  const [animate] = useState(() => !areasShown.has(area));
-
-  useEffect(() => {
-    areasShown.add(area);
-  }, [area]);
+  const EmptyIcon = emptyIcons[area];
 
   return (
     <main
-      className="w-full max-w-[880px] px-4 pt-6 pb-36 lg:px-12 lg:pt-10 lg:pb-16"
+      className="w-full max-w-[920px] px-4 pt-2 pb-[150px] lg:px-10 lg:pt-9 lg:pb-16"
       data-area={area}
     >
-      <div className="relative mb-5 border-b pb-3.5">
-        <h1
-          className={`m-0 font-display font-extrabold text-display-lg uppercase tracking-[0.02em] lg:text-[2.75rem] ${animate ? "motion-safe:animate-rise" : ""}`}
-        >
-          {t(`areas.${area}.title`)}
-        </h1>
-        {animate ? <span className="nozzle motion-safe:animate-sweep" aria-hidden="true" /> : null}
-      </div>
+      <h1 className="m-0 mb-[22px] font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em] motion-safe:animate-rise lg:text-[42px]">
+        {t(`areas.${area}.title`)}
+      </h1>
       <div
-        className={`grid min-h-40 place-items-center rounded-md border border-dashed p-6 text-center text-muted-foreground ${animate ? "motion-safe:animate-print-in motion-safe:[animation-delay:220ms]" : ""}`}
+        className="grid justify-items-center gap-2.5 rounded-xl border-[1.5px] border-line-strong border-dashed px-5 py-12 text-center motion-safe:animate-rise"
+        style={emptyStateDelay}
         data-testid="empty-state"
       >
-        <p className="m-0 max-w-[48ch]">{t(`areas.${area}.empty`)}</p>
+        <span className="grid size-14 place-items-center rounded-[18px] bg-accent-soft text-accent-text">
+          <EmptyIcon className="size-[26px] stroke-2" aria-hidden="true" />
+        </span>
+        <h2 className="m-0 mt-1 font-bold font-display text-xl leading-tight">
+          {t(`areas.${area}.emptyTitle`)}
+        </h2>
+        <p className="m-0 max-w-[36ch] text-ink-2">{t(`areas.${area}.empty`)}</p>
       </div>
     </main>
   );
