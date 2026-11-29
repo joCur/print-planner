@@ -5,7 +5,12 @@ import { CircleAlert, Link2, PenLine } from "lucide-react";
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { MakerWorldImport } from "./makerworld-import.tsx";
+import {
+  linksIn,
+  MakerWorldImport,
+  type UnavailableEntry,
+  useImportList,
+} from "./makerworld-import.tsx";
 import { ProjectForm } from "./project-form.tsx";
 import {
   type CoverChange,
@@ -82,14 +87,9 @@ function FallbackNotice({ reason }: { reason: ImportFallback }) {
   );
 }
 
-interface Fallback {
-  url: string;
-  reason: ImportFallback;
-}
-
 // Shared text often wraps the link in a sentence, so the first URL in it is the link.
 function firstUrl(text: string) {
-  return /https?:\/\/[^\s<>"']+/i.exec(text)?.[0].replace(/[.,;:!?)\]}]+$/, "") ?? text.trim();
+  return linksIn(text)[0] ?? text.trim();
 }
 
 // One page for both ways of adding a project; neither is a fallback for the other. It opens on the
@@ -100,13 +100,38 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<Mode>("link");
-  // Set when an import could not be finished; the manual form then starts with the link.
-  const [fallback, setFallback] = useState<Fallback>();
+  // Read when a link finishes loading, which can be after the user switched to the manual form.
+  const modeRef = useRef<Mode>("link");
+  // Set when a link could only be added by hand; the manual form then starts with the link.
+  const [fallback, setFallback] = useState<UnavailableEntry>();
+
+  function switchMode(next: Mode, nextFallback?: UnavailableEntry) {
+    modeRef.current = next;
+    setMode(next);
+    setFallback(nextFallback);
+  }
+
+  const imports = useImportList({
+    initialUrl: sharedText === undefined ? undefined : firstUrl(sharedText),
+    // While the user fills in the manual form, the link's card says it instead.
+    onUnavailable: (entry) => {
+      if (modeRef.current === "link") {
+        switchMode("manual", entry);
+      }
+    },
+  });
   // Set once the project exists. If its image then fails to save, saving again updates this
   // project instead of creating a second one.
   const created = useRef<string>(undefined);
   const save = useMutation({
-    mutationFn: async ({ request, cover }: { request: ProjectRequest; cover: CoverChange }) => {
+    mutationFn: async ({
+      request,
+      cover,
+    }: {
+      request: ProjectRequest;
+      cover: CoverChange;
+      linkKey: number | undefined;
+    }) => {
       const project =
         created.current === undefined
           ? await createProject(request)
@@ -115,20 +140,18 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
       await changeCover(project.id, cover);
       return project;
     },
-    onSuccess: async (project) => {
+    onSuccess: async (project, { linkKey }) => {
+      created.current = undefined;
       await queryClient.invalidateQueries({ queryKey: projectsKey });
-      await navigate({ to: "/ideas", state: { savedProjectIds: [project.id] } });
+      const { waiting, added } = imports.addedByHand(project.id, linkKey);
+      if (waiting) {
+        switchMode("link");
+        return;
+      }
+      await navigate({ to: "/ideas", state: { savedProjectIds: [...added] } });
     },
   });
-  const modeSwitch = (
-    <ModeSwitch
-      mode={mode}
-      onChange={(next) => {
-        setFallback(undefined);
-        setMode(next);
-      }}
-    />
-  );
+  const modeSwitch = <ModeSwitch mode={mode} onChange={(next) => switchMode(next)} />;
 
   if (mode === "link") {
     return (
@@ -137,13 +160,7 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
           {t("projectForm.addTitle")}
         </h1>
         {modeSwitch}
-        <MakerWorldImport
-          initialUrl={sharedText === undefined ? undefined : firstUrl(sharedText)}
-          onFallback={(url, reason) => {
-            setFallback({ url, reason });
-            setMode("manual");
-          }}
-        />
+        <MakerWorldImport list={imports} onAddByHand={(entry) => switchMode("manual", entry)} />
       </main>
     );
   }
@@ -159,7 +176,7 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
         </>
       }
       submitLabel={t("projectForm.save")}
-      onSave={(request, cover) => save.mutate({ request, cover })}
+      onSave={(request, cover) => save.mutate({ request, cover, linkKey: fallback?.key })}
       isSaving={save.isPending}
       saveFailed={save.isError}
     />

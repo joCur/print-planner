@@ -89,7 +89,7 @@ const bookmarkUrl = "https://makerworld.com/en/models/1000016-stormlight-archive
 const keychainUrl = "https://makerworld.com/en/models/1000010-i-love-malta-keychain";
 
 describe("previewing a MakerWorld import", () => {
-  it("lists the model's print profiles, each with the printer it is for", async () => {
+  it("lists the model's print profiles, each with the printers it fits", async () => {
     const cookie = await signedInUser();
 
     const model = await preview(cookie, bookmarkUrl);
@@ -99,9 +99,9 @@ describe("previewing a MakerWorld import", () => {
       title: "Stormlight archive - The Way of Kings Bookmark",
       selectedProfileId: null,
     });
-    expect(model.profiles.map(({ id, printer }) => ({ id, printer }))).toEqual([
-      { id: "977265", printer: "A1" },
-      { id: "2979908", printer: "P1S" },
+    expect(model.profiles.map(({ id, printers }) => ({ id, printers }))).toEqual([
+      { id: "977265", printers: expect.arrayContaining(["A1", "P1S"]) },
+      { id: "2979908", printers: expect.arrayContaining(["A1", "P1S"]) },
     ]);
   });
 

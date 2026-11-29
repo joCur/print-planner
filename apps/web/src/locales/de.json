@@ -333,14 +333,17 @@
       "manual": "Von Hand"
     },
     "link": {
-      "url": "Link zum Modell",
+      "url": "Links zu Modellen",
       "urlPlaceholder": "https://makerworld.com/de/models/…",
+      "urlHint": "Füg einen oder mehrere Links ein, jeder lädt sofort. Jedes Druckprofil, das du wählst, wird ein eigenes Projekt.",
       "load": "Laden",
+      "list": "Modelle zum Hinzufügen",
+      "remove": "Aus der Liste nehmen",
+      "retry": "Erneut laden",
+      "addByHand": "Von Hand anlegen",
       "byAuthor": "von {{author}} · MakerWorld",
       "profiles": "Druckprofile wählen",
-      "profilesHint": "Wähle eines oder mehrere; jedes wird ein eigenes Projekt mit seinen Platten, Filamenten und seiner Druckzeit. Die Zeiten gelten für den Drucker, für den das Profil gesliced ist.",
-      "printer": "Für {{printer}}",
-      "otherPrinters": "Passt auch auf",
+      "printers": "Passt auf",
       "fromLink": "Aus deinem Link",
       "noProfiles": "Dieses Modell hat auf MakerWorld keine Druckprofile. Lege es stattdessen von Hand an.",
       "destination_one": "Landet in Ideen",
@@ -351,20 +354,24 @@
       "confirmSeveral": "{{count}} Projekte zu Ideen hinzufügen",
       "confirmQueue": "Zur Warteschlange",
       "confirmQueueSeveral": "{{count}} Projekte zur Warteschlange",
+      "added_one": "{{count}} Projekt hinzugefügt. Die Modelle in der Liste sind noch nicht dabei.",
+      "added_other": "{{count}} Projekte hinzugefügt. Die Modelle in der Liste sind noch nicht dabei.",
       "existing": {
         "title": "Dieses Modell hast du schon.",
         "inIdeas": "„{{title}}“ liegt in deinen Ideen.",
         "inQueue": "„{{title}}“ liegt in der Warteschlange auf Platz {{position}}.",
         "printed": "„{{title}}“ hast du schon gedruckt.",
-        "cancel": "Abbrechen",
-        "addAnyway": "Trotzdem hinzufügen",
-        "addAnywaySeveral": "Trotzdem {{count}} hinzufügen"
+        "chooseToAdd": "Wähl ein Profil, um es trotzdem hinzuzufügen."
       },
       "errors": {
         "invalidUrl": "Das ist kein MakerWorld-Modelllink. Ein Modelllink sieht so aus: https://makerworld.com/de/models/12345-name.",
         "modelNotFound": "Hinter diesem Link gibt es auf MakerWorld kein öffentliches Modell.",
         "loadFailed": "Das Modell konnte nicht geladen werden. Bitte versuch es noch einmal.",
         "saveFailed": "Das Projekt konnte nicht hinzugefügt werden. Bitte versuch es noch einmal."
+      },
+      "unavailable": {
+        "importFailed": "MakerWorld hat für diesen Link nicht wie erwartet geantwortet. Lade ihn noch einmal oder leg das Modell von Hand an.",
+        "rateLimited": "Du hast in den letzten Minuten viele Importe gestartet. Lade diesen Link in ein paar Minuten noch einmal oder leg das Modell von Hand an."
       },
       "loading": {
         "title": "Hole das Modell von MakerWorld …",
