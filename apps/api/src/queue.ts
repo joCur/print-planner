@@ -6,7 +6,7 @@ import { validator } from "hono/validator";
 import { projectDetails, toProject } from "./project-rows.ts";
 import type { SessionVariables } from "./session.ts";
 
-const queueStatuses = ["queued", "in_progress"] as const;
+export const queueStatuses = ["queued", "in_progress"] as const;
 
 // Without a filter these are the jobs still waiting or printing, in queue order. Printed jobs
 // come newest first.

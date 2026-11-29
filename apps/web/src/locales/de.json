@@ -151,13 +151,20 @@
     "menu": "Aktionen für {{title}}",
     "moveToTop": "Ganz nach oben",
     "markDone": "Als fertig markieren",
-    "statusFailed": "Der Auftrag wurde nicht aktualisiert. Versuch es noch einmal."
+    "statusFailed": "Der Auftrag wurde nicht aktualisiert. Versuch es noch einmal.",
+    "remove": "Aus der Warteschlange entfernen"
   },
   "printed": {
     "stats_one": "{{count}} fertiger Druck",
     "stats_other": "{{count}} fertige Drucke",
     "today": "Heute",
     "thisWeek": "Diese Woche",
-    "completedToday": "Heute, {{time}}"
+    "completedToday": "Heute, {{time}}",
+    "printAgain": "Nochmal drucken",
+    "printAgainLabel": "{{title}} nochmal drucken",
+    "queuedAgain": "Eingereiht",
+    "menu": "Aktionen für {{title}}",
+    "sendBack": "Fehldruck: zurück in die Warteschlange",
+    "actionFailed": "Die Änderung wurde nicht gespeichert. Versuch es noch einmal."
   }
 }

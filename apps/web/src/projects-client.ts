@@ -112,3 +112,10 @@ export async function changeJobStatus({
   }
   throw new Error(`Changing the job status failed with status ${response.status}`);
 }
+
+export async function removeJob(id: string) {
+  const response = await apiClient.api.jobs[":id"].$delete({ param: { id } });
+  if (response.status !== 204) {
+    throw new Error(`Removing the job failed with status ${response.status}`);
+  }
+}

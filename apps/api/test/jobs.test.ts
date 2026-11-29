@@ -91,6 +91,23 @@ async function listIdeas(cookie: string) {
   return z.array(projectSchema).parse(await response.json());
 }
 
+function removeJob(cookie: string, id: string | undefined): Promise<Response> {
+  if (id === undefined) {
+    throw new Error("The test set up fewer jobs than it uses");
+  }
+  return Promise.resolve(app.request(`/api/jobs/${id}`, { method: "DELETE", headers: { cookie } }));
+}
+
+function printAgain(cookie: string, projectId: string): Promise<Response> {
+  return Promise.resolve(
+    app.request(`/api/projects/${projectId}/jobs`, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ quantity: 1 }),
+    }),
+  );
+}
+
 const titles = (jobs: { project: { title: string } }[]) => jobs.map((job) => job.project.title);
 
 describe("starting a job", () => {
@@ -177,6 +194,111 @@ describe("Printed", () => {
   });
 });
 
+describe("sending a done job back to the queue", () => {
+  it("takes it out of Printed and puts it at the end of the queue without a completion date", async () => {
+    const cookie = await signedInUser();
+    const [failed] = await queuedJobIds(cookie, "Failed print");
+    await queuedJobIds(cookie, "B");
+    await queuedJobIds(cookie, "C");
+    await changedStatus(cookie, failed, "done");
+
+    const back = await changedStatus(cookie, failed, "queued");
+
+    expect(back).toMatchObject({ id: failed, status: "queued", completedAt: null });
+    expect(await list(cookie, "printed")).toEqual([]);
+    const queue = await list(cookie, "queue");
+    expect(queue.map((job) => [job.project.title, job.status, job.completedAt])).toEqual([
+      ["B", "queued", null],
+      ["C", "queued", null],
+      ["Failed print", "queued", null],
+    ]);
+  });
+
+  it.each([
+    { name: "a queued job", steps: [] },
+    { name: "a job in progress", steps: ["in_progress"] },
+  ])("refuses $name and leaves it as it was", async ({ steps }) => {
+    const cookie = await signedInUser();
+    const [job] = await queuedJobIds(cookie, "Desk organiser");
+    for (const status of steps) {
+      await changedStatus(cookie, job, status);
+    }
+    const before = await list(cookie, "queue");
+
+    expect((await changeStatus(cookie, job, "queued")).status).toBe(409);
+
+    expect(await list(cookie, "queue")).toEqual(before);
+  });
+});
+
+describe("printing a project again", () => {
+  it("adds a queued job at the end and keeps the earlier done job in Printed", async () => {
+    const cookie = await signedInUser();
+    const [done] = await queuedJobIds(cookie, "Desk organiser");
+    await queuedJobIds(cookie, "Cable clip");
+    const { project } = await changedStatus(cookie, done, "done");
+
+    const response = await printAgain(cookie, project.id);
+
+    expect(response.status).toBe(201);
+    const [again] = z.array(jobSchema).parse(await response.json());
+    const queue = await list(cookie, "queue");
+    expect(queue.map((job) => [job.id, job.project.title, job.status])).toEqual([
+      [expect.any(String), "Cable clip", "queued"],
+      [again?.id, "Desk organiser", "queued"],
+    ]);
+    expect((await list(cookie, "printed")).map((job) => [job.id, job.status])).toEqual([
+      [done, "done"],
+    ]);
+  });
+});
+
+describe("removing a job from the queue", () => {
+  it("keeps the order of the other jobs and returns a project without jobs to Ideas", async () => {
+    const cookie = await signedInUser();
+    await queuedJobIds(cookie, "A");
+    const [b] = await queuedJobIds(cookie, "B");
+    await queuedJobIds(cookie, "C");
+
+    expect((await removeJob(cookie, b)).status).toBe(204);
+
+    expect(titles(await list(cookie, "queue"))).toEqual(["A", "C"]);
+    expect((await listIdeas(cookie)).map((idea) => idea.title)).toEqual(["B"]);
+  });
+
+  it("keeps a project out of Ideas while it still has other jobs", async () => {
+    const cookie = await signedInUser();
+    const [first, second] = await queuedJobIds(cookie, "Desk organiser", 2);
+    await changedStatus(cookie, second, "done");
+
+    expect((await removeJob(cookie, first)).status).toBe(204);
+
+    expect(await list(cookie, "queue")).toEqual([]);
+    expect(await listIdeas(cookie)).toEqual([]);
+    expect(titles(await list(cookie, "printed"))).toEqual(["Desk organiser"]);
+  });
+
+  it("removes a job that is printing", async () => {
+    const cookie = await signedInUser();
+    const [job] = await queuedJobIds(cookie, "Desk organiser");
+    await changedStatus(cookie, job, "in_progress");
+
+    expect((await removeJob(cookie, job)).status).toBe(204);
+
+    expect(await list(cookie, "queue")).toEqual([]);
+  });
+
+  it("refuses a done job and keeps it in Printed", async () => {
+    const cookie = await signedInUser();
+    const [job] = await queuedJobIds(cookie, "Desk organiser");
+    await changedStatus(cookie, job, "done");
+
+    expect((await removeJob(cookie, job)).status).toBe(409);
+
+    expect((await list(cookie, "printed")).map((done) => done.id)).toEqual([job]);
+  });
+});
+
 describe("jobs of another user", () => {
   it("cannot be started or marked done", async () => {
     const owner = await signedInUser();
@@ -189,6 +311,22 @@ describe("jobs of another user", () => {
 
     expect((await list(owner, "queue")).map((queued) => queued.status)).toEqual(["queued"]);
     expect(await list(other, "printed")).toEqual([]);
+  });
+
+  it("cannot be sent back, printed again or removed", async () => {
+    const owner = await signedInUser();
+    const other = await signedInUser();
+    const [done, queued] = await queuedJobIds(owner, "Not yours", 2);
+    const { project } = await changedStatus(owner, done, "done");
+
+    expect((await changeStatus(other, done, "queued")).status).toBe(404);
+    expect((await printAgain(other, project.id)).status).toBe(404);
+    expect((await removeJob(other, queued)).status).toBe(404);
+    expect((await removeJob(other, done)).status).toBe(404);
+
+    expect((await list(owner, "queue")).map((job) => job.id)).toEqual([queued]);
+    expect((await list(owner, "printed")).map((job) => job.id)).toEqual([done]);
+    expect(await list(other, "queue")).toEqual([]);
   });
 
   it("are not in Printed", async () => {

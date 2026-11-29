@@ -151,13 +151,20 @@
     "menu": "Actions for {{title}}",
     "moveToTop": "Move to top",
     "markDone": "Mark as done",
-    "statusFailed": "The job could not be updated. Please try again."
+    "statusFailed": "The job could not be updated. Please try again.",
+    "remove": "Remove from queue"
   },
   "printed": {
     "stats_one": "{{count}} finished print",
     "stats_other": "{{count}} finished prints",
     "today": "Today",
     "thisWeek": "This week",
-    "completedToday": "Today, {{time}}"
+    "completedToday": "Today, {{time}}",
+    "printAgain": "Print again",
+    "printAgainLabel": "Print {{title}} again",
+    "queuedAgain": "Queued",
+    "menu": "Actions for {{title}}",
+    "sendBack": "Misprint: back to the queue",
+    "actionFailed": "The change could not be saved. Please try again."
   }
 }

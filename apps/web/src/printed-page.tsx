@@ -1,13 +1,25 @@
 import type { Job } from "@print-planner/contracts";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import type { TFunction } from "i18next";
-import { Check, Clock } from "lucide-react";
+import { Check, Clock, Ellipsis, Repeat, Undo2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { AreaPage } from "./area-page.tsx";
+import { Button } from "./components/ui/button.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "./components/ui/dropdown-menu.tsx";
 import { formatDuration } from "./format.ts";
 import { PlaceholderCover } from "./project-cover.tsx";
-import { printedQuery } from "./projects-client.ts";
+import { changeJobStatus, printedQuery, projectsKey, queueProject } from "./projects-client.ts";
+
+const rowEase = [0.2, 0.8, 0.2, 1] as const;
+const rowExit = { opacity: 0, scale: 0.95, transition: { duration: 0.24, ease: rowEase } };
+const rowLayout = { layout: { duration: 0.32, ease: rowEase } };
 
 const statsDelay = { "--delay": 60 } as CSSProperties;
 const rowStagger = { first: 110, step: 45, cappedAfter: 8 };
@@ -83,53 +95,142 @@ function CompletionTime({ job, now }: { job: Job; now: Date }) {
   );
 }
 
-function PrintedRow({ job, now, index }: { job: Job; now: Date; index: number }) {
+// A misprint leaves Printed at once; the server's answer then refreshes Printed and the queue.
+// Printing again leaves the row where it is, so only the queue and its count change.
+function usePrintedActions() {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: projectsKey });
+  const sendBack = useMutation({
+    mutationFn: (id: string) => changeJobStatus({ id, status: "queued" }),
+    onSettled: refresh,
+  });
+  const printAgain = useMutation({
+    mutationFn: (job: Job) => queueProject({ id: job.project.id, quantity: 1 }),
+    onSettled: refresh,
+  });
+  return {
+    sendBack: (id: string) => {
+      void queryClient.cancelQueries({ queryKey: printedQuery.queryKey });
+      queryClient.setQueryData(printedQuery.queryKey, (jobs) =>
+        jobs?.filter((job) => job.id !== id),
+      );
+      sendBack.mutate(id);
+    },
+    printAgain: (job: Job) => printAgain.mutate(job),
+    // The button of the row printed again last confirms it until another row is printed again.
+    queuedAgainId: printAgain.isSuccess ? printAgain.variables.id : undefined,
+    pendingId: printAgain.isPending ? printAgain.variables.id : undefined,
+    failed: sendBack.isError || printAgain.isError,
+  };
+}
+
+type RowActions = {
+  queuedAgain: boolean;
+  pending: boolean;
+  onPrintAgain: () => void;
+  onSendBack: () => void;
+};
+
+function PrintedRow({
+  job,
+  now,
+  index,
+  actions,
+}: {
+  job: Job;
+  now: Date;
+  index: number;
+  actions: RowActions;
+}) {
   const { t } = useTranslation();
   const { project } = job;
   return (
-    <li
-      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-lg bg-card py-2.5 pr-2.5 pl-3 shadow-[inset_0_0_0_1px_var(--pp-line)] motion-safe:animate-rise"
-      style={rowDelay(index)}
+    <motion.li
+      layout
+      exit={rowExit}
+      transition={rowLayout}
+      className="grid"
       data-testid="printed-job"
       data-job-id={job.id}
     >
-      <span className="relative">
-        <PlaceholderCover
-          title={project.title}
-          color={project.filaments[0]?.color}
-          className="size-[42px] rounded-[11px] text-[17px]"
-        />
-        <span
-          className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-ok text-white shadow-[0_0_0_2px_var(--pp-surface)]"
-          aria-hidden="true"
-        >
-          <Check className="size-[11px] stroke-3" />
+      <div
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-card py-2.5 pr-2.5 pl-3 shadow-[inset_0_0_0_1px_var(--pp-line)] motion-safe:animate-rise"
+        style={rowDelay(index)}
+      >
+        <span className="relative">
+          <PlaceholderCover
+            title={project.title}
+            color={project.filaments[0]?.color}
+            className="size-[42px] rounded-[11px] text-[17px]"
+          />
+          <span
+            className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-ok text-white shadow-[0_0_0_2px_var(--pp-surface)]"
+            aria-hidden="true"
+          >
+            <Check className="size-[11px] stroke-3" />
+          </span>
         </span>
-      </span>
-      <div className="grid min-w-0 gap-0.5">
-        <h3
-          className="m-0 truncate font-[650] text-[15px] leading-snug"
-          data-testid="printed-job-title"
-        >
-          {project.title}
-        </h3>
-        <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
-          <CompletionTime job={job} now={now} />
-          {project.plates.length > 0 ? (
-            <span className="inline-flex items-center gap-1">
-              <Clock className="size-3.5 text-ink-3" aria-hidden="true" />
-              {formatDuration(t, project.totalMinutes)}
+        <div className="grid min-w-0 gap-0.5">
+          <h3
+            className="m-0 truncate font-[650] text-[15px] leading-snug"
+            data-testid="printed-job-title"
+          >
+            {project.title}
+          </h3>
+          <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
+            <CompletionTime job={job} now={now} />
+            {project.plates.length > 0 ? (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="size-3.5 text-ink-3" aria-hidden="true" />
+                {formatDuration(t, project.totalMinutes)}
+              </span>
+            ) : null}
+          </p>
+        </div>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="tint"
+            size="sm"
+            disabled={actions.pending}
+            onClick={actions.onPrintAgain}
+            aria-label={t("printed.printAgainLabel", { title: project.title })}
+            data-testid="printed-job-print-again"
+            data-queued={actions.queuedAgain}
+          >
+            {actions.queuedAgain ? <Check aria-hidden="true" /> : <Repeat aria-hidden="true" />}
+            {/* Phones show the icon only. */}
+            <span className="max-[559px]:sr-only">
+              {actions.queuedAgain ? t("printed.queuedAgain") : t("printed.printAgain")}
             </span>
-          ) : null}
-        </p>
+          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t("printed.menu", { title: project.title })}
+                data-testid="printed-job-menu"
+              >
+                <Ellipsis aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={actions.onSendBack} data-testid="printed-job-send-back">
+                <Undo2 aria-hidden="true" />
+                {t("printed.sendBack")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
-    </li>
+    </motion.li>
   );
 }
 
 export function PrintedPage() {
   const { t, i18n } = useTranslation();
   const { data: jobs } = useSuspenseQuery(printedQuery);
+  const actions = usePrintedActions();
   const now = new Date();
   let index = 0;
 
@@ -144,6 +245,11 @@ export function PrintedPage() {
           >
             {t("printed.stats", { count: jobs.length })}
           </p>
+          {actions.failed ? (
+            <p role="alert" className="m-0 mb-3 font-semibold text-[13px] text-destructive">
+              {t("printed.actionFailed")}
+            </p>
+          ) : null}
           <div data-testid="printed-list">
             {groupByCompletion(jobs, now, t, i18n.language).map((group) => (
               <section key={group.label} className="mb-[22px] grid gap-2">
@@ -154,10 +260,25 @@ export function PrintedPage() {
                   {group.label}
                 </h2>
                 <ul className="m-0 grid list-none gap-2 p-0">
-                  {group.jobs.map((job) => {
-                    index += 1;
-                    return <PrintedRow key={job.id} job={job} now={now} index={index} />;
-                  })}
+                  <AnimatePresence initial={false}>
+                    {group.jobs.map((job) => {
+                      index += 1;
+                      return (
+                        <PrintedRow
+                          key={job.id}
+                          job={job}
+                          now={now}
+                          index={index}
+                          actions={{
+                            queuedAgain: actions.queuedAgainId === job.id,
+                            pending: actions.pendingId === job.id,
+                            onPrintAgain: () => actions.printAgain(job),
+                            onSendBack: () => actions.sendBack(job.id),
+                          }}
+                        />
+                      );
+                    })}
+                  </AnimatePresence>
                 </ul>
               </section>
             ))}

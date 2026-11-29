@@ -18,8 +18,9 @@ export const jobSchema = z.object({
   project: projectSchema,
 });
 
+// Going back to queued is for a done job whose print failed.
 export const jobStatusChangeSchema = z.object({
-  status: z.enum(["in_progress", "done"]),
+  status: z.enum(jobStatuses),
 });
 
 // The whole queue in its new order: every waiting or printing job of the user, each exactly once.
