@@ -1,8 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { CheckCheck, Lightbulb, ListOrdered, LogOut, type LucideIcon } from "lucide-react";
+import { CircleCheck, Layers, Lightbulb, LogOut, type LucideIcon } from "lucide-react";
+import { MotionConfig, motion } from "motion/react";
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { authClient } from "./auth-client.ts";
+import { Wordmark } from "./brand.tsx";
 import { Button } from "./components/ui/button.tsx";
 import {
   Sheet,
@@ -11,14 +14,24 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "./components/ui/sheet.tsx";
+import { cn } from "./lib/utils.ts";
 
 const appRoute = getRouteApi("/app");
 
 const areas: { to: "/ideas" | "/queue" | "/printed"; labelKey: string; icon: LucideIcon }[] = [
   { to: "/ideas", labelKey: "nav.ideas", icon: Lightbulb },
-  { to: "/queue", labelKey: "nav.queue", icon: ListOrdered },
-  { to: "/printed", labelKey: "nav.printed", icon: CheckCheck },
+  { to: "/queue", labelKey: "nav.queue", icon: Layers },
+  { to: "/printed", labelKey: "nav.printed", icon: CircleCheck },
 ];
+
+const pillTransition = { duration: 0.32, ease: [0.34, 1.56, 0.64, 1] } as const;
+
+// The sidebar's part of the orchestrated first view after sign-in, in milliseconds.
+const entranceDelay = { brand: 0, nav: 120, navStep: 50, account: 360 };
+
+function delay(ms: number): CSSProperties {
+  return { "--delay": ms } as CSSProperties;
+}
 
 function useSignOut() {
   const navigate = useNavigate();
@@ -38,111 +51,178 @@ function useSignOut() {
   });
 }
 
-function Wordmark() {
+function SignOutFailed() {
   const { t } = useTranslation();
   return (
-    <Link
-      to="/queue"
-      className="inline-flex items-center gap-2.5 font-display font-extrabold text-[1.375rem] uppercase leading-none tracking-[0.06em]"
-    >
-      <span className="glyph size-[22px]" aria-hidden="true" />
-      {t("app.title")}
-    </Link>
+    <span role="alert" className="font-semibold text-[13px] text-destructive">
+      {t("account.signOutFailed")}
+    </span>
   );
 }
 
-function SignOutButton({ className }: { className?: string }) {
+function Avatar({ email, className }: { email: string; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "grid size-[38px] flex-none place-items-center rounded-full bg-surface-2 font-bold font-display text-[15px] text-foreground uppercase leading-none shadow-[inset_0_0_0_1px_var(--pp-line)]",
+        className,
+      )}
+      aria-hidden="true"
+    >
+      {email.charAt(0)}
+    </span>
+  );
+}
+
+function Sidebar({ email }: { email: string }) {
   const { t } = useTranslation();
   const signOut = useSignOut();
   return (
-    <>
-      <Button
-        variant="ghost"
-        className={className}
-        disabled={signOut.isPending}
-        onClick={() => signOut.mutate()}
-        data-testid="sign-out"
+    <aside className="sticky top-0 hidden h-dvh flex-col gap-[22px] px-[18px] py-6 lg:flex">
+      <Link
+        to="/queue"
+        className="self-start rounded-md motion-safe:animate-slide-in"
+        style={delay(entranceDelay.brand)}
       >
-        <LogOut aria-hidden="true" />
-        {t("account.signOut")}
-      </Button>
-      {signOut.isError ? (
-        <span role="alert" className="text-destructive text-sm">
-          {t("account.signOutFailed")}
-        </span>
-      ) : null}
-    </>
+        <Wordmark />
+      </Link>
+      <nav aria-label={t("nav.label")} className="grid gap-0.5">
+        {areas.map((area, index) => (
+          <Link
+            key={area.to}
+            to={area.to}
+            className="group relative flex h-[42px] items-center gap-3 rounded-md px-3 font-semibold text-ink-2 transition-colors duration-200 hover:text-foreground aria-[current=page]:text-foreground motion-safe:animate-slide-in"
+            style={delay(entranceDelay.nav + index * entranceDelay.navStep)}
+          >
+            {({ isActive }) => (
+              <>
+                {isActive ? (
+                  <motion.span
+                    layoutId="sidebar-pill"
+                    transition={pillTransition}
+                    className="absolute inset-0 rounded-md bg-surface-2 shadow-[inset_0_0_0_1px_var(--pp-line)]"
+                    aria-hidden="true"
+                  />
+                ) : null}
+                <area.icon
+                  className="relative size-[18px] stroke-2 group-aria-[current=page]:text-accent-text"
+                  aria-hidden="true"
+                />
+                <span className="relative">{t(area.labelKey)}</span>
+              </>
+            )}
+          </Link>
+        ))}
+      </nav>
+      <div
+        className="mt-auto grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 motion-safe:animate-slide-in"
+        style={delay(entranceDelay.account)}
+      >
+        <div className="flex items-center gap-2.5 rounded-lg p-2 pr-1">
+          <Avatar email={email} />
+          <span className="min-w-0 flex-1 truncate text-[13px] text-ink-2">{email}</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            disabled={signOut.isPending}
+            onClick={() => signOut.mutate()}
+            aria-label={t("account.signOut")}
+            title={t("account.signOut")}
+            data-testid="sign-out"
+          >
+            <LogOut aria-hidden="true" />
+          </Button>
+        </div>
+        {signOut.isError ? <SignOutFailed /> : null}
+      </div>
+    </aside>
+  );
+}
+
+function PhoneHeader({ email }: { email: string }) {
+  const { t } = useTranslation();
+  const signOut = useSignOut();
+  return (
+    <header className="flex items-center justify-between gap-3 px-4 py-3.5 lg:hidden">
+      <Link to="/queue" className="rounded-md">
+        <Wordmark />
+      </Link>
+      <Sheet>
+        <SheetTrigger
+          className="cursor-pointer rounded-full transition-transform duration-[140ms] ease-pp active:scale-94"
+          aria-label={t("account.menu")}
+        >
+          <Avatar email={email} />
+        </SheetTrigger>
+        <SheetContent>
+          <SheetTitle>{t("account.menu")}</SheetTitle>
+          <SheetDescription>{email}</SheetDescription>
+          <Button
+            variant="secondary"
+            disabled={signOut.isPending}
+            onClick={() => signOut.mutate()}
+            data-testid="sign-out"
+          >
+            <LogOut aria-hidden="true" />
+            {t("account.signOut")}
+          </Button>
+          {signOut.isError ? <SignOutFailed /> : null}
+        </SheetContent>
+      </Sheet>
+    </header>
+  );
+}
+
+function TabBar() {
+  const { t } = useTranslation();
+  return (
+    <nav
+      aria-label={t("nav.label")}
+      className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-[360px] grid-cols-3 rounded-[22px] bg-[var(--pp-glass)] p-[5px] shadow-[inset_0_0_0_1px_var(--pp-line-strong),var(--pp-shadow-pop)] backdrop-blur-[18px] backdrop-saturate-140 lg:hidden"
+    >
+      {areas.map((area) => (
+        <Link
+          key={area.to}
+          to={area.to}
+          className="group relative grid justify-items-center gap-px rounded-[17px] px-1 pt-[7px] pb-1.5 font-[650] text-[11.5px] text-ink-2 transition-colors duration-200 aria-[current=page]:text-foreground"
+        >
+          {({ isActive }) => (
+            <>
+              {isActive ? (
+                <motion.span
+                  layoutId="tab-pill"
+                  transition={pillTransition}
+                  className="absolute inset-0 rounded-[17px] bg-surface-3"
+                  aria-hidden="true"
+                />
+              ) : null}
+              <area.icon
+                className="relative size-[21px] stroke-2 group-aria-[current=page]:text-accent-text"
+                aria-hidden="true"
+              />
+              <span className="relative">{t(area.labelKey)}</span>
+            </>
+          )}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
 export function AppShell() {
-  const { t } = useTranslation();
   const { session } = appRoute.useRouteContext();
   const email = session.user.email;
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[248px_minmax(0,1fr)]" data-testid="app-shell">
-      <aside className="sticky top-0 hidden h-dvh flex-col gap-6 border-r bg-surface/85 px-5 py-6 lg:flex">
-        <Wordmark />
-        <nav aria-label={t("nav.label")} className="grid gap-0.5">
-          {areas.map((area) => (
-            <Link
-              key={area.to}
-              to={area.to}
-              className="rounded-r-md border-l-[3px] border-transparent px-3 py-2 font-bold font-display text-display-md text-muted-foreground uppercase tracking-[0.03em] hover:text-foreground aria-[current=page]:border-gold aria-[current=page]:bg-surface-raised aria-[current=page]:text-foreground"
-            >
-              {t(area.labelKey)}
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-auto grid gap-1 border-t pt-4">
-          <SignOutButton className="justify-start px-1 text-muted-foreground hover:text-foreground" />
-          <span className="truncate px-1 font-mono text-[0.6875rem] text-muted-foreground">
-            {email}
-          </span>
+    <MotionConfig reducedMotion="user">
+      <div className="grid min-h-dvh lg:grid-cols-[260px_minmax(0,1fr)]" data-testid="app-shell">
+        <Sidebar email={email} />
+        <div className="min-w-0">
+          <PhoneHeader email={email} />
+          <Outlet />
+          <TabBar />
         </div>
-      </aside>
-
-      <div className="min-w-0">
-        <header className="flex items-center justify-between gap-3 border-b bg-surface/80 px-4 py-2.5 lg:hidden">
-          <Wordmark />
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="outline" size="icon" aria-label={t("account.menu")}>
-                <span className="font-display font-extrabold text-lg uppercase" aria-hidden="true">
-                  {email.charAt(0)}
-                </span>
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetTitle>{t("account.menu")}</SheetTitle>
-              <SheetDescription>{email}</SheetDescription>
-              <SignOutButton className="justify-start" />
-            </SheetContent>
-          </Sheet>
-        </header>
-
-        <Outlet />
-
-        <nav
-          aria-label={t("nav.label")}
-          className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
-        >
-          {areas.map((area) => (
-            <Link
-              key={area.to}
-              to={area.to}
-              className="group -mt-px flex flex-col items-center gap-0.5 border-t-[3px] border-transparent px-1 pt-2 pb-2.5 font-bold text-[0.6875rem] text-muted-foreground uppercase tracking-[0.07em] aria-[current=page]:border-gold aria-[current=page]:text-foreground"
-            >
-              <area.icon
-                className="size-5 stroke-[1.75] group-aria-[current=page]:text-gold-strong"
-                aria-hidden="true"
-              />
-              {t(area.labelKey)}
-            </Link>
-          ))}
-        </nav>
       </div>
-    </div>
+    </MotionConfig>
   );
 }

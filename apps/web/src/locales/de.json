@@ -3,20 +3,20 @@
     "title": "Print Planner"
   },
   "auth": {
-    "tagline": "Deine MakerWorld-Modelle als geordnete Druckwarteschlange.",
     "email": "E-Mail",
     "password": "Passwort",
     "passwordHint_one": "Mindestens {{count}} Zeichen.",
     "passwordHint_other": "Mindestens {{count}} Zeichen.",
-    "layerReadout": "Schicht {{current}} / {{total}}",
     "signIn": {
-      "title": "Anmelden",
+      "title": "Willkommen zurück",
+      "subtitle": "Melde dich an, um deine Druckwarteschlange zu sehen.",
       "submit": "Anmelden",
       "switchPrompt": "Noch kein Konto?",
       "switchLink": "Registrieren"
     },
     "signUp": {
       "title": "Konto anlegen",
+      "subtitle": "Deine Warteschlange gehört nur dir.",
       "submit": "Konto anlegen",
       "switchPrompt": "Schon ein Konto?",
       "switchLink": "Anmelden"
@@ -28,7 +28,8 @@
       "passwordTooLong": "Das Passwort ist zu lang.",
       "invalidEmail": "Das ist keine gültige E-Mail-Adresse.",
       "unknown": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal."
-    }
+    },
+    "heroTape": "DRUCKT GERADE"
   },
   "nav": {
     "label": "Bereiche",
@@ -44,15 +45,18 @@
   "areas": {
     "ideas": {
       "title": "Ideen",
-      "empty": "Noch keine Ideen. Projekte, die du hinzufügst, aber noch nicht einreihst, warten hier."
+      "emptyTitle": "Noch keine Ideen",
+      "empty": "Projekte, die du hinzufügst, aber noch nicht einreihst, warten hier."
     },
     "queue": {
       "title": "Warteschlange",
-      "empty": "Die Warteschlange ist leer. Druckaufträge stehen hier in der Reihenfolge, in der du sie druckst."
+      "emptyTitle": "Die Warteschlange ist leer",
+      "empty": "Druckaufträge stehen hier in der Reihenfolge, in der du sie druckst."
     },
     "printed": {
       "title": "Gedruckt",
-      "empty": "Noch nichts gedruckt. Fertige Aufträge stehen hier, die neuesten zuerst."
+      "emptyTitle": "Noch nichts gedruckt",
+      "empty": "Fertige Aufträge stehen hier, die neuesten zuerst."
     }
   }
 }
