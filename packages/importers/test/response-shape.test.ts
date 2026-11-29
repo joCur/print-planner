@@ -11,6 +11,12 @@ describe("compareShapes", () => {
       { instances: [{ id: 1 }, { id: 2 }, { id: 3 }] },
     ],
     ["the same keys in another order", { a: 1, b: "x" }, { b: "y", a: 2 }],
+    ["an added field", { id: 1 }, { id: 1, rating: 5 }],
+    [
+      "an added field inside array elements",
+      { instances: [{ id: 1 }] },
+      { instances: [{ id: 1, plates: [{ index: 1 }] }] },
+    ],
   ])("finds no difference for %s", (_case, recorded, live) => {
     expect(compareShapes(recorded, live)).toEqual([]);
   });
@@ -21,12 +27,6 @@ describe("compareShapes", () => {
       { id: 1, coverUrl: "x" },
       { id: 1 },
       [{ path: "$.coverUrl", change: "removed", recorded: ["string"] }],
-    ],
-    [
-      "an added field",
-      { id: 1 },
-      { id: 1, rating: 5 },
-      [{ path: "$.rating", change: "added", live: ["number"] }],
     ],
     [
       "a field that changed kind",
@@ -47,10 +47,7 @@ describe("compareShapes", () => {
       "a renamed field inside array elements",
       { instances: [{ extention: { plates: [] } }] },
       { instances: [{ extension: { plates: [] } }] },
-      [
-        { path: "$.instances[].extension", change: "added", live: ["object"] },
-        { path: "$.instances[].extention", change: "removed", recorded: ["object"] },
-      ],
+      [{ path: "$.instances[].extention", change: "removed", recorded: ["object"] }],
     ],
     [
       "an element of mixed kinds in an array",

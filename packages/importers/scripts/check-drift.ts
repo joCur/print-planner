@@ -34,8 +34,6 @@ function describeDifference(difference: ShapeDifference): string {
   switch (difference.change) {
     case "removed":
       return `- \`${difference.path}\` is missing (recorded as ${difference.recorded.join(" or ")})`;
-    case "added":
-      return `- \`${difference.path}\` is new (${difference.live.join(" or ")})`;
     case "retyped":
       return `- \`${difference.path}\` is ${difference.live.join(" or ")}, recorded as ${difference.recorded.join(" or ")}`;
   }
