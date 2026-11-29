@@ -4,7 +4,7 @@ import {
   type ImportPreview,
   importUrlMaxLength,
 } from "@print-planner/contracts";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, CircleAlert, Link2 } from "lucide-react";
 import { type CSSProperties, type FormEvent, useId, useRef, useState } from "react";
@@ -23,6 +23,7 @@ import {
   previewImport,
   projectsKey,
 } from "./projects-client.ts";
+import { settingsQuery } from "./settings-client.ts";
 import { shake } from "./shake.ts";
 
 function delay(ms: number): CSSProperties {
@@ -170,6 +171,8 @@ function ModelPreview({
   const headingId = useId();
   const onlyProfile = preview.profiles.length === 1 ? preview.profiles[0]?.id : undefined;
   const [selectedId, setSelectedId] = useState(preview.selectedProfileId ?? onlyProfile);
+  const { data: settings } = useSuspenseQuery(settingsQuery);
+  const toQueue = settings.importDestination === "queue";
   const save = useMutation({
     mutationFn: importProject,
     onSuccess: async (result) => {
@@ -178,7 +181,9 @@ function ModelPreview({
         return;
       }
       await queryClient.invalidateQueries({ queryKey: projectsKey });
-      await navigate({ to: "/ideas", state: { savedProjectId: result.project.id } });
+      await navigate(
+        toQueue ? { to: "/queue" } : { to: "/ideas", state: { savedProjectId: result.project.id } },
+      );
     },
   });
 
@@ -282,7 +287,7 @@ function ModelPreview({
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
             <span className="mr-auto text-[13px] text-ink-2">
-              {t("addProject.link.destination")}
+              {t(toQueue ? "addProject.link.destinationQueue" : "addProject.link.destination")}
             </span>
             <Button
               type="button"
@@ -290,7 +295,7 @@ function ModelPreview({
               onClick={addSelected}
               data-testid="import-confirm"
             >
-              {t("addProject.link.confirm")}
+              {t(toQueue ? "addProject.link.confirmQueue" : "addProject.link.confirm")}
             </Button>
           </div>
         )}

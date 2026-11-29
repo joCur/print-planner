@@ -1,21 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getRouteApi, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { getRouteApi, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { CircleCheck, Layers, Lightbulb, LogOut, type LucideIcon, Plus } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { authClient } from "./auth-client.ts";
 import { Wordmark } from "./brand.tsx";
 import { Button } from "./components/ui/button.tsx";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-  SheetTrigger,
-} from "./components/ui/sheet.tsx";
 import { cn } from "./lib/utils.ts";
 import { queueQuery } from "./projects-client.ts";
+import { SignOutFailed, useSignOut } from "./sign-out.tsx";
 
 const appRoute = getRouteApi("/app");
 
@@ -55,33 +48,6 @@ function QueueCount({ count, className }: { count: number; className: string }) 
     >
       {count}
     </motion.span>
-  );
-}
-
-function useSignOut() {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async () => {
-      const { error } = await authClient.signOut();
-      if (error) {
-        throw new Error(`Signing out failed with status ${error.status}`);
-      }
-    },
-    onSuccess: async () => {
-      // Drop everything cached for this account so the next one starts clean.
-      queryClient.clear();
-      await navigate({ to: "/sign-in" });
-    },
-  });
-}
-
-function SignOutFailed() {
-  const { t } = useTranslation();
-  return (
-    <span role="alert" className="font-semibold text-[13px] text-destructive">
-      {t("account.signOutFailed")}
-    </span>
   );
 }
 
@@ -161,9 +127,17 @@ function Sidebar({ email }: { email: string }) {
         className="mt-auto grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 motion-safe:animate-slide-in"
         style={delay(entranceDelay.account)}
       >
-        <div className="flex items-center gap-2.5 rounded-lg p-2 pr-1">
-          <Avatar email={email} />
-          <span className="min-w-0 flex-1 truncate text-[13px] text-ink-2">{email}</span>
+        <div className="flex items-center gap-1 rounded-lg p-1">
+          <Link
+            to="/settings"
+            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1 transition-colors duration-200 hover:bg-surface-2 aria-[current=page]:bg-surface-2"
+            aria-label={t("account.settings")}
+            title={t("account.settings")}
+            data-testid="open-settings"
+          >
+            <Avatar email={email} />
+            <span className="min-w-0 flex-1 truncate text-[13px] text-ink-2">{email}</span>
+          </Link>
           <Button
             variant="ghost"
             size="icon"
@@ -184,34 +158,20 @@ function Sidebar({ email }: { email: string }) {
 
 function PhoneHeader({ email }: { email: string }) {
   const { t } = useTranslation();
-  const signOut = useSignOut();
   return (
     <header className="flex items-center justify-between gap-3 px-4 py-3.5 lg:hidden">
       <Link to="/queue" className="rounded-md">
         <Wordmark />
       </Link>
-      <Sheet>
-        <SheetTrigger
-          className="cursor-pointer rounded-full transition-transform duration-[140ms] ease-pp active:scale-94"
-          aria-label={t("account.menu")}
-        >
-          <Avatar email={email} />
-        </SheetTrigger>
-        <SheetContent>
-          <SheetTitle>{t("account.menu")}</SheetTitle>
-          <SheetDescription>{email}</SheetDescription>
-          <Button
-            variant="secondary"
-            disabled={signOut.isPending}
-            onClick={() => signOut.mutate()}
-            data-testid="sign-out"
-          >
-            <LogOut aria-hidden="true" />
-            {t("account.signOut")}
-          </Button>
-          {signOut.isError ? <SignOutFailed /> : null}
-        </SheetContent>
-      </Sheet>
+      <Link
+        to="/settings"
+        className="rounded-full transition-transform duration-[140ms] ease-pp active:scale-94"
+        aria-label={t("account.settings")}
+        title={t("account.settings")}
+        data-testid="open-settings-phone"
+      >
+        <Avatar email={email} />
+      </Link>
     </header>
   );
 }

@@ -1,9 +1,9 @@
 import { type Job, queueOrderSchema, type ValidationError } from "@print-planner/contracts";
 import { reassignPositions } from "@print-planner/core";
-import { and, type Database, eq, inArray, printJob, user } from "@print-planner/db";
+import { and, type Database, eq, inArray, max, printJob, user } from "@print-planner/db";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
-import { projectDetails, toProject } from "./project-rows.ts";
+import { projectDetails, type Transaction, toProject } from "./project-rows.ts";
 import type { SessionVariables } from "./session.ts";
 
 export const queueStatuses = ["queued", "in_progress"] as const;
@@ -34,6 +34,34 @@ export async function findJobs(
     completedAt: row.completedAt?.toISOString() ?? null,
     project: toProject(row.project),
   }));
+}
+
+// Queuing appends: the jobs take the positions after the user's highest one, in one block.
+export async function appendJobs(
+  tx: Transaction,
+  userId: string,
+  projectId: string,
+  quantity: number,
+): Promise<string[]> {
+  // Holding the user's row serialises concurrent queuing, so two requests never share positions.
+  await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("update");
+  const [highest] = await tx
+    .select({ position: max(printJob.position) })
+    .from(printJob)
+    .where(eq(printJob.userId, userId));
+  const first = (highest?.position ?? 0) + 1;
+  const created = await tx
+    .insert(printJob)
+    .values(
+      Array.from({ length: quantity }, (_, offset) => ({
+        userId,
+        projectId,
+        status: "queued" as const,
+        position: first + offset,
+      })),
+    )
+    .returning({ id: printJob.id });
+  return created.map((row) => row.id);
 }
 
 const queueOrder = validator("json", (value, c) => {

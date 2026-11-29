@@ -263,6 +263,56 @@ describe("importing a model the user already has", () => {
   });
 });
 
+async function chooseImportDestination(cookie: string, importDestination: "ideas" | "queue") {
+  const response = await app.request("/api/settings", {
+    method: "PUT",
+    headers: { "content-type": "application/json", cookie },
+    body: JSON.stringify({ language: null, importDestination }),
+  });
+  expect(response.status).toBe(200);
+}
+
+describe("the import destination", () => {
+  it("queues the imported project once, at the end of the queue, when it is Queue", async () => {
+    const cookie = await signedInUser();
+    const manual = await post(cookie, "/api/projects", {
+      title: "Cable clip",
+      notes: null,
+      plates: [],
+      filaments: [],
+    });
+    expect(manual.status).toBe(201);
+    const { id: manualId } = projectSchema.parse(await manual.json());
+    expect((await post(cookie, `/api/projects/${manualId}/jobs`, { quantity: 1 })).status).toBe(
+      201,
+    );
+    await chooseImportDestination(cookie, "queue");
+
+    const project = await imported(cookie, bookmarkUrl, "977265");
+
+    const queued = (await queueJobs(cookie)).map((job) => job.project.id);
+    expect(queued).toEqual([manualId, project.id]);
+    const ideas = await app.request("/api/ideas", { headers: { cookie } });
+    expect(await ideas.json()).toEqual([]);
+  });
+
+  it("is one user's own: another user's imports still go to Ideas", async () => {
+    const queuing = await signedInUser();
+    const other = await signedInUser();
+    await chooseImportDestination(queuing, "queue");
+
+    const project = await imported(other, bookmarkUrl, "977265");
+
+    expect(await queueJobs(other)).toEqual([]);
+    const ideas = await app.request("/api/ideas", { headers: { cookie: other } });
+    const ideaIds = z
+      .array(projectSchema)
+      .parse(await ideas.json())
+      .map(({ id }) => id);
+    expect(ideaIds).toEqual([project.id]);
+  });
+});
+
 describe("the cover of an imported project", () => {
   it("is served by the API from its own storage, and only to the project's owner", async () => {
     const owner = await signedInUser();

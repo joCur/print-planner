@@ -39,9 +39,9 @@
     "addProject": "Projekt hinzufügen"
   },
   "account": {
-    "menu": "Konto",
     "signOut": "Abmelden",
-    "signOutFailed": "Abmelden hat nicht geklappt. Bitte versuch es noch einmal."
+    "signOutFailed": "Abmelden hat nicht geklappt. Bitte versuch es noch einmal.",
+    "settings": "Einstellungen"
   },
   "areas": {
     "ideas": {
@@ -184,7 +184,9 @@
       "fromLink": "Aus deinem Link",
       "noProfiles": "Dieses Modell hat auf MakerWorld keine Druckprofile. Lege es stattdessen von Hand an.",
       "destination": "Landet in Ideen",
+      "destinationQueue": "Kommt ans Ende der Warteschlange",
       "confirm": "Zu Ideen hinzufügen",
+      "confirmQueue": "Zur Warteschlange",
       "existing": {
         "title": "Dieses Modell hast du schon.",
         "inIdeas": "„{{title}}“ liegt in deinen Ideen.",
@@ -203,6 +205,26 @@
     "fallback": {
       "importFailed": "MakerWorld hat nicht wie erwartet geantwortet, deshalb klappte der Import nicht. Leg das Modell von Hand an; dein Link steht schon in den Notizen.",
       "rateLimited": "Du hast in den letzten Minuten viele Importe gestartet. Leg dieses Modell von Hand an oder versuch den Link in ein paar Minuten noch einmal. Dein Link steht schon in den Notizen."
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "saved": "Gespeichert",
+    "saveFailed": "Speichern hat nicht geklappt. Bitte versuch es noch einmal.",
+    "language": {
+      "title": "Sprache",
+      "hint": "Gilt auf allen Geräten, auf denen du angemeldet bist.",
+      "de": "Deutsch",
+      "en": "English"
+    },
+    "importDestination": {
+      "title": "Neue Importe landen in",
+      "hint": "Für Modelle, die du per MakerWorld-Link hinzufügst.",
+      "ideas": "Ideen",
+      "queue": "Warteschlange"
+    },
+    "account": {
+      "title": "Konto"
     }
   }
 }

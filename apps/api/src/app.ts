@@ -9,6 +9,7 @@ import { createJobRoutes, createPrintedRoutes } from "./jobs.ts";
 import { createIdeaRoutes, createProjectRoutes } from "./projects.ts";
 import { createQueueRoutes } from "./queue.ts";
 import type { SessionVariables } from "./session.ts";
+import { createSettingsRoutes } from "./settings.ts";
 
 export function createApp({
   db,
@@ -50,6 +51,7 @@ export function createApp({
       .route("/queue", createQueueRoutes(db))
       .route("/jobs", createJobRoutes(db))
       .route("/printed", createPrintedRoutes(db))
+      .route("/settings", createSettingsRoutes(db))
   );
 }
 

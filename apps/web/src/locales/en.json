@@ -39,9 +39,9 @@
     "addProject": "Add project"
   },
   "account": {
-    "menu": "Account",
     "signOut": "Sign out",
-    "signOutFailed": "Signing out failed. Please try again."
+    "signOutFailed": "Signing out failed. Please try again.",
+    "settings": "Settings"
   },
   "areas": {
     "ideas": {
@@ -184,7 +184,9 @@
       "fromLink": "From your link",
       "noProfiles": "This model has no print profiles on MakerWorld. Add it by hand instead.",
       "destination": "Lands in Ideas",
+      "destinationQueue": "Goes to the end of the queue",
       "confirm": "Add to Ideas",
+      "confirmQueue": "Add to queue",
       "existing": {
         "title": "You already have this model.",
         "inIdeas": "“{{title}}” is in your Ideas.",
@@ -203,6 +205,26 @@
     "fallback": {
       "importFailed": "MakerWorld did not answer as expected, so the model could not be imported. Add it by hand instead; your link is already in the notes.",
       "rateLimited": "You started many imports in the last few minutes. Add this one by hand, or try the link again in a few minutes. Your link is already in the notes."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "saved": "Saved",
+    "saveFailed": "Saving failed. Please try again.",
+    "language": {
+      "title": "Language",
+      "hint": "Applies on every device you sign in on.",
+      "de": "Deutsch",
+      "en": "English"
+    },
+    "importDestination": {
+      "title": "New imports go to",
+      "hint": "For models you add by MakerWorld link.",
+      "ideas": "Ideas",
+      "queue": "Queue"
+    },
+    "account": {
+      "title": "Account"
     }
   }
 }

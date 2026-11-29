@@ -13,9 +13,10 @@ import type { Storage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { coverKey, findProjects, insertPlatesAndFilaments, toProject } from "./project-rows.ts";
-import { queueStatuses } from "./queue.ts";
+import { appendJobs, queueStatuses } from "./queue.ts";
 import { createRateLimit } from "./rate-limit.ts";
 import type { SessionVariables } from "./session.ts";
+import { findSettings } from "./settings.ts";
 
 const previewRequest = validator("json", (value, c) => {
   const parsed = importPreviewRequestSchema.safeParse(value);
@@ -189,6 +190,10 @@ export function createImportRoutes(
             throw new Error("Inserting the imported project returned no row");
           }
           await insertPlatesAndFilaments(tx, created.id, profile);
+          const { importDestination } = await findSettings(tx, userId);
+          if (importDestination === "queue") {
+            await appendJobs(tx, userId, created.id, 1);
+          }
           return created.id;
         });
       } catch (error) {
