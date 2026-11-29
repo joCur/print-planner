@@ -1,0 +1,10 @@
+{
+  "app": {
+    "title": "Print Planner"
+  },
+  "health": {
+    "pending": "Verbindung zum Server wird hergestellt …",
+    "ok": "Server ist erreichbar.",
+    "error": "Server ist nicht erreichbar."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@print-planner/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/app.ts"
+  },
+  "scripts": {
+    "dev": "node --watch --env-file=../../.env src/main.ts",
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "@print-planner/contracts": "workspace:*",
+    "@print-planner/core": "workspace:*",
+    "@print-planner/db": "workspace:*",
+    "@print-planner/importers": "workspace:*",
+    "@print-planner/storage": "workspace:*",
+    "@print-planner/threemf": "workspace:*",
+    "hono": "4.13.23",
+    "zod": "4.6.7"
+  }
+}
