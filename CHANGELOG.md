@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0](https://github.com/joCur/print-planner/compare/v1.1.0...v1.2.0) (2026-11-29)
+
+
+### Features
+
+* add a short note to a print job and show an idea's note on its card ([#80](https://github.com/joCur/print-planner/issues/80)) ([2a0b3e4](https://github.com/joCur/print-planner/commit/2a0b3e43a90d13216835d5f8cfe7cf69763a8c26)), closes [#79](https://github.com/joCur/print-planner/issues/79)
+* import several profiles of a model at once and show every printer each fits ([#77](https://github.com/joCur/print-planner/issues/77)) ([c83901c](https://github.com/joCur/print-planner/commit/c83901c50d5c8437e7207847b0c53ae97b5d47fc)), closes [#75](https://github.com/joCur/print-planner/issues/75)
+
 ## [1.1.0](https://github.com/joCur/print-planner/compare/v1.0.0...v1.1.0) (2026-11-29)
 
 
