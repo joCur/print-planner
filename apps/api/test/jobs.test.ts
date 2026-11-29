@@ -130,6 +130,27 @@ describe("starting a job", () => {
   });
 });
 
+describe("setting a started job back to waiting", () => {
+  it("queues it again at its place without a completion date", async () => {
+    const cookie = await signedInUser();
+    await queuedJobIds(cookie, "A");
+    const [b] = await queuedJobIds(cookie, "B");
+    await queuedJobIds(cookie, "C");
+    await changedStatus(cookie, b, "in_progress");
+
+    const back = await changedStatus(cookie, b, "queued");
+
+    expect(back).toMatchObject({ id: b, status: "queued", completedAt: null });
+    const queue = await list(cookie, "queue");
+    expect(queue.map((job) => [job.project.title, job.status])).toEqual([
+      ["A", "queued"],
+      ["B", "queued"],
+      ["C", "queued"],
+    ]);
+    expect((await changedStatus(cookie, b, "in_progress")).status).toBe("in_progress");
+  });
+});
+
 describe("marking a job done", () => {
   it.each([
     { name: "a queued job", steps: ["done"] },
@@ -215,15 +236,9 @@ describe("sending a done job back to the queue", () => {
     ]);
   });
 
-  it.each([
-    { name: "a queued job", steps: [] },
-    { name: "a job in progress", steps: ["in_progress"] },
-  ])("refuses $name and leaves it as it was", async ({ steps }) => {
+  it("refuses a queued job and leaves it as it was", async () => {
     const cookie = await signedInUser();
     const [job] = await queuedJobIds(cookie, "Desk organiser");
-    for (const status of steps) {
-      await changedStatus(cookie, job, status);
-    }
     const before = await list(cookie, "queue");
 
     expect((await changeStatus(cookie, job, "queued")).status).toBe(409);
@@ -312,6 +327,17 @@ describe("jobs of another user", () => {
 
     expect((await list(owner, "queue")).map((queued) => queued.status)).toEqual(["queued"]);
     expect(await list(other, "printed")).toEqual([]);
+  });
+
+  it("cannot be set back to waiting once started", async () => {
+    const owner = await signedInUser();
+    const other = await signedInUser();
+    const [job] = await queuedJobIds(owner, "Not yours");
+    await changedStatus(owner, job, "in_progress");
+
+    expect((await changeStatus(other, job, "queued")).status).toBe(404);
+
+    expect((await list(owner, "queue")).map((queued) => queued.status)).toEqual(["in_progress"]);
   });
 
   it("cannot be sent back, printed again or removed", async () => {

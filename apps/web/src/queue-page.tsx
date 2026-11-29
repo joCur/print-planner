@@ -9,6 +9,7 @@ import {
   Ellipsis,
   Play,
   Trash2,
+  Undo2,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, useState } from "react";
@@ -145,7 +146,7 @@ function useChangeJob() {
     );
   };
   return {
-    change: (id: string, status: QueueStatusChange) => {
+    change: (id: string, status: JobStatusChange["status"]) => {
       show((jobs) =>
         status === "done"
           ? jobs.filter((job) => job.id !== id)
@@ -166,12 +167,14 @@ function JobMenu({
   isFirst,
   onMoveToTop,
   onMarkDone,
+  onNotStarted,
   onRemove,
 }: {
   job: Job;
   isFirst: boolean;
   onMoveToTop: () => void;
   onMarkDone: () => void;
+  onNotStarted: () => void;
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
@@ -199,7 +202,12 @@ function JobMenu({
             <Check aria-hidden="true" />
             {t("queue.markDone")}
           </DropdownMenuItem>
-        ) : null}
+        ) : (
+          <DropdownMenuItem onSelect={onNotStarted} data-testid="queue-job-not-started">
+            <Undo2 aria-hidden="true" />
+            {t("queue.notStarted")}
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem variant="destructive" onSelect={onRemove} data-testid="queue-job-remove">
           <Trash2 aria-hidden="true" />
           {t("queue.remove")}
@@ -254,17 +262,15 @@ function JobActions({
         isFirst={isFirst}
         onMoveToTop={actions.onMoveToTop}
         onMarkDone={() => actions.onStatus("done")}
+        onNotStarted={() => actions.onStatus("queued")}
         onRemove={actions.onRemove}
       />
     </div>
   );
 }
 
-// Sending a job back to the queue happens in Printed, not here.
-type QueueStatusChange = Exclude<JobStatusChange["status"], "queued">;
-
 type JobCardActions = {
-  onStatus: (status: QueueStatusChange) => void;
+  onStatus: (status: JobStatusChange["status"]) => void;
   onMoveToTop: () => void;
   onRemove: () => void;
 };
