@@ -47,6 +47,8 @@ export const projectRequestSchema = z.object({
     .default(null),
   plates: z.array(plateInputSchema).max(100).default([]),
   filaments: z.array(filamentInputSchema).max(32).default([]),
+  // A calendar day without a time: the queue counts it as due until the day ends where the user is.
+  dueDate: z.iso.date().nullable().default(null),
 });
 
 export const projectSchema = z.object({
@@ -59,6 +61,7 @@ export const projectSchema = z.object({
   filaments: z.array(filamentInputSchema),
   totalMinutes: z.number().int().nonnegative(),
   link: z.string().nullable(),
+  dueDate: z.iso.date().nullable(),
   // Where an imported project came from; manual projects have none.
   external: z
     .object({
