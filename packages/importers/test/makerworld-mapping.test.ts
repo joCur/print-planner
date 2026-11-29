@@ -5,8 +5,8 @@ import { mapMakerWorldDesign } from "../src/makerworld.ts";
 type Expected = {
   title: string;
   author: string;
-  // [id, printer, plates as [minutes, grams], filaments as [type, colour, grams], total minutes]
-  profiles: [string, string, [number, number][], [string, string, number][], number][];
+  // [id, plates as [minutes, grams], filaments as [type, colour, grams], total minutes]
+  profiles: [string, [number, number][], [string, string, number][], number][];
 };
 
 // Expected values are read off the recorded responses by hand: plate time in seconds rounded to
@@ -17,7 +17,7 @@ const cases: [keyof typeof recordedModels, Expected][] = [
     {
       title: "Ceiling lamp cable cover and screw",
       author: "Pete",
-      profiles: [["977273", "A1", [[154, 60]], [["PLA", "#FFFFFF", 60]], 154]],
+      profiles: [["977273", [[154, 60]], [["PLA", "#FFFFFF", 60]], 154]],
     },
   ],
   [
@@ -28,7 +28,6 @@ const cases: [keyof typeof recordedModels, Expected][] = [
       profiles: [
         [
           "977308",
-          "P1P",
           [
             [229, 200],
             [251, 213],
@@ -50,7 +49,6 @@ const cases: [keyof typeof recordedModels, Expected][] = [
       profiles: [
         [
           "977254",
-          "A1 mini",
           [[81, 18]],
           [
             ["PLA", "#FFFFFF", 14],
@@ -71,7 +69,6 @@ const cases: [keyof typeof recordedModels, Expected][] = [
       profiles: [
         [
           "977256",
-          "A1 mini",
           [[40, 11]],
           [
             ["PLA", "#FFFFFF", 9],
@@ -80,8 +77,8 @@ const cases: [keyof typeof recordedModels, Expected][] = [
           ],
           40,
         ],
-        ["977266", "A1 mini", [[32, 8]], [["PLA", "#FFFFFF", 8]], 32],
-        ["977394", "A1 mini", [[32, 8]], [["PLA", "#FFFFFF", 8]], 32],
+        ["977266", [[32, 8]], [["PLA", "#FFFFFF", 8]], 32],
+        ["977394", [[32, 8]], [["PLA", "#FFFFFF", 8]], 32],
       ],
     },
   ],
@@ -93,7 +90,6 @@ const cases: [keyof typeof recordedModels, Expected][] = [
       profiles: [
         [
           "977265",
-          "A1",
           [[263, 19]],
           [
             ["PLA", "#F7D959", 5],
@@ -103,7 +99,6 @@ const cases: [keyof typeof recordedModels, Expected][] = [
         ],
         [
           "2979908",
-          "P1S",
           [
             [186, 17],
             [184, 17],
@@ -135,7 +130,6 @@ describe("mapMakerWorldDesign", () => {
     expect(
       model?.profiles.map((profile) => [
         profile.id,
-        profile.printer,
         profile.plates.map((plate) => [plate.estimatedMinutes, plate.filamentGrams]),
         profile.filaments.map((filament) => [filament.type, filament.color, filament.grams]),
         profile.totalMinutes,
@@ -143,17 +137,16 @@ describe("mapMakerWorldDesign", () => {
     ).toEqual(expected.profiles);
   });
 
-  it("lists every other printer a profile fits, sorted by name", () => {
+  it("lists every printer a profile fits, the one it was sliced for included, sorted by name", () => {
     const model = mapMakerWorldDesign(recordedDesign(recordedModels.severalPrinters));
 
-    // Read off the recorded response: otherCompatibility of each profile, in name order.
-    expect(
-      model?.profiles.map((profile) => [profile.id, profile.printer, profile.otherPrinters]),
-    ).toEqual([
+    // Read off the recorded response: compatibility and otherCompatibility of each profile, in
+    // name order. The first profile was sliced for the A1, the second for the P1S.
+    expect(model?.profiles.map((profile) => [profile.id, profile.printers])).toEqual([
       [
         "977265",
-        "A1",
         [
+          "A1",
           "A2L",
           "H2C",
           "H2D",
@@ -172,7 +165,6 @@ describe("mapMakerWorldDesign", () => {
       ],
       [
         "2979908",
-        "P1S",
         [
           "A1",
           "A2L",
@@ -182,6 +174,7 @@ describe("mapMakerWorldDesign", () => {
           "H2S",
           "H3C",
           "P1P",
+          "P1S",
           "P2S",
           "P3C",
           "X1",

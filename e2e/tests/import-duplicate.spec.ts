@@ -27,15 +27,21 @@ async function importOnce(page: Page) {
   await expect(page.getByTestId("idea-card")).toHaveCount(1);
 }
 
-test("importing a model again warns first, and cancelling adds nothing", async ({ page }) => {
+test("importing a model again warns first, chooses nothing, and removing it adds nothing", async ({
+  page,
+}) => {
   await signUp(page);
   await importOnce(page);
 
   await loadLink(page);
   await expect(page.getByTestId("import-existing-notice")).toHaveAttribute("data-place", "ideas");
-  await page.getByTestId("import-cancel").click();
+  // Even the profile the link names waits to be chosen, so adding it again is deliberate.
+  await expect(page.getByTestId("import-profile-checkbox").first()).not.toBeChecked();
+  await expect(page.getByTestId("import-confirm")).toBeDisabled();
+  await page.getByTestId("import-entry-remove").click();
+  await expect(page.getByTestId("import-entry")).toHaveCount(0);
 
-  await expect(page).toHaveURL(/\/ideas$/);
+  await page.goto("/ideas");
   await expect(page.getByTestId("idea-card")).toHaveCount(1);
 });
 
@@ -45,6 +51,10 @@ test("a model imported again anyway becomes a second project", async ({ page }) 
 
   await loadLink(page);
   await expect(page.getByTestId("import-existing-notice")).toBeVisible();
+  await page
+    .getByTestId("import-profile")
+    .filter({ has: page.getByTestId("import-profile-from-link") })
+    .click();
   await page.getByTestId("import-confirm").click();
 
   await expect(page).toHaveURL(/\/ideas$/);

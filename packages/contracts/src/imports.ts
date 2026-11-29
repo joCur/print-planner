@@ -21,10 +21,9 @@ export const importRequestSchema = importPreviewRequestSchema.extend({
 export const importedProfileSchema = z.object({
   id: externalId,
   title: z.string(),
-  // The printer the profile was sliced for, as the source names it. Its estimates are for this one.
-  printer: z.string(),
-  // Further printers the source says the profile fits, sorted by name.
-  otherPrinters: z.array(z.string()),
+  // Every printer the source says the profile fits, the one it was sliced for included, sorted by
+  // name. Users look for their own printer, so none is singled out.
+  printers: z.array(z.string()),
   plates: z.array(plateInputSchema),
   filaments: z.array(filamentInputSchema),
   totalMinutes: z.number().int().nonnegative(),

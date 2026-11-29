@@ -55,9 +55,8 @@ function toProfile(instance: Instance): ImportedProfile {
   return {
     id: String(instance.id),
     title: instance.title,
-    printer: modelInfo.compatibility.devProductName,
     // MakerWorld lists them in no recognisable order; sorted, a printer is easy to look for.
-    otherPrinters: modelInfo.otherCompatibility
+    printers: [modelInfo.compatibility, ...modelInfo.otherCompatibility]
       .map((printer) => printer.devProductName)
       .toSorted((a, b) => a.localeCompare(b, "en", { numeric: true })),
     plates,
