@@ -9,6 +9,7 @@ test("a project added by hand appears in Ideas with its total print time", async
   await expect(page.getByTestId("app-shell")).toBeVisible();
 
   await page.getByTestId("add-project").click();
+  await page.getByTestId("add-mode-manual").click();
   await expect(page).toHaveURL(/\/add$/);
 
   await page.getByTestId("project-save").click();

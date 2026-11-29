@@ -11,7 +11,7 @@ test("a MakerWorld link becomes a project in Ideas with the chosen profile and i
   await expect(page.getByTestId("app-shell")).toBeVisible();
 
   await page.getByTestId("add-project").click();
-  await page.getByTestId("add-mode-link").click();
+  await expect(page.getByTestId("add-mode-link")).toHaveAttribute("aria-selected", "true");
   await page
     .getByTestId("import-url-input")
     .fill("https://makerworld.com/en/models/1000016-stormlight-archive-bookmark#profileId-977265");

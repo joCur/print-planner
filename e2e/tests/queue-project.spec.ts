@@ -11,6 +11,7 @@ async function signUp(page: Page) {
 
 async function addProject(page: Page, title: string, plateMinutes: string) {
   await page.getByTestId("add-project").click();
+  await page.getByTestId("add-mode-manual").click();
   await page.getByTestId("project-title-input").fill(title);
   await page.getByTestId("add-plate").click();
   await page.getByTestId("plate-minutes-input").fill(plateMinutes);
