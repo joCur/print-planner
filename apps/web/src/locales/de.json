@@ -198,6 +198,41 @@
       "removed": "Auftrag entfernt"
     }
   },
+  "queueTiles": {
+    "when": {
+      "today": "Heute, {{time}}",
+      "tomorrow": "Morgen, {{time}}",
+      "later": "{{day}}, {{time}}"
+    },
+    "allDone": {
+      "label": "Alles fertig",
+      "backToBack": "Druckzeit am Stück",
+      "printedWeek": "{{duration}} gedruckt in den letzten 7 Tagen"
+    },
+    "next": {
+      "label": "Als Nächstes fertig",
+      "upNext": "Als Nächstes dran",
+      "running_one": "{{count}} Druck läuft gerade",
+      "running_other": "{{count}} Drucke laufen gerade",
+      "after": "Danach"
+    },
+    "filaments": {
+      "label": "Filament für die Warteschlange",
+      "none": "Für diese Aufträge sind keine Filamente angegeben.",
+      "total": "{{weight}} gesamt",
+      "showAll_one": "{{count}} Filament anzeigen",
+      "showAll_other": "Alle {{count}} Filamente anzeigen",
+      "details": "Details anzeigen",
+      "summary": "{{filaments}} · {{weight}} {{jobs}}",
+      "count_one": "{{count}} Filament",
+      "count_other": "{{count}} Filamente",
+      "forJobs_one": "für {{count}} Auftrag",
+      "forJobs_other": "für {{count}} Aufträge",
+      "projectTimes_one": "{{title}} ({{count}}×)",
+      "projectTimes_other": "{{title}} ({{count}}×)",
+      "close": "Schließen"
+    }
+  },
   "printed": {
     "stats_one": "{{count}} fertiger Druck",
     "stats_other": "{{count}} fertige Drucke",
