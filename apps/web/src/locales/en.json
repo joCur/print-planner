@@ -191,6 +191,41 @@
       "removed": "Job removed"
     }
   },
+  "queueTiles": {
+    "when": {
+      "today": "Today, {{time}}",
+      "tomorrow": "Tomorrow, {{time}}",
+      "later": "{{day}}, {{time}}"
+    },
+    "allDone": {
+      "label": "All done",
+      "backToBack": "print time back to back",
+      "printedWeek": "{{duration}} printed in the last 7 days"
+    },
+    "next": {
+      "label": "Next done",
+      "upNext": "Up next",
+      "running_one": "{{count}} print running",
+      "running_other": "{{count}} prints running",
+      "after": "After that"
+    },
+    "filaments": {
+      "label": "Filament for the queue",
+      "none": "No filaments are given for these jobs.",
+      "total": "{{weight}} in total",
+      "showAll_one": "Show {{count}} filament",
+      "showAll_other": "Show all {{count}} filaments",
+      "details": "Show details",
+      "summary": "{{filaments}} · {{weight}} {{jobs}}",
+      "count_one": "{{count}} filament",
+      "count_other": "{{count}} filaments",
+      "forJobs_one": "for {{count}} job",
+      "forJobs_other": "for {{count}} jobs",
+      "projectTimes_one": "{{title}} ({{count}}×)",
+      "projectTimes_other": "{{title}} ({{count}}×)",
+      "close": "Close"
+    }
+  },
   "printed": {
     "stats_one": "{{count}} finished print",
     "stats_other": "{{count}} finished prints",

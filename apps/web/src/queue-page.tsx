@@ -50,6 +50,7 @@ import {
   undoMarkDone,
   undoRemoveJob,
 } from "./projects-client.ts";
+import { QueueTiles } from "./queue-tiles.tsx";
 import { useUndoToast } from "./toasts.tsx";
 
 const cardEase = [0.2, 0.8, 0.2, 1] as const;
@@ -484,6 +485,7 @@ export function QueuePage() {
               {t("queue.stats", { count: jobs.length, duration: formatDuration(t, totalMinutes) })}
             </p>
           </div>
+          <QueueTiles jobs={jobs} />
           {moveJob.failed ? (
             <p role="alert" className="m-0 mb-3 font-semibold text-[13px] text-destructive">
               {t("queue.reorderFailed")}

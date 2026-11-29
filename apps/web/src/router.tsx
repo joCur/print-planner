@@ -150,7 +150,12 @@ const ideasRoute = createRoute({
 const queueRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/queue",
-  loader: ({ context }) => context.queryClient.ensureQueryData(queueQuery),
+  // The overview tiles show the last week's printed time, so Printed loads alongside.
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(queueQuery),
+      context.queryClient.ensureQueryData(printedQuery),
+    ]),
   component: QueuePage,
 });
 
