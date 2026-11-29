@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 async function signUp(page: Page) {
   await page.goto("/sign-up");
@@ -111,3 +111,54 @@ test("on a phone the queue jobs are cards with their arrows showing", async ({ p
   await expect(middle.getByTestId("queue-job-move-down")).toHaveCSS("opacity", "1");
   await expectNoHorizontalScroll(page);
 });
+
+// The page loader only shows while data loads, so one response waits until the loader is measured.
+async function holdResponses(page: Page, url: string): Promise<() => void> {
+  const released = Promise.withResolvers<void>();
+  await page.route(url, async (route) => {
+    await released.promise;
+    await route.continue();
+  });
+  return released.resolve;
+}
+
+async function expectInVerticalMiddle(page: Page, loader: Locator) {
+  await expect(loader).toBeVisible();
+  const box = await loader.boundingBox();
+  const viewport = page.viewportSize();
+  if (box === null || viewport === null) {
+    throw new Error("The page loader or the viewport has no size");
+  }
+  expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThan(16);
+}
+
+const screens = [
+  { name: "phone", width: 360, height: 740 },
+  { name: "desktop", width: 1280, height: 720 },
+];
+
+for (const screen of screens) {
+  test(`the page loader sits in the vertical middle of a ${screen.name} screen`, async ({
+    page,
+  }) => {
+    // Without the rise-in motion the loader stands still where it ends up.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.setViewportSize({ width: screen.width, height: screen.height });
+    await signUp(page);
+
+    const releaseSettings = await holdResponses(page, "**/api/settings");
+    await page.goto("/queue");
+    await expectInVerticalMiddle(page, page.getByTestId("page-loading"));
+    await expect(page.getByTestId("app-shell")).toHaveCount(0);
+    releaseSettings();
+    await expect(page.getByTestId("empty-state")).toBeVisible();
+
+    const releaseIdeas = await holdResponses(page, "**/api/ideas");
+    await page.goto("/ideas");
+    const shell = page.getByTestId("app-shell");
+    await expect(shell).toBeVisible();
+    await expectInVerticalMiddle(page, shell.getByTestId("page-loading"));
+    releaseIdeas();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  });
+}

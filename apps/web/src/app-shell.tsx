@@ -290,7 +290,14 @@ export function AppShell() {
     <MotionConfig reducedMotion="user">
       <div className="grid min-h-dvh lg:grid-cols-[260px_minmax(0,1fr)]" data-testid="app-shell">
         <Sidebar email={email} />
-        <div className="min-w-0">
+        {/* A column, so the page loader can fill the height below the phone header. The tab bar
+            floats 12px above the bottom edge and is about 62px tall. */}
+        <div
+          className={cn(
+            "flex min-w-0 flex-col",
+            !onProjectForm && "max-lg:[--pp-tab-bar-space:calc(74px+env(safe-area-inset-bottom))]",
+          )}
+        >
           <PhoneHeader email={email} />
           <Outlet />
           {onProjectForm ? null : <TabBar />}
