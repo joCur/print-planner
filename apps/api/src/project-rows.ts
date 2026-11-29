@@ -1,0 +1,52 @@
+import type { Project } from "@print-planner/contracts";
+import { type Database, notExists, printJob } from "@print-planner/db";
+
+export const projectDetails = {
+  plates: { orderBy: (row, { asc }) => [asc(row.position)] },
+  filaments: { orderBy: (row, { asc }) => [asc(row.position)] },
+} satisfies NonNullable<
+  NonNullable<Parameters<Database["query"]["project"]["findMany"]>[0]>["with"]
+>;
+
+type ProjectRow = Awaited<ReturnType<typeof findProjects>>[number];
+
+// Every read is scoped to one user. An id narrows it to that project; ideas keeps only projects
+// that have never been queued.
+export function findProjects(
+  db: Database,
+  userId: string,
+  filter: { id?: string; ideas?: true } = {},
+) {
+  return db.query.project.findMany({
+    where: (row, { and, eq }) =>
+      and(
+        eq(row.userId, userId),
+        filter.id === undefined ? undefined : eq(row.id, filter.id),
+        filter.ideas
+          ? notExists(
+              db.select({ id: printJob.id }).from(printJob).where(eq(printJob.projectId, row.id)),
+            )
+          : undefined,
+      ),
+    orderBy: (row, { desc }) => [desc(row.createdAt)],
+    with: projectDetails,
+  });
+}
+
+export function toProject(row: ProjectRow): Project {
+  const plates = row.plates.map(({ estimatedMinutes, filamentGrams }) => ({
+    estimatedMinutes,
+    filamentGrams,
+  }));
+  return {
+    id: row.id,
+    title: row.title,
+    notes: row.notes,
+    source: row.source,
+    estimateOrigin: row.estimateOrigin,
+    plates,
+    filaments: row.filaments.map(({ type, color, grams }) => ({ type, color, grams })),
+    totalMinutes: plates.reduce((sum, { estimatedMinutes }) => sum + estimatedMinutes, 0),
+    createdAt: row.createdAt.toISOString(),
+  };
+}

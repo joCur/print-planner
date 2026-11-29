@@ -1,4 +1,4 @@
-import { estimateOrigins, projectSources } from "@print-planner/contracts";
+import { estimateOrigins, jobStatuses, projectSources } from "@print-planner/contracts";
 import { relations } from "drizzle-orm";
 import {
   boolean,
@@ -125,9 +125,38 @@ export const filament = pgTable(
   (table) => [primaryKey({ columns: [table.projectId, table.position] })],
 );
 
+export const jobStatus = pgEnum("job_status", jobStatuses);
+
+export const printJob = pgTable(
+  "print_job",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    // A project's jobs go with it; a job never outlives the project it prints.
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => project.id, { onDelete: "cascade" }),
+    status: jobStatus("status").notNull(),
+    position: integer("position").notNull(),
+    completedAt: timestamp("completed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("print_job_user_id_position_idx").on(table.userId, table.position),
+    index("print_job_project_id_idx").on(table.projectId),
+  ],
+);
+
 export const projectRelations = relations(project, ({ many }) => ({
   plates: many(plate),
   filaments: many(filament),
+  jobs: many(printJob),
+}));
+
+export const printJobRelations = relations(printJob, ({ one }) => ({
+  project: one(project, { fields: [printJob.projectId], references: [project.id] }),
 }));
 
 export const plateRelations = relations(plate, ({ one }) => ({

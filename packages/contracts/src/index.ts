@@ -1,5 +1,13 @@
 export { type HealthResponse, healthResponseSchema } from "./health.ts";
 export {
+  type Job,
+  jobSchema,
+  jobStatuses,
+  maxQueueQuantity,
+  type QueueRequest,
+  queueRequestSchema,
+} from "./jobs.ts";
+export {
   estimateOrigins,
   filamentInputSchema,
   filamentTypeMaxLength,

@@ -124,5 +124,21 @@
       "confirm": "Delete",
       "failed": "The project could not be deleted. Please try again."
     }
+  },
+  "queueSheet": {
+    "open": "Queue",
+    "title": "Queue project",
+    "quantity": "Copies",
+    "decrease": "One copy fewer",
+    "increase": "One copy more",
+    "sum": "{{quantity}} × {{each}} = {{total}}",
+    "confirm_one": "Queue {{count}} job",
+    "confirm_other": "Queue {{count}} jobs",
+    "failed": "The project could not be queued. Please try again."
+  },
+  "queue": {
+    "stats_one": "{{count}} job · {{duration}} print time",
+    "stats_other": "{{count}} jobs · {{duration}} print time",
+    "copy": "{{number}} of {{count}}"
   }
 }

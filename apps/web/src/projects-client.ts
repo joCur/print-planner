@@ -3,12 +3,26 @@ import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { apiClient } from "./api-client.ts";
 
-export const projectsQuery = queryOptions({
-  queryKey: ["projects"],
+// Every project query key starts with this one, so a change to any project refreshes all views.
+export const projectsKey = ["projects"] as const;
+
+export const ideasQuery = queryOptions({
+  queryKey: [...projectsKey, "ideas"],
   queryFn: async () => {
-    const response = await apiClient.api.projects.$get();
+    const response = await apiClient.api.ideas.$get();
     if (!response.ok) {
-      throw new Error(`Loading projects failed with status ${response.status}`);
+      throw new Error(`Loading ideas failed with status ${response.status}`);
+    }
+    return response.json();
+  },
+});
+
+export const queueQuery = queryOptions({
+  queryKey: [...projectsKey, "queue"],
+  queryFn: async () => {
+    const response = await apiClient.api.queue.$get();
+    if (!response.ok) {
+      throw new Error(`Loading the queue failed with status ${response.status}`);
     }
     return response.json();
   },
@@ -24,7 +38,7 @@ export async function createProject(project: ProjectRequest) {
 
 export function projectQuery(id: string) {
   return queryOptions({
-    queryKey: ["projects", id],
+    queryKey: [...projectsKey, id],
     queryFn: async () => {
       const response = await apiClient.api.projects[":id"].$get({ param: { id } });
       // The typed client knows only the route's own answers, not the session check's 401.
@@ -53,4 +67,15 @@ export async function deleteProject(id: string) {
   if (response.status !== 204) {
     throw new Error(`Deleting the project failed with status ${response.status}`);
   }
+}
+
+export async function queueProject({ id, quantity }: { id: string; quantity: number }) {
+  const response = await apiClient.api.projects[":id"].jobs.$post({
+    param: { id },
+    json: { quantity },
+  });
+  if (response.status === 201) {
+    return response.json();
+  }
+  throw new Error(`Queuing the project failed with status ${response.status}`);
 }

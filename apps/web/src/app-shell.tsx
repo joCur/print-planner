@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getRouteApi, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { CircleCheck, Layers, Lightbulb, LogOut, type LucideIcon, Plus } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
@@ -15,6 +15,7 @@ import {
   SheetTrigger,
 } from "./components/ui/sheet.tsx";
 import { cn } from "./lib/utils.ts";
+import { queueQuery } from "./projects-client.ts";
 
 const appRoute = getRouteApi("/app");
 
@@ -31,6 +32,30 @@ const entranceDelay = { brand: 0, add: 60, nav: 120, navStep: 50, account: 360 }
 
 function delay(ms: number): CSSProperties {
   return { "--delay": ms } as CSSProperties;
+}
+
+const countBump = { duration: 0.38, ease: [0.34, 1.56, 0.64, 1] } as const;
+
+// The number of jobs waiting or printing, shown on the queue's navigation item once there are any.
+function useQueueCount(): number | undefined {
+  const { data } = useQuery(queueQuery);
+  return data === undefined || data.length === 0 ? undefined : data.length;
+}
+
+// Keyed by the count, so every change replays the bump.
+function QueueCount({ count, className }: { count: number; className: string }) {
+  return (
+    <motion.span
+      key={count}
+      initial={{ scale: 0.5 }}
+      animate={{ scale: 1 }}
+      transition={countBump}
+      className={className}
+      data-testid="queue-count"
+    >
+      {count}
+    </motion.span>
+  );
 }
 
 function useSignOut() {
@@ -77,6 +102,7 @@ function Avatar({ email, className }: { email: string; className?: string }) {
 function Sidebar({ email }: { email: string }) {
   const { t } = useTranslation();
   const signOut = useSignOut();
+  const queueCount = useQueueCount();
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col gap-[22px] px-[18px] py-6 lg:flex">
       <Link
@@ -120,6 +146,12 @@ function Sidebar({ email }: { email: string }) {
                   aria-hidden="true"
                 />
                 <span className="relative">{t(area.labelKey)}</span>
+                {area.to === "/queue" && queueCount !== undefined ? (
+                  <QueueCount
+                    count={queueCount}
+                    className="relative ml-auto grid h-[22px] min-w-[22px] place-items-center rounded-full bg-accent-soft px-1.5 font-bold text-[12px] text-accent-text"
+                  />
+                ) : null}
               </>
             )}
           </Link>
@@ -186,6 +218,7 @@ function PhoneHeader({ email }: { email: string }) {
 
 function TabBar() {
   const { t } = useTranslation();
+  const queueCount = useQueueCount();
   return (
     <div className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[440px] gap-2.5 lg:hidden">
       <nav
@@ -208,10 +241,18 @@ function TabBar() {
                     aria-hidden="true"
                   />
                 ) : null}
-                <area.icon
-                  className="relative size-[21px] stroke-2 group-aria-[current=page]:text-accent-text"
-                  aria-hidden="true"
-                />
+                <span className="relative">
+                  <area.icon
+                    className="size-[21px] stroke-2 group-aria-[current=page]:text-accent-text"
+                    aria-hidden="true"
+                  />
+                  {area.to === "/queue" && queueCount !== undefined ? (
+                    <QueueCount
+                      count={queueCount}
+                      className="absolute -top-1.5 left-[calc(100%-6px)] grid h-[17px] min-w-[17px] place-items-center rounded-full bg-primary px-1 font-bold text-[10.5px] text-primary-foreground leading-none"
+                    />
+                  ) : null}
+                </span>
                 <span className="relative">{t(area.labelKey)}</span>
               </>
             )}
