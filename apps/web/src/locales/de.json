@@ -2,9 +2,57 @@
   "app": {
     "title": "Print Planner"
   },
-  "health": {
-    "pending": "Verbindung zum Server wird hergestellt …",
-    "ok": "Server ist erreichbar.",
-    "error": "Server ist nicht erreichbar."
+  "auth": {
+    "tagline": "Deine MakerWorld-Modelle als geordnete Druckwarteschlange.",
+    "email": "E-Mail",
+    "password": "Passwort",
+    "passwordHint_one": "Mindestens {{count}} Zeichen.",
+    "passwordHint_other": "Mindestens {{count}} Zeichen.",
+    "layerReadout": "Schicht {{current}} / {{total}}",
+    "signIn": {
+      "title": "Anmelden",
+      "submit": "Anmelden",
+      "switchPrompt": "Noch kein Konto?",
+      "switchLink": "Registrieren"
+    },
+    "signUp": {
+      "title": "Konto anlegen",
+      "submit": "Konto anlegen",
+      "switchPrompt": "Schon ein Konto?",
+      "switchLink": "Anmelden"
+    },
+    "errors": {
+      "invalidCredentials": "E-Mail oder Passwort stimmt nicht.",
+      "emailTaken": "Für diese E-Mail gibt es schon ein Konto.",
+      "passwordTooShort": "Das Passwort ist zu kurz.",
+      "passwordTooLong": "Das Passwort ist zu lang.",
+      "invalidEmail": "Das ist keine gültige E-Mail-Adresse.",
+      "unknown": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal."
+    }
+  },
+  "nav": {
+    "label": "Bereiche",
+    "ideas": "Ideen",
+    "queue": "Warteschlange",
+    "printed": "Gedruckt"
+  },
+  "account": {
+    "menu": "Konto",
+    "signOut": "Abmelden",
+    "signOutFailed": "Abmelden hat nicht geklappt. Bitte versuch es noch einmal."
+  },
+  "areas": {
+    "ideas": {
+      "title": "Ideen",
+      "empty": "Noch keine Ideen. Projekte, die du hinzufügst, aber noch nicht einreihst, warten hier."
+    },
+    "queue": {
+      "title": "Warteschlange",
+      "empty": "Die Warteschlange ist leer. Druckaufträge stehen hier in der Reihenfolge, in der du sie druckst."
+    },
+    "printed": {
+      "title": "Gedruckt",
+      "empty": "Noch nichts gedruckt. Fertige Aufträge stehen hier, die neuesten zuerst."
+    }
   }
 }

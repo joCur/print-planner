@@ -3,6 +3,8 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import * as schema from "./schema.ts";
 
+export { account, session, user, verification } from "./schema.ts";
+
 export function createDatabase(databaseUrl: string) {
   // Drizzle's migrator issues CREATE ... IF NOT EXISTS on every start; the resulting
   // notices are expected and would otherwise be printed as noise on each boot.

@@ -29,6 +29,8 @@ export default defineConfig({
       DATABASE_URL: databaseUrl,
       PORT: String(port),
       WEB_DIST_DIR: `${repoRoot}apps/web/dist`,
+      BETTER_AUTH_SECRET: "end-to-end-tests-secret-at-least-32-characters",
+      BETTER_AUTH_URL: `http://localhost:${port}`,
     },
   },
 });
