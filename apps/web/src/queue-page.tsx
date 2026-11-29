@@ -46,6 +46,7 @@ import {
   DropdownMenuTrigger,
 } from "./components/ui/dropdown-menu.tsx";
 import { useCountUp } from "./count-up.ts";
+import { type DueHint, withDueHints } from "./due-hints.ts";
 import { formatDuration } from "./format.ts";
 import { JobNoteSheet } from "./job-note-sheet.tsx";
 import { cn } from "./lib/utils.ts";
@@ -64,7 +65,7 @@ import {
   undoMarkDone,
   undoRemoveJob,
 } from "./projects-client.ts";
-import { QueueTiles } from "./queue-tiles.tsx";
+import { FinishTime, QueueTiles, useNow } from "./queue-tiles.tsx";
 import { useUndoToast } from "./toasts.tsx";
 
 const cardEase = [0.2, 0.8, 0.2, 1] as const;
@@ -382,22 +383,35 @@ function screenReaderMessages(t: TFunction, jobs: Job[]): Announcements {
 }
 
 // Rows and the header row share one column layout, so every column lines up. Phones keep cards with
-// the actions on a second row; from 720 px the queue is a table, and the place number only gets a
-// column from 1200 px so the project name keeps room on narrower screens.
+// the finish time and the actions on a second row, and a printing job's wider actions on a row of
+// their own. From 720 px the queue is a table, and the place number only gets a column from 1200 px
+// so the project name keeps room on narrower screens.
 const columns = {
-  sortable:
-    "grid-cols-[30px_46px_minmax(0,1fr)] [grid-template-areas:'hd_cv_bd'_'hd_ac_ac'] pl-1 min-[720px]:grid-cols-[30px_48px_minmax(0,1fr)_200px] min-[720px]:[grid-template-areas:'hd_cv_bd_ac'] min-[720px]:pl-1.5 min-[1200px]:grid-cols-[30px_26px_48px_minmax(0,1fr)_210px] min-[1200px]:[grid-template-areas:'hd_ps_cv_bd_ac']",
-  fixed:
-    "grid-cols-[46px_minmax(0,1fr)] [grid-template-areas:'cv_bd'_'ac_ac'] min-[720px]:grid-cols-[48px_minmax(0,1fr)_200px] min-[720px]:[grid-template-areas:'cv_bd_ac'] min-[720px]:pl-4 min-[1200px]:grid-cols-[26px_48px_minmax(0,1fr)_210px] min-[1200px]:[grid-template-areas:'ps_cv_bd_ac']",
+  sortable: {
+    phone: "grid-cols-[30px_46px_minmax(0,1fr)_auto] pl-1",
+    waiting: "[grid-template-areas:'hd_cv_bd_bd'_'hd_et_et_ac']",
+    printing: "[grid-template-areas:'hd_cv_bd_bd'_'hd_et_et_et'_'hd_ac_ac_ac']",
+    table:
+      "min-[720px]:grid-cols-[30px_48px_minmax(0,1fr)_150px_200px] min-[720px]:[grid-template-areas:'hd_cv_bd_et_ac'] min-[720px]:pl-1.5 min-[1200px]:grid-cols-[30px_26px_48px_minmax(0,1fr)_180px_210px] min-[1200px]:[grid-template-areas:'hd_ps_cv_bd_et_ac']",
+  },
+  fixed: {
+    phone: "grid-cols-[46px_minmax(0,1fr)_auto]",
+    waiting: "[grid-template-areas:'cv_bd_bd'_'et_et_ac']",
+    printing: "[grid-template-areas:'cv_bd_bd'_'et_et_et'_'ac_ac_ac']",
+    table:
+      "min-[720px]:grid-cols-[48px_minmax(0,1fr)_150px_200px] min-[720px]:[grid-template-areas:'cv_bd_et_ac'] min-[720px]:pl-4 min-[1200px]:grid-cols-[26px_48px_minmax(0,1fr)_180px_210px] min-[1200px]:[grid-template-areas:'ps_cv_bd_et_ac']",
+  },
 };
 
 function QueueHeader({ sortable }: { sortable: boolean }) {
   const { t } = useTranslation();
+  const layout = sortable ? columns.sortable : columns.fixed;
   return (
     <div
       className={cn(
         "hidden items-center gap-x-3.5 border-line border-b py-[11px] pr-4 font-[650] text-[12px] text-ink-3 uppercase tracking-[0.04em] min-[720px]:grid",
-        sortable ? columns.sortable : columns.fixed,
+        layout.phone,
+        layout.table,
       )}
       aria-hidden="true"
       data-testid="queue-header"
@@ -406,7 +420,59 @@ function QueueHeader({ sortable }: { sortable: boolean }) {
         {t("queue.columns.position")}
       </span>
       <span className="[grid-column:cv-start/bd-end]">{t("queue.columns.project")}</span>
+      <span className="[grid-area:et]">{t("queue.columns.finish")}</span>
       <span className="text-right [grid-area:ac]">{t("queue.columns.actions")}</span>
+    </div>
+  );
+}
+
+// Phones leave out the weekday, so the chip fits next to the job's actions.
+function DueChip({ due }: { due: NonNullable<DueHint["due"]> }) {
+  const { t, i18n } = useTranslation();
+  const day = { day: "numeric", month: "short" } as const;
+  const label = (date: string) =>
+    due.fits ? t("queue.due.fits", { date }) : t("queue.due.late", { date });
+  return (
+    <span
+      className={cn(
+        "inline-flex h-6 items-center whitespace-nowrap rounded-full px-2.5 font-[650] text-[12px]",
+        due.fits ? "bg-ok-soft text-ok" : "bg-danger-soft text-destructive",
+      )}
+      data-testid="queue-job-due"
+      data-due={due.fits ? "fits" : "late"}
+    >
+      <span className="min-[720px]:hidden">
+        {label(new Intl.DateTimeFormat(i18n.language, day).format(due.date))}
+      </span>
+      <span className="hidden min-[720px]:inline">
+        {label(
+          new Intl.DateTimeFormat(i18n.language, { weekday: "short", ...day }).format(due.date),
+        )}
+      </span>
+    </span>
+  );
+}
+
+// When the job is done if the queue is printed back to back from now, and whether that meets its
+// project's due date.
+function JobFinish({ hint, now }: { hint: DueHint; now: Date }) {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 self-stretch border-line border-t pt-2.5 text-[13px] text-ink-2 [grid-area:et] min-[720px]:grid min-[720px]:justify-items-start min-[720px]:gap-1 min-[720px]:self-center min-[720px]:border-0 min-[720px]:pt-0"
+      data-testid="queue-job-finish-at"
+    >
+      <b className="font-[650] text-[14px] text-foreground">
+        <FinishTime now={now} minutes={hint.finishMinutes} testId="queue-job-finish-time" />
+      </b>
+      <span
+        className="min-[720px]:text-[12.5px] min-[720px]:text-ink-3"
+        data-testid="queue-job-finish-in"
+        data-minutes={hint.finishMinutes}
+      >
+        {t("queue.finishIn", { duration: formatDuration(t, hint.finishMinutes) })}
+      </span>
+      {hint.due ? <DueChip due={hint.due} /> : null}
     </div>
   );
 }
@@ -503,6 +569,8 @@ function JobCard({
   position,
   isLast,
   copy,
+  hint,
+  now,
   justStarted,
   actions,
   sortable,
@@ -512,6 +580,8 @@ function JobCard({
   position: number;
   isLast: boolean;
   copy: { number: number; count: number } | undefined;
+  hint: DueHint;
+  now: Date;
   justStarted: boolean;
   actions: JobCardActions;
   sortable: boolean;
@@ -520,6 +590,8 @@ function JobCard({
   const { t } = useTranslation();
   const { project } = job;
   const printing = job.status === "in_progress";
+  const late = hint.due?.fits === false;
+  const layout = sortable ? columns.sortable : columns.fixed;
   const drag = useSortable({ id: job.id, disabled: !sortable });
   return (
     <motion.li
@@ -535,7 +607,10 @@ function JobCard({
         ref={drag.setNodeRef}
         className={cn(
           "group relative grid items-center gap-x-3 gap-y-2.5 rounded-xl bg-card py-3 pr-3 shadow-[var(--pp-shadow),inset_0_0_0_1px_var(--pp-line)] transition-[background-color,box-shadow] duration-200 hover:bg-surface-2 motion-safe:animate-rise min-[720px]:min-h-[76px] min-[720px]:gap-x-3.5 min-[720px]:rounded-none min-[720px]:py-2.5 min-[720px]:pr-4 min-[720px]:shadow-none",
-          sortable ? columns.sortable : cn(columns.fixed, "pl-3"),
+          layout.phone,
+          printing ? layout.printing : layout.waiting,
+          layout.table,
+          !sortable && "pl-3",
           printing &&
             "bg-[linear-gradient(120deg,color-mix(in_srgb,var(--pp-accent)_13%,var(--pp-surface))_0%,var(--pp-surface)_55%)] shadow-[0_14px_34px_-18px_color-mix(in_srgb,var(--pp-accent)_70%,transparent),var(--pp-shadow),inset_0_0_0_1.5px_color-mix(in_srgb,var(--pp-accent)_50%,transparent)] min-[720px]:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--pp-accent)_14%,var(--pp-surface)),var(--pp-surface)_60%)] min-[720px]:shadow-[inset_3px_0_0_var(--pp-accent)] hover:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--pp-accent)_16%,var(--pp-surface-2)),var(--pp-surface-2)_60%)]",
           drag.isDragging &&
@@ -548,6 +623,15 @@ function JobCard({
         }}
         data-project-card=""
       >
+        {late ? (
+          <span
+            className={cn(
+              "pointer-events-none absolute inset-0 rounded-xl shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--pp-danger)_40%,transparent)] min-[720px]:rounded-none min-[720px]:shadow-[inset_3px_0_0_var(--pp-danger)]",
+              drag.isDragging && "min-[720px]:rounded-xl",
+            )}
+            aria-hidden="true"
+          />
+        ) : null}
         {printing && justStarted ? (
           <span
             className="pointer-events-none absolute inset-0 rounded-xl motion-safe:animate-flash min-[720px]:rounded-none"
@@ -603,7 +687,14 @@ function JobCard({
             </button>
           )}
         </div>
-        <div className="flex justify-end border-line border-t pt-2.5 [grid-area:ac] min-[720px]:border-0 min-[720px]:pt-0">
+        <JobFinish hint={hint} now={now} />
+        <div
+          className={cn(
+            "flex justify-end self-stretch [grid-area:ac] min-[720px]:m-0 min-[720px]:self-center min-[720px]:border-0 min-[720px]:p-0",
+            // The hairline above the second row runs on through the gap after the finish time.
+            !printing && "-ml-3 border-line border-t pt-2.5 pl-3",
+          )}
+        >
           <JobActions job={job} isFirst={position === 1} actions={actions} />
         </div>
       </div>
@@ -614,7 +705,10 @@ function JobCard({
 export function QueuePage() {
   const { t } = useTranslation();
   const { data: jobs } = useSuspenseQuery(queueQuery);
+  const now = useNow();
   const copies = copyNumbers(jobs);
+  // Worked out from the order on screen, so a moved job and the ones it passed update at once.
+  const rows = withDueHints(jobs, now);
   const totalMinutes = useCountUp(jobs.reduce((sum, job) => sum + job.project.totalMinutes, 0));
   const moveJob = useMoveJob();
   const changeJob = useChangeJob();
@@ -650,7 +744,7 @@ export function QueuePage() {
               {t("queue.stats", { count: jobs.length, duration: formatDuration(t, totalMinutes) })}
             </p>
           </div>
-          <QueueTiles jobs={jobs} />
+          <QueueTiles jobs={jobs} now={now} />
           {moveJob.failed ? (
             <p role="alert" className="m-0 mb-3 font-semibold text-[13px] text-destructive">
               {t("queue.reorderFailed")}
@@ -681,13 +775,15 @@ export function QueuePage() {
                   data-testid="queue-list"
                 >
                   <AnimatePresence initial={false}>
-                    {jobs.map((job, index) => (
+                    {rows.map(({ job, hint }, index) => (
                       <JobCard
                         key={job.id}
                         job={job}
                         position={index + 1}
                         isLast={index === jobs.length - 1}
                         copy={copies.get(job.id)}
+                        hint={hint}
+                        now={now}
                         justStarted={job.id === startedId}
                         actions={{
                           onStatus: (next, button) => {

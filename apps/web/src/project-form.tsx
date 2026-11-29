@@ -112,6 +112,7 @@ function toRequest(
   title: string,
   notes: string,
   link: string,
+  dueDate: string,
   plates: PlateRow[],
   filaments: FilamentRow[],
 ): ProjectRequest {
@@ -119,6 +120,7 @@ function toRequest(
     title,
     notes: notes.trim() === "" ? null : notes,
     link: link.trim() === "" ? null : link.trim(),
+    dueDate: dueDate === "" ? null : dueDate,
     plates: plates.map((plate) => ({
       estimatedMinutes: plateMinutes(plate),
       filamentGrams: toNumber(plate.grams),
@@ -268,6 +270,7 @@ export function ProjectForm({
   const notesId = useId();
   const linkId = useId();
   const linkErrorId = useId();
+  const dueDateId = useId();
   const filamentTypesId = useId();
   const titleRef = useRef<HTMLInputElement>(null);
   const linkRef = useRef<HTMLInputElement>(null);
@@ -275,6 +278,8 @@ export function ProjectForm({
   const [title, setTitle] = useState(project?.title ?? "");
   const [notes, setNotes] = useState(project?.notes ?? "");
   const [link, setLink] = useState(project?.link ?? initialLink ?? "");
+  // The date field's own format, YYYY-MM-DD, or empty for no due date.
+  const [dueDate, setDueDate] = useState(project?.dueDate ?? "");
   const [titleMissing, setTitleMissing] = useState(false);
   const [linkInvalid, setLinkInvalid] = useState(false);
   // An imported project keeps the MakerWorld page it came from as its link and MakerWorld's image
@@ -314,7 +319,11 @@ export function ProjectForm({
       }
       return;
     }
-    onSave(toRequest(title, notes, link, plates, filaments), coverChange(cover, project), threemf);
+    onSave(
+      toRequest(title, notes, link, dueDate, plates, filaments),
+      coverChange(cover, project),
+      threemf,
+    );
   }
 
   const totalMinutes = plates.reduce((sum, plate) => sum + plateMinutes(plate), 0);
@@ -395,6 +404,37 @@ export function ProjectForm({
               ) : null}
             </div>
           ) : null}
+          <div className="grid gap-1.5">
+            <Label htmlFor={dueDateId}>
+              {t("projectForm.basics.dueDate")}{" "}
+              <span className="font-normal text-ink-3">{t("projectForm.optional")}</span>
+            </Label>
+            <div className="flex items-center gap-2">
+              <Input
+                id={dueDateId}
+                name="dueDate"
+                type="date"
+                value={dueDate}
+                onChange={(event) => setDueDate(event.target.value)}
+                className="sm:max-w-[240px]"
+                data-testid="project-due-date-input"
+              />
+              {dueDate === "" ? null : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setDueDate("")}
+                  aria-label={t("projectForm.basics.clearDueDate")}
+                  title={t("projectForm.basics.clearDueDate")}
+                  data-testid="project-due-date-clear"
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              )}
+            </div>
+            <span className="text-[13px] text-ink-3">{t("projectForm.basics.dueDateHint")}</span>
+          </div>
           <div className="grid gap-1.5">
             <Label htmlFor={notesId}>
               {t("projectForm.basics.notes")}{" "}

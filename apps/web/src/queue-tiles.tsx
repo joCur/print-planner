@@ -18,7 +18,7 @@ const laterJobs = 3;
 const tilesDelay = { "--delay": 80 } as CSSProperties;
 
 // Finish times are counted from now, so they move on while the page stays open.
-function useNow(): Date {
+export function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), minute);
@@ -61,7 +61,7 @@ function formatFinish(t: TFunction, language: string, now: Date, date: Date): st
   return t("queueTiles.when.later", { day, time });
 }
 
-function FinishTime({
+export function FinishTime({
   now,
   minutes,
   timeOnlyToday,
@@ -460,9 +460,8 @@ function FilamentTile({ jobs }: { jobs: Job[] }) {
 
 // The overview above the queue: when everything is done, what finishes next, and the filament
 // to have at hand. On phones the tiles stack, so nothing scrolls sideways.
-export function QueueTiles({ jobs }: { jobs: Job[] }) {
+export function QueueTiles({ jobs, now }: { jobs: Job[]; now: Date }) {
   const { data: printed } = useSuspenseQuery(printedQuery);
-  const now = useNow();
   return (
     <div
       className="mb-[18px] grid gap-3 motion-safe:animate-rise min-[900px]:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)]"

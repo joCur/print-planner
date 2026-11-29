@@ -170,6 +170,27 @@ describe("creating a manual project", () => {
     expect(await listProjects(cookie)).toEqual([]);
   });
 
+  it("keeps a due date given with the project", async () => {
+    const cookie = await signedInUser();
+
+    const id = await createdProjectId(cookie, { title: "Cable clip", dueDate: "2026-12-04" });
+
+    expect((await fetchedProject(cookie, id)).dueDate).toBe("2026-12-04");
+  });
+
+  it.each([
+    { name: "a day that does not exist", dueDate: "2026-02-30" },
+    { name: "a day in another format", dueDate: "04.12.2026" },
+    { name: "a point in time", dueDate: "2026-12-04T18:00:00Z" },
+  ])("refuses a project with $name as due date and saves nothing", async ({ dueDate }) => {
+    const cookie = await signedInUser();
+
+    const response = await createProject(cookie, { title: "Cable clip", dueDate });
+
+    expect(response.status).toBe(400);
+    expect(await listProjects(cookie)).toEqual([]);
+  });
+
   it.each([
     { name: "no title", body: {} },
     { name: "an empty title", body: { title: "" } },
@@ -249,6 +270,18 @@ describe("editing a project", () => {
 
     await updateProject(cookie, id, { ...originalProject, link: "" });
     expect((await fetchedProject(cookie, id)).link).toBeNull();
+  });
+
+  it("sets and clears the due date", async () => {
+    const cookie = await signedInUser();
+    const id = await createdProjectId(cookie, originalProject);
+    expect((await fetchedProject(cookie, id)).dueDate).toBeNull();
+
+    await updateProject(cookie, id, { ...originalProject, dueDate: "2026-12-04" });
+    expect((await fetchedProject(cookie, id)).dueDate).toBe("2026-12-04");
+
+    await updateProject(cookie, id, { ...originalProject, dueDate: null });
+    expect((await fetchedProject(cookie, id)).dueDate).toBeNull();
   });
 
   it("refuses an empty title and leaves the project unchanged", async () => {
