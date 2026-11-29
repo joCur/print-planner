@@ -42,6 +42,8 @@ test("no page scrolls sideways on a phone", async ({ page }) => {
   await expectNoHorizontalScroll(page);
 
   await page.getByTestId("queue-job-finish").click();
+  // The toast confirms the server saved it; leaving earlier would cancel the request.
+  await expect(page.getByTestId("toast")).toBeVisible();
   await page.goto("/printed");
   await expect(page.getByTestId("printed-job")).toBeVisible();
   await expectNoHorizontalScroll(page);
