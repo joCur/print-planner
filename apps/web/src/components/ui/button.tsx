@@ -11,6 +11,8 @@ const buttonVariants = cva(
         default:
           "bg-primary text-primary-foreground shadow-[0_6px_20px_-6px_color-mix(in_srgb,var(--pp-accent)_55%,transparent)] hover:brightness-106",
         secondary: "bg-surface-2 text-foreground hover:bg-surface-3",
+        destructive:
+          "bg-danger-soft text-destructive hover:bg-[color-mix(in_srgb,var(--pp-danger)_20%,transparent)]",
         ghost: "bg-transparent text-ink-2 hover:bg-surface-2 hover:text-foreground",
       },
       size: {
