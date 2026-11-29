@@ -24,7 +24,7 @@ export const filamentInputSchema = z.object({
   grams,
 });
 
-export const createProjectRequestSchema = z.object({
+export const projectRequestSchema = z.object({
   title: z.string().trim().min(1).max(titleMaxLength),
   // An empty notes field means the project has no notes.
   notes: z
@@ -50,7 +50,7 @@ export const projectSchema = z.object({
   createdAt: z.iso.datetime(),
 });
 
-export type CreateProjectRequest = z.infer<typeof createProjectRequestSchema>;
+export type ProjectRequest = z.infer<typeof projectRequestSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export interface ValidationError {
   error: "validation_failed";

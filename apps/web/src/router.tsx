@@ -11,8 +11,9 @@ import { AppShell } from "./app-shell.tsx";
 import { AreaPage } from "./area-page.tsx";
 import { registrationQuery, sessionQuery } from "./auth-client.ts";
 import { AuthPage } from "./auth-page.tsx";
+import { EditProjectPage } from "./edit-project-page.tsx";
 import { IdeasPage } from "./ideas-page.tsx";
-import { projectsQuery } from "./projects-client.ts";
+import { projectQuery, projectsQuery } from "./projects-client.ts";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -94,10 +95,25 @@ const addProjectRoute = createRoute({
   component: AddProjectPage,
 });
 
+const editProjectRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/projects/$projectId/edit",
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData(projectQuery(params.projectId)),
+  component: EditProjectPage,
+});
+
 const routeTree = rootRoute.addChildren([
   signInRoute,
   signUpRoute,
-  appRoute.addChildren([indexRoute, ideasRoute, queueRoute, printedRoute, addProjectRoute]),
+  appRoute.addChildren([
+    indexRoute,
+    ideasRoute,
+    queueRoute,
+    printedRoute,
+    addProjectRoute,
+    editProjectRoute,
+  ]),
 ]);
 
 export function createAppRouter(queryClient: QueryClient) {
@@ -109,7 +125,7 @@ declare module "@tanstack/react-router" {
     router: ReturnType<typeof createAppRouter>;
   }
   interface HistoryState {
-    // Set after saving a project so Ideas can point out the new card.
-    addedProjectId?: string;
+    // Set after saving a project so Ideas can point out its card.
+    savedProjectId?: string;
   }
 }

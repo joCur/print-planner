@@ -60,8 +60,9 @@
       "empty": "Finished jobs are listed here, newest first."
     }
   },
-  "addProject": {
-    "title": "Add project",
+  "projectForm": {
+    "addTitle": "Add project",
+    "editTitle": "Edit project",
     "optional": "(optional)",
     "cancel": "Cancel",
     "save": "Save project",
@@ -94,7 +95,8 @@
     "errors": {
       "titleMissing": "Give the project a title.",
       "saveFailed": "The project could not be saved. Please try again."
-    }
+    },
+    "saveChanges": "Save changes"
   },
   "units": {
     "hours": "h",
@@ -111,6 +113,16 @@
     },
     "plateCount_one": "{{count}} plate",
     "plateCount_other": "{{count}} plates",
-    "noEstimate": "No estimate yet"
+    "noEstimate": "No estimate yet",
+    "menu": "Actions for {{title}}",
+    "edit": "Edit",
+    "delete": "Delete project",
+    "deleteDialog": {
+      "title": "Delete project?",
+      "description": "“{{title}}” and all its print jobs are removed for good.",
+      "cancel": "Keep it",
+      "confirm": "Delete",
+      "failed": "The project could not be deleted. Please try again."
+    }
   }
 }

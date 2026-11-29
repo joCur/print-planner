@@ -59,6 +59,44 @@ async function getProject(cookie: string, id: string) {
   return app.request(`/api/projects/${id}`, { headers: { cookie } });
 }
 
+async function createdProjectId(cookie: string, body: unknown): Promise<string> {
+  const response = await createProject(cookie, body);
+  expect(response.status).toBe(201);
+  return projectSchema.parse(await response.json()).id;
+}
+
+function updateProject(cookie: string, id: string, body: unknown): Promise<Response> {
+  return Promise.resolve(
+    app.request(`/api/projects/${id}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify(body),
+    }),
+  );
+}
+
+function deleteProject(cookie: string, id: string): Promise<Response> {
+  return Promise.resolve(
+    app.request(`/api/projects/${id}`, { method: "DELETE", headers: { cookie } }),
+  );
+}
+
+async function fetchedProject(cookie: string, id: string) {
+  const response = await getProject(cookie, id);
+  expect(response.status).toBe(200);
+  return projectSchema.parse(await response.json());
+}
+
+const originalProject = {
+  title: "Desk organiser",
+  notes: "Print the drawers first.",
+  plates: [
+    { estimatedMinutes: 95, filamentGrams: 41.5 },
+    { estimatedMinutes: 20, filamentGrams: 8.3 },
+  ],
+  filaments: [{ type: "PLA", color: "#ffd60a", grams: 49.8 }],
+};
+
 describe("creating a manual project", () => {
   it("lists a project created with only a title among the user's projects, as manual", async () => {
     const cookie = await signedInUser();
@@ -114,6 +152,79 @@ describe("creating a manual project", () => {
   });
 });
 
+describe("editing a project", () => {
+  it("saves a changed title, notes, plates and filaments and shows them afterwards", async () => {
+    const cookie = await signedInUser();
+    const id = await createdProjectId(cookie, originalProject);
+    const changed = {
+      title: "Desk organiser, larger",
+      notes: "Use the matte black.",
+      plates: [
+        { estimatedMinutes: 30, filamentGrams: 10 },
+        { estimatedMinutes: 120, filamentGrams: 55.5 },
+        { estimatedMinutes: 45, filamentGrams: 18 },
+      ],
+      filaments: [
+        { type: "PETG", color: "#1e1f23", grams: 60 },
+        { type: "PLA", color: "#ffffff", grams: 23.5 },
+      ],
+    };
+
+    const response = await updateProject(cookie, id, changed);
+
+    expect(response.status).toBe(200);
+    expect(await fetchedProject(cookie, id)).toMatchObject({ ...changed, totalMinutes: 195 });
+    expect((await listProjects(cookie)).map((project) => project.title)).toEqual([changed.title]);
+  });
+
+  it("removes notes, plates and filaments that were cleared", async () => {
+    const cookie = await signedInUser();
+    const id = await createdProjectId(cookie, originalProject);
+
+    await updateProject(cookie, id, {
+      title: "Desk organiser",
+      notes: "",
+      plates: [],
+      filaments: [],
+    });
+
+    expect(await fetchedProject(cookie, id)).toMatchObject({
+      notes: null,
+      plates: [],
+      filaments: [],
+      totalMinutes: 0,
+    });
+  });
+
+  it("refuses an empty title and leaves the project unchanged", async () => {
+    const cookie = await signedInUser();
+    const id = await createdProjectId(cookie, originalProject);
+
+    const response = await updateProject(cookie, id, {
+      ...originalProject,
+      title: " ",
+      plates: [],
+    });
+
+    expect(response.status).toBe(400);
+    expect(await fetchedProject(cookie, id)).toMatchObject(originalProject);
+  });
+});
+
+describe("deleting a project", () => {
+  it("removes the project from the user's projects", async () => {
+    const cookie = await signedInUser();
+    const kept = await createdProjectId(cookie, { title: "Cable clip" });
+    const id = await createdProjectId(cookie, originalProject);
+
+    const response = await deleteProject(cookie, id);
+
+    expect(response.status).toBe(204);
+    expect((await getProject(cookie, id)).status).toBe(404);
+    expect((await listProjects(cookie)).map((project) => project.id)).toEqual([kept]);
+  });
+});
+
 describe("projects of another user", () => {
   it("are neither listed nor readable by id", async () => {
     const owner = await signedInUser();
@@ -125,9 +236,46 @@ describe("projects of another user", () => {
     expect((await getProject(other, id)).status).toBe(404);
   });
 
+  it("cannot be edited and stay unchanged", async () => {
+    const owner = await signedInUser();
+    const other = await signedInUser();
+    const id = await createdProjectId(owner, originalProject);
+
+    const response = await updateProject(other, id, { title: "Taken over" });
+
+    expect(response.status).toBe(404);
+    expect(await fetchedProject(owner, id)).toMatchObject(originalProject);
+  });
+
+  it("cannot be deleted and stay in place", async () => {
+    const owner = await signedInUser();
+    const other = await signedInUser();
+    const id = await createdProjectId(owner, originalProject);
+
+    const response = await deleteProject(other, id);
+
+    expect(response.status).toBe(404);
+    expect(await fetchedProject(owner, id)).toMatchObject(originalProject);
+  });
+
   it("answers 404, not a server error, for an id that is not a project id", async () => {
     const cookie = await signedInUser();
 
     expect((await getProject(cookie, "not-a-uuid")).status).toBe(404);
   });
+
+  it.each([
+    {
+      name: "editing",
+      send: (cookie: string) => updateProject(cookie, "not-a-uuid", { title: "Cable clip" }),
+    },
+    { name: "deleting", send: (cookie: string) => deleteProject(cookie, "not-a-uuid") },
+  ])(
+    "answers 404, not a server error, when $name an id that is not a project id",
+    async ({ send }) => {
+      const cookie = await signedInUser();
+
+      expect((await send(cookie)).status).toBe(404);
+    },
+  );
 });

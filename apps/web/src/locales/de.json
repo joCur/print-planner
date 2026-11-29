@@ -60,8 +60,9 @@
       "empty": "Fertige Aufträge stehen hier, die neuesten zuerst."
     }
   },
-  "addProject": {
-    "title": "Projekt hinzufügen",
+  "projectForm": {
+    "addTitle": "Projekt hinzufügen",
+    "editTitle": "Projekt bearbeiten",
     "optional": "(optional)",
     "cancel": "Abbrechen",
     "save": "Projekt speichern",
@@ -94,7 +95,8 @@
     "errors": {
       "titleMissing": "Gib dem Projekt einen Titel.",
       "saveFailed": "Das Projekt konnte nicht gespeichert werden. Bitte versuche es noch einmal."
-    }
+    },
+    "saveChanges": "Änderungen speichern"
   },
   "units": {
     "hours": "h",
@@ -111,6 +113,16 @@
     },
     "plateCount_one": "{{count}} Platte",
     "plateCount_other": "{{count}} Platten",
-    "noEstimate": "Noch keine Schätzung"
+    "noEstimate": "Noch keine Schätzung",
+    "menu": "Aktionen für {{title}}",
+    "edit": "Bearbeiten",
+    "delete": "Projekt löschen",
+    "deleteDialog": {
+      "title": "Projekt löschen?",
+      "description": "„{{title}}“ und alle seine Druckaufträge werden endgültig entfernt.",
+      "cancel": "Behalten",
+      "confirm": "Löschen",
+      "failed": "Das Projekt konnte nicht gelöscht werden. Bitte versuche es noch einmal."
+    }
   }
 }

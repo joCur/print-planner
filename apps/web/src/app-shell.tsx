@@ -234,8 +234,11 @@ function TabBar() {
 export function AppShell() {
   const { session } = appRoute.useRouteContext();
   const email = session.user.email;
-  // The add page's own save bar takes the bottom of the screen on phones.
-  const onAddPage = Boolean(useMatchRoute()({ to: "/add" }));
+  // The project form's own save bar takes the bottom of the screen on phones.
+  const matchRoute = useMatchRoute();
+  const onProjectForm = Boolean(
+    matchRoute({ to: "/add" }) || matchRoute({ to: "/projects/$projectId/edit" }),
+  );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -244,7 +247,7 @@ export function AppShell() {
         <div className="min-w-0">
           <PhoneHeader email={email} />
           <Outlet />
-          {onAddPage ? null : <TabBar />}
+          {onProjectForm ? null : <TabBar />}
         </div>
       </div>
     </MotionConfig>

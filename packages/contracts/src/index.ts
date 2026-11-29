@@ -1,13 +1,13 @@
 export { type HealthResponse, healthResponseSchema } from "./health.ts";
 export {
-  type CreateProjectRequest,
-  createProjectRequestSchema,
   estimateOrigins,
   filamentInputSchema,
   filamentTypeMaxLength,
   notesMaxLength,
   type Project,
+  type ProjectRequest,
   plateInputSchema,
+  projectRequestSchema,
   projectSchema,
   projectSources,
   titleMaxLength,
