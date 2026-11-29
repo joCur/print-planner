@@ -71,9 +71,10 @@ export function toProject(row: ProjectRow): Project {
     plates,
     filaments: row.filaments.map(({ type, color, grams }) => ({ type, color, grams })),
     totalMinutes: plates.reduce((sum, { estimatedMinutes }) => sum + estimatedMinutes, 0),
+    link: row.sourceUrl,
     external:
-      row.externalModelId !== null && row.externalProfileId !== null && row.sourceUrl !== null
-        ? { modelId: row.externalModelId, profileId: row.externalProfileId, url: row.sourceUrl }
+      row.externalModelId !== null && row.externalProfileId !== null
+        ? { modelId: row.externalModelId, profileId: row.externalProfileId }
         : null,
     hasCover: row.coverFileId !== null,
     createdAt: row.createdAt.toISOString(),

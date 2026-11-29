@@ -131,6 +131,7 @@ export const project = pgTable(
     // Set for imported projects only.
     externalModelId: text("external_model_id"),
     externalProfileId: text("external_profile_id"),
+    // The model's web page: the MakerWorld page of an imported project, any page for a manual one.
     sourceUrl: text("source_url"),
     coverFileId: uuid("cover_file_id").references(() => file.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

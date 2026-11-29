@@ -148,7 +148,8 @@ describe("importing a MakerWorld model", () => {
       notes: null,
       source: "makerworld",
       estimateOrigin: "makerworld",
-      external: { modelId: "1000016", profileId: "2979908", url },
+      link: url,
+      external: { modelId: "1000016", profileId: "2979908" },
       plates: [
         { estimatedMinutes: 186, filamentGrams: 17 },
         { estimatedMinutes: 184, filamentGrams: 17 },
@@ -167,6 +168,26 @@ describe("importing a MakerWorld model", () => {
       .parse(await ideas.json())
       .map(({ id }) => id);
     expect(ideaIds).toEqual([project.id]);
+  });
+
+  it.each([
+    { name: "another link", link: "https://www.printables.com/model/1-desk-organizer" },
+    { name: "no link", link: null },
+  ])("keeps the MakerWorld page as its link when it is edited with $name", async ({ link }) => {
+    const cookie = await signedInUser();
+    const project = await imported(cookie, bookmarkUrl, "977265");
+
+    const response = await app.request(`/api/projects/${project.id}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ title: "Bookmark", link }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(projectSchema.parse(await response.json())).toMatchObject({
+      title: "Bookmark",
+      link: bookmarkUrl,
+    });
   });
 
   it("refuses a profile the model does not have and creates nothing", async () => {

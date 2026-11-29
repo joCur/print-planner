@@ -136,6 +136,41 @@ describe("creating a manual project", () => {
   });
 
   it.each([
+    {
+      name: "an https link",
+      link: "https://www.printables.com/model/1-desk-organizer",
+      stored: "https://www.printables.com/model/1-desk-organizer",
+    },
+    {
+      name: "an http link",
+      link: "http://example.com/models/cable-clip",
+      stored: "http://example.com/models/cable-clip",
+    },
+    { name: "an empty link", link: "  ", stored: null },
+    { name: "no link", link: undefined, stored: null },
+  ])("keeps $name as the project's link", async ({ link, stored }) => {
+    const cookie = await signedInUser();
+
+    const id = await createdProjectId(cookie, { title: "Cable clip", link });
+
+    expect((await fetchedProject(cookie, id)).link).toBe(stored);
+  });
+
+  it.each([
+    { name: "a script link", link: "javascript:alert(1)" },
+    { name: "an ftp link", link: "ftp://example.com/cable-clip.3mf" },
+    { name: "text that is no link", link: "the one from the forum" },
+    { name: "an overlong link", link: `https://example.com/${"a".repeat(2000)}` },
+  ])("refuses a project with $name and saves nothing", async ({ link }) => {
+    const cookie = await signedInUser();
+
+    const response = await createProject(cookie, { title: "Cable clip", link });
+
+    expect(response.status).toBe(400);
+    expect(await listProjects(cookie)).toEqual([]);
+  });
+
+  it.each([
     { name: "no title", body: {} },
     { name: "an empty title", body: { title: "" } },
     { name: "a title of only spaces", body: { title: "   " } },
@@ -195,6 +230,25 @@ describe("editing a project", () => {
       filaments: [],
       totalMinutes: 0,
     });
+  });
+
+  it("changes and clears the link of a manual project", async () => {
+    const cookie = await signedInUser();
+    const id = await createdProjectId(cookie, {
+      ...originalProject,
+      link: "https://example.com/desk-organiser",
+    });
+
+    await updateProject(cookie, id, {
+      ...originalProject,
+      link: "https://example.com/desk-organiser-larger",
+    });
+    expect((await fetchedProject(cookie, id)).link).toBe(
+      "https://example.com/desk-organiser-larger",
+    );
+
+    await updateProject(cookie, id, { ...originalProject, link: "" });
+    expect((await fetchedProject(cookie, id)).link).toBeNull();
   });
 
   it("refuses an empty title and leaves the project unchanged", async () => {

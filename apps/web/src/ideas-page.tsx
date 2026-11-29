@@ -1,7 +1,7 @@
 import type { Project } from "@print-planner/contracts";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { Ellipsis, ListPlus, Pencil, Trash2 } from "lucide-react";
+import { Ellipsis, ExternalLink, ListPlus, Pencil, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -59,6 +59,14 @@ function CardMenu({ project, onDelete }: { project: Project; onDelete: () => voi
           <Pencil aria-hidden="true" />
           {t("project.edit")}
         </DropdownMenuItem>
+        {project.link === null ? null : (
+          <DropdownMenuItem asChild data-testid="idea-open-link">
+            <a href={project.link} target="_blank" rel="noopener noreferrer">
+              <ExternalLink aria-hidden="true" />
+              {t("project.openLink")}
+            </a>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem variant="destructive" onSelect={onDelete} data-testid="idea-delete">
           <Trash2 aria-hidden="true" />
           {t("project.delete")}
