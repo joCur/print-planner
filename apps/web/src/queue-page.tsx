@@ -1,16 +1,27 @@
+import {
+  type Announcements,
+  closestCenter,
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  type Modifier,
+  PointerSensor,
+  type UniqueIdentifier,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import type { Job, JobStatusChange } from "@print-planner/contracts";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  ArrowUpToLine,
-  Check,
-  Ellipsis,
-  Play,
-  Trash2,
-  Undo2,
-} from "lucide-react";
+import type { TFunction } from "i18next";
+import { ArrowUpToLine, Check, Ellipsis, GripVertical, Play, Trash2, Undo2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -70,17 +81,16 @@ function copyNumbers(jobs: Job[]): Map<string, { number: number; count: number }
   return copies;
 }
 
-function swapped(jobs: Job[], index: number, offset: -1 | 1): Job[] {
-  const target = index + offset;
-  const job = jobs[index];
-  const other = jobs[target];
-  if (job === undefined || other === undefined) {
-    throw new Error(`Job ${index} cannot move to position ${target} of ${jobs.length}`);
+function indexOf(jobs: Job[], id: UniqueIdentifier): number {
+  const index = jobs.findIndex((job) => job.id === id);
+  if (index === -1) {
+    throw new Error(`Job ${id} is not in the queue`);
   }
-  const next = [...jobs];
-  next[index] = other;
-  next[target] = job;
-  return next;
+  return index;
+}
+
+function movedOnto(jobs: Job[], id: UniqueIdentifier, targetId: UniqueIdentifier): Job[] {
+  return arrayMove(jobs, indexOf(jobs, id), indexOf(jobs, targetId));
 }
 
 function movedToTop(jobs: Job[], index: number): Job[] {
@@ -122,7 +132,8 @@ function useMoveJob() {
     reorder.mutate(next.map((job) => job.id));
   };
   return {
-    move: (index: number, offset: -1 | 1) => apply((jobs) => swapped(jobs, index, offset)),
+    moveOnto: (id: UniqueIdentifier, targetId: UniqueIdentifier) =>
+      apply((jobs) => movedOnto(jobs, id, targetId)),
     moveToTop: (index: number) => apply((jobs) => movedToTop(jobs, index)),
     failed: reorder.isError,
   };
@@ -275,44 +286,29 @@ type JobCardActions = {
   onRemove: () => void;
 };
 
-function MoveButtons({
-  title,
-  isFirst,
-  isLast,
-  onMove,
-}: {
-  title: string;
-  isFirst: boolean;
-  isLast: boolean;
-  onMove: (offset: -1 | 1) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <div className="flex flex-none gap-1.5">
-      <Button
-        variant="secondary"
-        size="icon"
-        className="size-11 rounded-md bg-surface-3"
-        disabled={isFirst}
-        onClick={() => onMove(-1)}
-        aria-label={t("queue.moveUp", { title })}
-        data-testid="queue-move-up"
-      >
-        <ArrowUp aria-hidden="true" />
-      </Button>
-      <Button
-        variant="secondary"
-        size="icon"
-        className="size-11 rounded-md bg-surface-3"
-        disabled={isLast}
-        onClick={() => onMove(1)}
-        aria-label={t("queue.moveDown", { title })}
-        data-testid="queue-move-down"
-      >
-        <ArrowDown aria-hidden="true" />
-      </Button>
-    </div>
-  );
+// Dragging only ever changes the order, so the card follows the pointer up and down only.
+const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+
+function screenReaderMessages(t: TFunction, jobs: Job[]): Announcements {
+  const title = (id: UniqueIdentifier) => jobs.find((job) => job.id === id)?.project.title;
+  const at = (id: UniqueIdentifier) => ({
+    position: jobs.findIndex((job) => job.id === id) + 1,
+    count: jobs.length,
+  });
+  return {
+    onDragStart: ({ active }) =>
+      t("queue.drag.pickedUp", { title: title(active.id), ...at(active.id) }),
+    onDragOver: ({ active, over }) =>
+      over
+        ? t("queue.drag.over", { title: title(active.id), ...at(over.id) })
+        : t("queue.drag.outside", { title: title(active.id) }),
+    onDragEnd: ({ active, over }) =>
+      over
+        ? t("queue.drag.dropped", { title: title(active.id), ...at(over.id) })
+        : t("queue.drag.cancelled", { title: title(active.id), ...at(active.id) }),
+    onDragCancel: ({ active }) =>
+      t("queue.drag.cancelled", { title: title(active.id), ...at(active.id) }),
+  };
 }
 
 function JobCard({
@@ -321,21 +317,24 @@ function JobCard({
   copy,
   justStarted,
   actions,
-  sorting,
+  sortable,
+  animateLayout,
 }: {
   job: Job;
   position: number;
   copy: { number: number; count: number } | undefined;
   justStarted: boolean;
   actions: JobCardActions;
-  sorting: { isLast: boolean; onMove: (offset: -1 | 1) => void } | undefined;
+  sortable: boolean;
+  animateLayout: boolean;
 }) {
   const { t } = useTranslation();
   const { project } = job;
-  const printing = job.status === "in_progress" && !sorting;
+  const printing = job.status === "in_progress";
+  const drag = useSortable({ id: job.id, disabled: !sortable });
   return (
     <motion.li
-      layout
+      layout={animateLayout}
       exit={cardExit}
       transition={cardLayout}
       className="grid"
@@ -344,13 +343,19 @@ function JobCard({
       data-status={job.status}
     >
       <div
+        ref={drag.setNodeRef}
         className={cn(
-          "relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3.5 rounded-xl p-3 shadow-[var(--pp-shadow),inset_0_0_0_1px_var(--pp-line)] transition-[background-color,box-shadow] duration-200 motion-safe:animate-rise min-[720px]:flex min-[720px]:gap-4 min-[720px]:p-3.5",
-          sorting ? "bg-surface-2" : "bg-card",
+          "relative grid items-center gap-3.5 rounded-xl bg-card p-3 shadow-[var(--pp-shadow),inset_0_0_0_1px_var(--pp-line)] transition-[background-color,box-shadow] duration-200 motion-safe:animate-rise min-[720px]:flex min-[720px]:gap-4 min-[720px]:p-3.5",
+          sortable ? "grid-cols-[auto_auto_minmax(0,1fr)]" : "grid-cols-[auto_minmax(0,1fr)]",
           printing &&
             "bg-[linear-gradient(180deg,color-mix(in_srgb,var(--pp-accent)_7%,var(--pp-surface)),var(--pp-surface)_70%)] shadow-[var(--pp-shadow),inset_0_0_0_1px_color-mix(in_srgb,var(--pp-accent)_45%,transparent)]",
+          drag.isDragging && "z-10 shadow-[var(--pp-shadow-pop),inset_0_0_0_1px_var(--pp-line)]",
         )}
-        style={cardDelay(position - 1)}
+        style={{
+          ...cardDelay(position - 1),
+          transform: CSS.Translate.toString(drag.transform),
+          transition: drag.transition,
+        }}
       >
         {printing ? (
           <>
@@ -366,6 +371,19 @@ function JobCard({
               />
             ) : null}
           </>
+        ) : null}
+        {sortable ? (
+          <button
+            type="button"
+            ref={drag.setActivatorNodeRef}
+            className="-mx-1 flex h-11 w-7 flex-none cursor-grab touch-none items-center justify-center rounded-sm text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground active:cursor-grabbing [&_svg]:size-[18px]"
+            aria-label={t("queue.drag.handle", { title: project.title })}
+            data-testid="queue-job-handle"
+            {...drag.attributes}
+            {...drag.listeners}
+          >
+            <GripVertical aria-hidden="true" />
+          </button>
         ) : null}
         <span
           className="hidden w-7 flex-none text-center font-bold font-display text-[19px] text-ink-3 min-[720px]:block"
@@ -388,17 +406,13 @@ function JobCard({
           <ProjectMeta project={project} timeTestId="queue-job-time" />
         </div>
         {/* On phones the actions drop into a second row below a hairline. */}
-        <div className="col-span-2 flex flex-none justify-end border-line border-t pt-2.5 min-[720px]:border-0 min-[720px]:pt-0">
-          {sorting ? (
-            <MoveButtons
-              title={project.title}
-              isFirst={position === 1}
-              isLast={sorting.isLast}
-              onMove={sorting.onMove}
-            />
-          ) : (
-            <JobActions job={job} isFirst={position === 1} actions={actions} />
+        <div
+          className={cn(
+            "flex flex-none justify-end border-line border-t pt-2.5 min-[720px]:border-0 min-[720px]:pt-0",
+            sortable ? "col-span-3" : "col-span-2",
           )}
+        >
+          <JobActions job={job} isFirst={position === 1} actions={actions} />
         </div>
       </div>
     </motion.li>
@@ -410,13 +424,26 @@ export function QueuePage() {
   const { data: jobs } = useSuspenseQuery(queueQuery);
   const copies = copyNumbers(jobs);
   const totalMinutes = jobs.reduce((sum, job) => sum + job.project.totalMinutes, 0);
-  const [sortMode, setSortMode] = useState(false);
   const moveJob = useMoveJob();
   const changeJob = useChangeJob();
   // Only a job started on this visit flashes; jobs already printing on load just show their tape.
   const [startedId, setStartedId] = useState<string>();
-  // A single job has nowhere to go, so sorting only exists for two or more.
-  const sorting = sortMode && jobs.length > 1;
+  // A single job has nowhere to go, so dragging only exists for two or more.
+  const sortable = jobs.length > 1;
+  // Moving the cards apart while dragging is dnd-kit's job. Layout animation stays off until the
+  // frame after the drop, so the dropped order is not animated a second time from the old places.
+  const [dragging, setDragging] = useState(false);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+  const endDrag = () => requestAnimationFrame(() => setDragging(false));
+  const drop = ({ active, over }: DragEndEvent) => {
+    if (over && active.id !== over.id) {
+      moveJob.moveOnto(active.id, over.id);
+    }
+    endDrag();
+  };
 
   return (
     <AreaPage area="queue">
@@ -429,18 +456,6 @@ export function QueuePage() {
             <p className="m-0 text-[14px] text-ink-2" data-testid="queue-stats">
               {t("queue.stats", { count: jobs.length, duration: formatDuration(t, totalMinutes) })}
             </p>
-            {jobs.length > 1 ? (
-              <Button
-                variant={sorting ? "default" : "secondary"}
-                size="sm"
-                aria-pressed={sorting}
-                onClick={() => setSortMode(!sorting)}
-                data-testid="queue-sort"
-              >
-                {sorting ? <Check aria-hidden="true" /> : <ArrowUpDown aria-hidden="true" />}
-                {sorting ? t("queue.sortDone") : t("queue.sort")}
-              </Button>
-            ) : null}
           </div>
           {moveJob.failed ? (
             <p role="alert" className="m-0 mb-3 font-semibold text-[13px] text-destructive">
@@ -452,37 +467,46 @@ export function QueuePage() {
               {t("queue.statusFailed")}
             </p>
           ) : null}
-          <ol className="m-0 grid list-none gap-2.5 p-0" data-testid="queue-list">
-            <AnimatePresence initial={false}>
-              {jobs.map((job, index) => (
-                <JobCard
-                  key={job.id}
-                  job={job}
-                  position={index + 1}
-                  copy={copies.get(job.id)}
-                  justStarted={job.id === startedId}
-                  actions={{
-                    onStatus: (next) => {
-                      if (next === "in_progress") {
-                        setStartedId(job.id);
-                      }
-                      changeJob.change(job.id, next);
-                    },
-                    onMoveToTop: () => moveJob.moveToTop(index),
-                    onRemove: () => changeJob.remove(job.id),
-                  }}
-                  sorting={
-                    sorting
-                      ? {
-                          isLast: index === jobs.length - 1,
-                          onMove: (offset) => moveJob.move(index, offset),
-                        }
-                      : undefined
-                  }
-                />
-              ))}
-            </AnimatePresence>
-          </ol>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            modifiers={[verticalOnly]}
+            accessibility={{
+              announcements: screenReaderMessages(t, jobs),
+              screenReaderInstructions: { draggable: t("queue.drag.instructions") },
+            }}
+            onDragStart={() => setDragging(true)}
+            onDragEnd={drop}
+            onDragCancel={endDrag}
+          >
+            <SortableContext items={jobs} strategy={verticalListSortingStrategy}>
+              <ol className="m-0 grid list-none gap-2.5 p-0" data-testid="queue-list">
+                <AnimatePresence initial={false}>
+                  {jobs.map((job, index) => (
+                    <JobCard
+                      key={job.id}
+                      job={job}
+                      position={index + 1}
+                      copy={copies.get(job.id)}
+                      justStarted={job.id === startedId}
+                      actions={{
+                        onStatus: (next) => {
+                          if (next === "in_progress") {
+                            setStartedId(job.id);
+                          }
+                          changeJob.change(job.id, next);
+                        },
+                        onMoveToTop: () => moveJob.moveToTop(index),
+                        onRemove: () => changeJob.remove(job.id),
+                      }}
+                      sortable={sortable}
+                      animateLayout={!dragging}
+                    />
+                  ))}
+                </AnimatePresence>
+              </ol>
+            </SortableContext>
+          </DndContext>
         </>
       )}
     </AreaPage>
