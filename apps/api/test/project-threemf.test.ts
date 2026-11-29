@@ -1,6 +1,12 @@
 import { randomUUID } from "node:crypto";
 import { readdir } from "node:fs/promises";
-import { type Project, projectSchema, threemfAttachmentSchema } from "@print-planner/contracts";
+import {
+  type Project,
+  projectSchema,
+  threemfAttachmentSchema,
+  threemfLinkLifetimeMinutes,
+  threemfLinkSchema,
+} from "@print-planner/contracts";
 import { createDatabase } from "@print-planner/db";
 import { runMigrations } from "@print-planner/db/migrate";
 import { type SampleFile, sampleFile } from "@print-planner/threemf/fixtures";
@@ -8,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
-import { testServices } from "./services.ts";
+import { makerWorldStandIn, testServices } from "./services.ts";
 
 const config = loadConfig(process.env);
 const { db, close } = createDatabase(config.DATABASE_URL);
@@ -282,5 +288,100 @@ describe("the 3MF of a project", () => {
 
     expect(deleted.status).toBe(204);
     expect(await filesAddedSince(before)).toEqual([]);
+  });
+});
+
+describe("a link for Bambu Studio", () => {
+  // Links are signed with the time this clock reads, so a test can let one run out.
+  let clock = Date.now();
+  const clocked = createApp({
+    db,
+    registrationEnabled: true,
+    ...testServices(config, makerWorldStandIn(config).fetch, () => clock),
+  });
+  const lifetime = threemfLinkLifetimeMinutes * 60 * 1000;
+
+  async function linkTo(cookie: string, id: string) {
+    const response = await clocked.request(`/api/projects/${id}/threemf/link`, {
+      headers: { cookie },
+    });
+    return {
+      status: response.status,
+      path: response.ok ? threemfLinkSchema.parse(await response.json()).path : undefined,
+    };
+  }
+
+  async function linkedProject(sample: SampleFile, name: string) {
+    const cookie = await signedInUser();
+    const id = await manualProject(cookie);
+    expect((await attach(cookie, id, sampleFile(sample), name)).status).toBe(200);
+    const { path } = await linkTo(cookie, id);
+    if (path === undefined) {
+      throw new Error("The project's 3MF has no link");
+    }
+    return { cookie, id, path };
+  }
+
+  // Without a session cookie, the way Bambu Studio asks for it.
+  async function fetchWithoutSession(path: string) {
+    const response = await clocked.request(path);
+    return {
+      status: response.status,
+      disposition: response.headers.get("content-disposition"),
+      bytes: new Uint8Array(await response.arrayBuffer()),
+    };
+  }
+
+  it("downloads exactly the attached file without a session until just before it expires", async () => {
+    clock = Date.now();
+    const { path } = await linkedProject("slicedSinglePlate", "Würfel 20 mm.gcode.3mf");
+
+    clock += lifetime - 1000;
+    const downloaded = await fetchWithoutSession(path);
+
+    expect(downloaded.status).toBe(200);
+    expect(downloaded.bytes).toEqual(sampleFile("slicedSinglePlate"));
+    expect(downloaded.disposition).toContain("filename*=UTF-8''W%C3%BCrfel%2020%20mm.gcode.3mf");
+  });
+
+  it("is refused once it has expired", async () => {
+    clock = Date.now();
+    const { path } = await linkedProject("slicedSinglePlate", "cube.gcode.3mf");
+
+    clock += lifetime;
+
+    expect((await fetchWithoutSession(path)).status).toBe(403);
+  });
+
+  it.each([
+    {
+      name: "to name another file",
+      alter: (path: string, other: string) =>
+        path.replace(/[0-9a-f-]{36}/, /[0-9a-f-]{36}/.exec(other)?.[0] ?? ""),
+    },
+    {
+      name: "to last longer",
+      alter: (path: string) =>
+        path.replace(/\.([0-9]+)\./, (_, expiry) => `.${Number(expiry) + 3600}.`),
+    },
+  ])("is refused when altered $name", async ({ alter }) => {
+    clock = Date.now();
+    const { path } = await linkedProject("slicedSinglePlate", "cube.gcode.3mf");
+    const other = await linkedProject("unslicedProject", "other.3mf");
+    const altered = alter(path, other.path);
+    expect(altered).not.toBe(path);
+
+    const downloaded = await fetchWithoutSession(altered);
+
+    expect(downloaded.status).toBe(403);
+    expect(downloaded.bytes).toHaveLength(0);
+  });
+
+  it("is not handed out for the project of another user", async () => {
+    clock = Date.now();
+    const { id } = await linkedProject("slicedSinglePlate", "cube.gcode.3mf");
+    const stranger = await signedInUser();
+
+    expect((await linkTo(stranger, id)).status).toBe(404);
   });
 });

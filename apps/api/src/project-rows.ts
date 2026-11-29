@@ -25,6 +25,17 @@ export function fileKey(userId: string, fileId: string): string {
   return `${userId}/${fileId}`;
 }
 
+// The name the file was uploaded with, encoded for browsers that read it that way, and with every
+// character outside printable ASCII replaced for the ones that do not.
+export function attachmentDisposition(name: string): string {
+  const plain = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
+  const encoded = encodeURIComponent(name).replace(
+    /[!'()*]/g,
+    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `attachment; filename="${plain}"; filename*=UTF-8''${encoded}`;
+}
+
 export const projectDetails = {
   plates: { orderBy: (row, { asc }) => [asc(row.position)] },
   filaments: { orderBy: (row, { asc }) => [asc(row.position)] },

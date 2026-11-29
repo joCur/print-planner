@@ -49,6 +49,7 @@ export function testServices(
     ),
     storage: createFileSystemStorage(config.UPLOAD_DIR),
     uploadMaxBytes: config.UPLOAD_MAX_MB * 1024 * 1024,
+    downloadLinkSecret: config.DOWNLOAD_LINK_SECRET,
     mailer,
     now,
   };

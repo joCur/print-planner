@@ -1,12 +1,13 @@
-import type {
-  ImportError,
-  ImportPreview,
-  ImportRequest,
-  JobStatusChange,
-  Project,
-  ProjectRequest,
-  ThreemfAttachment,
-  ThreemfError,
+import {
+  type ImportError,
+  type ImportPreview,
+  type ImportRequest,
+  type JobStatusChange,
+  type Project,
+  type ProjectRequest,
+  type ThreemfAttachment,
+  type ThreemfError,
+  threemfLinkLifetimeMinutes,
 } from "@print-planner/contracts";
 import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
@@ -139,6 +140,26 @@ export async function attachThreemf(
 
 export function threemfHref(projectId: string): string {
   return `/api/projects/${projectId}/threemf`;
+}
+
+// Renewed well within its lifetime, so the link on the page still works when it is opened.
+const threemfLinkRenewalMs = (threemfLinkLifetimeMinutes * 60 * 1000) / 3;
+
+export function threemfLinkQuery(projectId: string) {
+  return queryOptions({
+    queryKey: [...projectsKey, projectId, "threemf-link"],
+    queryFn: async () => {
+      const response = await apiClient.api.projects[":id"].threemf.link.$get({
+        param: { id: projectId },
+      });
+      if (response.status !== 200) {
+        throw new Error(`Loading the Bambu Studio link failed with status ${response.status}`);
+      }
+      return response.json();
+    },
+    staleTime: threemfLinkRenewalMs,
+    refetchInterval: threemfLinkRenewalMs,
+  });
 }
 
 export async function deleteProject(id: string) {

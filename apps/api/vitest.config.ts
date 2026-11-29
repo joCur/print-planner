@@ -13,6 +13,7 @@ export default defineProject({
     env: {
       BETTER_AUTH_SECRET: "api-tests-secret-that-is-at-least-32-characters",
       BETTER_AUTH_URL: "http://localhost:3000",
+      DOWNLOAD_LINK_SECRET: "api-tests-download-link-secret-of-32-characters",
       UPLOAD_DIR: mkdtempSync(join(tmpdir(), "print-planner-api-tests-")),
     },
   },

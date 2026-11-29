@@ -3,6 +3,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  Box,
   Clock,
   Download,
   Ellipsis,
@@ -13,8 +14,14 @@ import {
   Trash2,
   Weight,
 } from "lucide-react";
-import { type CSSProperties, type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, Suspense, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import {
+  type BambuStudioPlatform,
+  bambuStudioLink,
+  bambuStudioPlatform,
+  makerWorldProfileLink,
+} from "./bambu-studio.ts";
 import type { Area } from "./celebrate.ts";
 import { Button } from "./components/ui/button.tsx";
 import { Card } from "./components/ui/card.tsx";
@@ -32,7 +39,13 @@ import { PrintLoop } from "./print-loop.tsx";
 import { ProjectCover } from "./project-cover.tsx";
 import { coverMorphClass } from "./project-link.tsx";
 import { ProjectMeta } from "./project-meta.tsx";
-import { attachThreemf, projectQuery, projectsKey, threemfHref } from "./projects-client.ts";
+import {
+  attachThreemf,
+  projectQuery,
+  projectsKey,
+  threemfHref,
+  threemfLinkQuery,
+} from "./projects-client.ts";
 import { QueueProjectSheet } from "./queue-project-sheet.tsx";
 import { ThreemfPicker } from "./threemf-picker.tsx";
 
@@ -141,6 +154,81 @@ function StatusChips({ project }: { project: ProjectDetail }) {
   );
 }
 
+function ThreemfInBambuStudio({
+  projectId,
+  fileName,
+  platform,
+  label,
+}: {
+  projectId: string;
+  fileName: string;
+  platform: BambuStudioPlatform;
+  label: string;
+}) {
+  const { data } = useSuspenseQuery(threemfLinkQuery(projectId));
+  // Bambu Studio runs on this computer, so it reaches the app at the address the browser uses.
+  const downloadUrl = new URL(data.path, window.location.origin).href;
+  return (
+    <Button variant="secondary" asChild>
+      <a
+        href={bambuStudioLink(platform, downloadUrl, fileName)}
+        data-testid="project-bambu-studio"
+        data-target="threemf"
+      >
+        <Box aria-hidden="true" />
+        {label}
+      </a>
+    </Button>
+  );
+}
+
+// Bambu Studio opens the attached 3MF itself. Without one, an imported project's MakerWorld page
+// offers its own button for the chosen profile; a manual project has nothing to open.
+function BambuStudioButton({ project }: { project: ProjectDetail }) {
+  const { t } = useTranslation();
+  const platform = bambuStudioPlatform(navigator);
+  if (platform === null) {
+    return null;
+  }
+  if (project.threemf !== null) {
+    const label = t("projectPage.openInBambuStudio");
+    return (
+      <Suspense
+        fallback={
+          <Button variant="secondary" disabled data-testid="project-bambu-studio">
+            <Box aria-hidden="true" />
+            {label}
+          </Button>
+        }
+      >
+        <ThreemfInBambuStudio
+          projectId={project.id}
+          fileName={project.threemf.name}
+          platform={platform}
+          label={label}
+        />
+      </Suspense>
+    );
+  }
+  if (project.source === "makerworld" && project.link !== null && project.external !== null) {
+    return (
+      <Button variant="secondary" asChild>
+        <a
+          href={makerWorldProfileLink(project.link, project.external.profileId)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-testid="project-bambu-studio"
+          data-target="makerworld"
+        >
+          <ExternalLink aria-hidden="true" />
+          {t("projectPage.bambuStudioViaMakerWorld")}
+        </a>
+      </Button>
+    );
+  }
+  return null;
+}
+
 function Hero({
   project,
   onQueue,
@@ -188,6 +276,7 @@ function Hero({
               {t("project.edit")}
             </Link>
           </Button>
+          <BambuStudioButton project={project} />
           {project.link === null ? null : (
             <Button variant="ghost" asChild>
               <a

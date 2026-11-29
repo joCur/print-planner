@@ -73,10 +73,10 @@ Better Auth with email and password and sessions in PostgreSQL. `REGISTRATION_EN
 
 ## Files
 
-Files live on a mounted volume behind a storage interface with four operations: put, read, delete, create download URL. Only a filesystem adapter exists.
+Files live on a mounted volume behind a storage interface with three operations: put, read and delete. Only a filesystem adapter exists.
 
 - Stored as `uploads/<userId>/<fileId>`; original name, size and media type are in the database.
-- Nothing is public. The API checks access before serving any file. Bambu Studio gets a short-lived signed URL for exactly one 3MF.
+- Nothing is public. The API checks access before serving any file. Bambu Studio gets a short-lived signed URL for exactly one 3MF; the API signs it with `DOWNLOAD_LINK_SECRET` and checks the signature and expiry in place of a session.
 - Deleting a project deletes its files. Upload size is limited by configuration.
 - 3MF entries are read in memory with a cap on uncompressed size; the XML parser has external entities disabled.
 

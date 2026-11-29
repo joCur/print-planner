@@ -9,6 +9,7 @@ import {
   queueRequestSchema,
   type ThreemfAttachment,
   type ThreemfError,
+  type ThreemfLink,
   type ThreemfRefusal,
   threemfMediaType,
   type ValidationError,
@@ -20,7 +21,9 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { validator } from "hono/validator";
 import { z } from "zod";
+import type { DownloadLinks } from "./download-links.ts";
 import {
+  attachmentDisposition,
   fileKey,
   findProjects,
   insertPlatesAndFilaments,
@@ -64,17 +67,6 @@ const refusalStatus = {
 
 // Room for the multipart boundaries and part headers around the file itself.
 const formOverheadBytes = 64 * 1024;
-
-// The name the file was uploaded with, encoded for browsers that read it that way, and with every
-// character outside printable ASCII replaced for the ones that do not.
-function attachmentDisposition(name: string): string {
-  const plain = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
-  const encoded = encodeURIComponent(name).replace(
-    /[!'()*]/g,
-    (character) => `%${character.charCodeAt(0).toString(16).toUpperCase()}`,
-  );
-  return `attachment; filename="${plain}"; filename*=UTF-8''${encoded}`;
-}
 
 type ThreemfTarget = { found: false } | { found: true; replacedFileId: string | null };
 
@@ -127,7 +119,12 @@ export function createIdeaRoutes(db: Database) {
   });
 }
 
-export function createProjectRoutes(db: Database, storage: Storage, uploadMaxBytes: number) {
+export function createProjectRoutes(
+  db: Database,
+  storage: Storage,
+  uploadMaxBytes: number,
+  downloadLinks: DownloadLinks,
+) {
   const tooLarge = { error: "too_large" } as const satisfies CoverError & ThreemfError;
   const uploadLimit = bodyLimit({
     maxSize: uploadMaxBytes + formOverheadBytes,
@@ -282,6 +279,20 @@ export function createProjectRoutes(db: Database, storage: Storage, uploadMaxByt
           "cache-control": "private, no-cache",
           "x-content-type-options": "nosniff",
         });
+      })
+      .get("/:id/threemf/link", async (c) => {
+        const id = projectId.safeParse(c.req.param("id"));
+        if (!id.success) {
+          return c.body(null, 404);
+        }
+        const [owned] = await db
+          .select({ threemfFileId: project.threemfFileId })
+          .from(project)
+          .where(and(eq(project.id, id.data), eq(project.userId, c.get("userId"))));
+        if (!owned?.threemfFileId) {
+          return c.body(null, 404);
+        }
+        return c.json<ThreemfLink, 200>({ path: downloadLinks.create(owned.threemfFileId) }, 200);
       })
       // Attaching replaces the file the project had. A file with slice data replaces the plates
       // and filaments too; one without is kept all the same and leaves the estimates as they were.
