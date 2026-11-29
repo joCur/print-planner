@@ -51,3 +51,26 @@ test("a started job stays in place, and done jobs move to Printed newest first",
     await expect(completed).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}T/);
   }
 });
+
+test("a job that was not started after all waits again at its place", async ({ page }) => {
+  await signUp(page);
+  for (const title of ["A", "B", "C"]) {
+    await queueByApi(page, title);
+  }
+  await page.goto("/queue");
+  const jobs = page.getByTestId("queue-job");
+  const titles = jobs.getByTestId("queue-job-title");
+  const job = (title: string) => jobs.filter({ has: page.getByText(title, { exact: true }) });
+  await job("B").getByTestId("queue-job-start").click();
+  await expect(job("B")).toHaveAttribute("data-status", "in_progress");
+
+  await job("B").getByTestId("queue-job-menu").click();
+  await page.getByTestId("queue-job-not-started").click();
+  await expect(job("B")).toHaveAttribute("data-status", "queued");
+  await expect(titles).toHaveText(["A", "B", "C"]);
+
+  await page.reload();
+  await expect(job("B")).toHaveAttribute("data-status", "queued");
+  await expect(titles).toHaveText(["A", "B", "C"]);
+  await expect(job("B").getByTestId("queue-job-start")).toBeVisible();
+});

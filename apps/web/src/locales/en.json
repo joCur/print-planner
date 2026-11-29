@@ -171,6 +171,7 @@
     "menu": "Actions for {{title}}",
     "moveToTop": "Move to top",
     "markDone": "Mark as done",
+    "notStarted": "Not started yet",
     "statusFailed": "The job could not be updated. Please try again.",
     "remove": "Remove from queue"
   },

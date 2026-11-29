@@ -18,7 +18,8 @@ export const jobSchema = z.object({
   project: projectSchema,
 });
 
-// Going back to queued is for a done job whose print failed.
+// Going back to queued is for a done job whose print failed, or a started job that was not
+// started after all.
 export const jobStatusChangeSchema = z.object({
   status: z.enum(jobStatuses),
 });

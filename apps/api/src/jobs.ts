@@ -14,9 +14,9 @@ import type { SessionVariables } from "./session.ts";
 const jobId = z.uuid();
 
 // A job is started from the queue, can be finished whether or not it was started first, and goes
-// back to the queue only from Printed.
+// back to the queue from Printed or when it was not started after all.
 const allowedFrom = {
-  queued: ["done"],
+  queued: ["done", "in_progress"],
   in_progress: ["queued"],
   done: ["queued", "in_progress"],
 } as const satisfies Record<JobStatusChange["status"], readonly Job["status"][]>;
@@ -42,9 +42,9 @@ async function outcomeOf(db: Database, userId: string, id: string, changed: bool
   return existing ? "conflict" : "not_found";
 }
 
-// Starting and finishing leave the position alone, so a started job keeps its place and a done one
-// leaves the queue only because the queue lists waiting and printing jobs. A job sent back from
-// Printed joins the end of the queue like a newly queued one.
+// Starting, finishing and taking back a start leave the position alone, so a started job keeps its
+// place and a done one leaves the queue only because the queue lists waiting and printing jobs. A
+// job sent back from Printed joins the end of the queue like a newly queued one.
 async function changeStatus(
   db: Database,
   userId: string,
@@ -55,7 +55,11 @@ async function changeStatus(
     // Holding the user's row serialises this with queuing, so two jobs never share a position.
     await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("update");
     let position: number | undefined;
-    if (status === "queued") {
+    const [current] = await tx
+      .select({ status: printJob.status })
+      .from(printJob)
+      .where(and(eq(printJob.id, id), eq(printJob.userId, userId)));
+    if (status === "queued" && current?.status === "done") {
       const [highest] = await tx
         .select({ position: max(printJob.position) })
         .from(printJob)

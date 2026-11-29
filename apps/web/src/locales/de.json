@@ -171,6 +171,7 @@
     "menu": "Aktionen für {{title}}",
     "moveToTop": "Ganz nach oben",
     "markDone": "Als fertig markieren",
+    "notStarted": "Doch noch nicht gestartet",
     "statusFailed": "Der Auftrag wurde nicht aktualisiert. Versuch es noch einmal.",
     "remove": "Aus der Warteschlange entfernen"
   },
