@@ -144,6 +144,20 @@
     "sortDone": "Fertig",
     "moveUp": "{{title}} nach oben",
     "moveDown": "{{title}} nach unten",
-    "reorderFailed": "Die neue Reihenfolge wurde nicht gespeichert. Versuch es noch einmal."
+    "reorderFailed": "Die neue Reihenfolge wurde nicht gespeichert. Versuch es noch einmal.",
+    "start": "Starten",
+    "printing": "Druckt",
+    "finish": "Fertig",
+    "menu": "Aktionen für {{title}}",
+    "moveToTop": "Ganz nach oben",
+    "markDone": "Als fertig markieren",
+    "statusFailed": "Der Auftrag wurde nicht aktualisiert. Versuch es noch einmal."
+  },
+  "printed": {
+    "stats_one": "{{count}} fertiger Druck",
+    "stats_other": "{{count}} fertige Drucke",
+    "today": "Heute",
+    "thisWeek": "Diese Woche",
+    "completedToday": "Heute, {{time}}"
   }
 }

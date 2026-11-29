@@ -1,4 +1,4 @@
-import type { ProjectRequest } from "@print-planner/contracts";
+import type { JobStatusChange, ProjectRequest } from "@print-planner/contracts";
 import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { apiClient } from "./api-client.ts";
@@ -23,6 +23,17 @@ export const queueQuery = queryOptions({
     const response = await apiClient.api.queue.$get();
     if (!response.ok) {
       throw new Error(`Loading the queue failed with status ${response.status}`);
+    }
+    return response.json();
+  },
+});
+
+export const printedQuery = queryOptions({
+  queryKey: [...projectsKey, "printed"],
+  queryFn: async () => {
+    const response = await apiClient.api.printed.$get();
+    if (!response.ok) {
+      throw new Error(`Loading printed jobs failed with status ${response.status}`);
     }
     return response.json();
   },
@@ -86,4 +97,18 @@ export async function reorderQueue(jobIds: string[]) {
     return response.json();
   }
   throw new Error(`Reordering the queue failed with status ${response.status}`);
+}
+
+export async function changeJobStatus({
+  id,
+  status,
+}: {
+  id: string;
+  status: JobStatusChange["status"];
+}) {
+  const response = await apiClient.api.jobs[":id"].$patch({ param: { id }, json: { status } });
+  if (response.status === 200) {
+    return response.json();
+  }
+  throw new Error(`Changing the job status failed with status ${response.status}`);
 }

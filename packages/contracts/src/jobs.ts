@@ -13,7 +13,13 @@ export const queueRequestSchema = z.object({
 export const jobSchema = z.object({
   id: z.uuid(),
   status: z.enum(jobStatuses),
+  // Set when the job is marked done, empty while it is still waiting or printing.
+  completedAt: z.iso.datetime().nullable(),
   project: projectSchema,
+});
+
+export const jobStatusChangeSchema = z.object({
+  status: z.enum(["in_progress", "done"]),
 });
 
 // The whole queue in its new order: every waiting or printing job of the user, each exactly once.
@@ -24,3 +30,4 @@ export const queueOrderSchema = z.object({
 export type QueueRequest = z.infer<typeof queueRequestSchema>;
 export type Job = z.infer<typeof jobSchema>;
 export type QueueOrder = z.infer<typeof queueOrderSchema>;
+export type JobStatusChange = z.infer<typeof jobStatusChangeSchema>;
