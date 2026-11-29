@@ -185,6 +185,14 @@
       "noProfiles": "This model has no print profiles on MakerWorld. Add it by hand instead.",
       "destination": "Lands in Ideas",
       "confirm": "Add to Ideas",
+      "existing": {
+        "title": "You already have this model.",
+        "inIdeas": "“{{title}}” is in your Ideas.",
+        "inQueue": "“{{title}}” is in the queue at position {{position}}.",
+        "printed": "You have already printed “{{title}}”.",
+        "cancel": "Cancel",
+        "addAnyway": "Add anyway"
+      },
       "errors": {
         "invalidUrl": "That is not a MakerWorld model link. A model link looks like https://makerworld.com/en/models/12345-name.",
         "modelNotFound": "MakerWorld has no public model behind this link.",

@@ -1,4 +1,5 @@
 import {
+  type ExistingProject,
   type ImportError,
   type ImportedModel,
   type ImportPreview,
@@ -6,12 +7,13 @@ import {
   importRequestSchema,
   type ValidationError,
 } from "@print-planner/contracts";
-import { type Database, file, project } from "@print-planner/db";
+import { and, type Database, eq, file, inArray, printJob, project } from "@print-planner/db";
 import { type ModelSource, ModelSourceError } from "@print-planner/importers";
 import type { Storage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { coverKey, findProjects, insertPlatesAndFilaments, toProject } from "./project-rows.ts";
+import { queueStatuses } from "./queue.ts";
 import { createRateLimit } from "./rate-limit.ts";
 import type { SessionVariables } from "./session.ts";
 
@@ -56,6 +58,37 @@ async function fetchFromLink(source: ModelSource, url: string): Promise<Fetched>
   }
 }
 
+// Duplicates are the same user's projects from the same source with the same external model id.
+// The newest one is reported, together with where it stands now.
+async function findExisting(
+  db: Database,
+  userId: string,
+  modelId: string,
+): Promise<ExistingProject | null> {
+  const found = await db.query.project.findFirst({
+    columns: { id: true, title: true },
+    where: (row, { and, eq }) =>
+      and(eq(row.userId, userId), eq(row.source, "makerworld"), eq(row.externalModelId, modelId)),
+    orderBy: (row, { desc }) => [desc(row.createdAt)],
+    with: { jobs: { columns: { status: true } } },
+  });
+  if (!found) {
+    return null;
+  }
+  if (found.jobs.some((job) => job.status !== "done")) {
+    const queue = await db
+      .select({ projectId: printJob.projectId })
+      .from(printJob)
+      .where(and(eq(printJob.userId, userId), inArray(printJob.status, queueStatuses)))
+      .orderBy(printJob.position);
+    const index = queue.findIndex((job) => job.projectId === found.id);
+    if (index !== -1) {
+      return { title: found.title, place: { view: "queue", position: index + 1 } };
+    }
+  }
+  return { title: found.title, place: { view: found.jobs.length > 0 ? "printed" : "ideas" } };
+}
+
 // Each user may start 20 imports in 10 minutes. Loading a preview starts one and confirming it
 // finishes it, so both steps are limited, each on its own.
 const importLimit = { limit: 20, windowMs: 10 * 60 * 1000 };
@@ -89,7 +122,11 @@ export function createImportRoutes(
       }
       const { model, profileId } = fetched;
       const named = model.profiles.some((profile) => profile.id === profileId);
-      const preview: ImportPreview = { ...model, selectedProfileId: named ? profileId : null };
+      const preview: ImportPreview = {
+        ...model,
+        selectedProfileId: named ? profileId : null,
+        existing: await findExisting(db, c.get("userId"), model.modelId),
+      };
       return c.json(preview, 200);
     })
     .post("/", importRequest, async (c) => {

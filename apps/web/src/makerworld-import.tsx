@@ -1,11 +1,12 @@
 import {
+  type ExistingProject,
   type ImportedProfile,
   type ImportPreview,
   importUrlMaxLength,
 } from "@print-planner/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Check, Link2 } from "lucide-react";
+import { Check, CircleAlert, Link2 } from "lucide-react";
 import { type CSSProperties, type FormEvent, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./components/ui/button.tsx";
@@ -116,6 +117,42 @@ function ProfileCard({
   );
 }
 
+const existingMessages = {
+  ideas: "addProject.link.existing.inIdeas",
+  queue: "addProject.link.existing.inQueue",
+  printed: "addProject.link.existing.printed",
+} as const satisfies Record<ExistingProject["place"]["view"], string>;
+
+function ExistingNotice({ existing }: { existing: ExistingProject }) {
+  const { t } = useTranslation();
+  const { place } = existing;
+  return (
+    <div
+      role="alert"
+      className="mr-auto flex min-w-0 items-start gap-3 text-[14px] leading-snug"
+      data-testid="import-existing-notice"
+      data-place={place.view}
+      data-position={place.view === "queue" ? place.position : undefined}
+    >
+      <span
+        className="grid size-[30px] shrink-0 place-items-center rounded-[10px] bg-primary text-primary-foreground"
+        aria-hidden="true"
+      >
+        <CircleAlert className="size-4 stroke-[2.4]" />
+      </span>
+      <span className="grid min-w-0 gap-0.5">
+        <b className="font-[650]">{t("addProject.link.existing.title")}</b>
+        <span className="text-ink-2">
+          {t(existingMessages[place.view], {
+            title: existing.title,
+            position: place.view === "queue" ? place.position : undefined,
+          })}
+        </span>
+      </span>
+    </div>
+  );
+}
+
 type OnFallback = (url: string, reason: ImportFallback) => void;
 
 function ModelPreview({
@@ -144,6 +181,12 @@ function ModelPreview({
       await navigate({ to: "/ideas", state: { savedProjectId: result.project.id } });
     },
   });
+
+  function addSelected() {
+    if (selectedId !== undefined) {
+      save.mutate({ url, profileId: selectedId });
+    }
+  }
 
   return (
     <div className="grid gap-4">
@@ -211,21 +254,46 @@ function ModelPreview({
             {t("addProject.link.errors.saveFailed")}
           </span>
         ) : null}
-        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
-          <span className="mr-auto text-[13px] text-ink-2">{t("addProject.link.destination")}</span>
-          <Button
-            type="button"
-            disabled={selectedId === undefined || save.isPending}
-            onClick={() => {
-              if (selectedId !== undefined) {
-                save.mutate({ url, profileId: selectedId });
-              }
-            }}
-            data-testid="import-confirm"
-          >
-            {t("addProject.link.confirm")}
-          </Button>
-        </div>
+        {preview.existing ? (
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-3 rounded-[16px] bg-accent-soft p-3.5 motion-safe:animate-rise">
+            <ExistingNotice existing={preview.existing} />
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => navigate({ to: "/ideas" })}
+                data-testid="import-cancel"
+              >
+                {t("addProject.link.existing.cancel")}
+              </Button>
+              <Button
+                type="button"
+                variant="tint"
+                size="sm"
+                disabled={selectedId === undefined || save.isPending}
+                onClick={addSelected}
+                data-testid="import-confirm"
+              >
+                {t("addProject.link.existing.addAnyway")}
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+            <span className="mr-auto text-[13px] text-ink-2">
+              {t("addProject.link.destination")}
+            </span>
+            <Button
+              type="button"
+              disabled={selectedId === undefined || save.isPending}
+              onClick={addSelected}
+              data-testid="import-confirm"
+            >
+              {t("addProject.link.confirm")}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   );
