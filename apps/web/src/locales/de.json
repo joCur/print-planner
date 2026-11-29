@@ -139,6 +139,11 @@
   "queue": {
     "stats_one": "{{count}} Auftrag · {{duration}} Druckzeit",
     "stats_other": "{{count}} Aufträge · {{duration}} Druckzeit",
-    "copy": "{{number}} von {{count}}"
+    "copy": "{{number}} von {{count}}",
+    "sort": "Sortieren",
+    "sortDone": "Fertig",
+    "moveUp": "{{title}} nach oben",
+    "moveDown": "{{title}} nach unten",
+    "reorderFailed": "Die neue Reihenfolge wurde nicht gespeichert. Versuch es noch einmal."
   }
 }

@@ -139,6 +139,11 @@
   "queue": {
     "stats_one": "{{count}} job · {{duration}} print time",
     "stats_other": "{{count}} jobs · {{duration}} print time",
-    "copy": "{{number}} of {{count}}"
+    "copy": "{{number}} of {{count}}",
+    "sort": "Sort",
+    "sortDone": "Done",
+    "moveUp": "Move {{title}} up",
+    "moveDown": "Move {{title}} down",
+    "reorderFailed": "The new order could not be saved. Please try again."
   }
 }

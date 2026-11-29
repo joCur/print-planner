@@ -79,3 +79,11 @@ export async function queueProject({ id, quantity }: { id: string; quantity: num
   }
   throw new Error(`Queuing the project failed with status ${response.status}`);
 }
+
+export async function reorderQueue(jobIds: string[]) {
+  const response = await apiClient.api.queue.$put({ json: { jobIds } });
+  if (response.status === 200) {
+    return response.json();
+  }
+  throw new Error(`Reordering the queue failed with status ${response.status}`);
+}
