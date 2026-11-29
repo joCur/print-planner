@@ -1,5 +1,6 @@
 export { type HealthResponse, healthResponseSchema } from "./health.ts";
 export {
+  type ExistingProject,
   type ImportError,
   type ImportedModel,
   type ImportedProfile,

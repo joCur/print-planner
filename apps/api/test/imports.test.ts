@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { readdir } from "node:fs/promises";
-import { importPreviewSchema, projectSchema } from "@print-planner/contracts";
+import { importPreviewSchema, jobSchema, projectSchema } from "@print-planner/contracts";
 import { createDatabase } from "@print-planner/db";
 import { runMigrations } from "@print-planner/db/migrate";
 import { recordedCover } from "@print-planner/importers/fixtures";
@@ -178,6 +178,88 @@ describe("importing a MakerWorld model", () => {
     expect(await response.json()).toEqual({ error: "profile_not_found" });
     const projects = await app.request("/api/projects", { headers: { cookie } });
     expect(await projects.json()).toEqual([]);
+  });
+});
+
+async function projectCount(cookie: string): Promise<number> {
+  const response = await app.request("/api/projects", { headers: { cookie } });
+  return z.array(projectSchema).parse(await response.json()).length;
+}
+
+async function queueJobs(cookie: string) {
+  const response = await app.request("/api/queue", { headers: { cookie } });
+  return z.array(jobSchema).parse(await response.json());
+}
+
+describe("importing a model the user already has", () => {
+  it("says so in the preview, before anything is created", async () => {
+    const cookie = await signedInUser();
+    const existing = await imported(cookie, bookmarkUrl, "977265");
+
+    const model = await preview(cookie, `${bookmarkUrl}#profileId-2979908`);
+
+    expect(model.existing).toEqual({ title: existing.title, place: { view: "ideas" } });
+    expect(await projectCount(cookie)).toBe(1);
+  });
+
+  it("tells where in the queue the existing project waits", async () => {
+    const cookie = await signedInUser();
+    const manual = await post(cookie, "/api/projects", {
+      title: "Cable clip",
+      notes: null,
+      plates: [],
+      filaments: [],
+    });
+    expect(manual.status).toBe(201);
+    const { id: manualId } = projectSchema.parse(await manual.json());
+    const existing = await imported(cookie, bookmarkUrl, "977265");
+    for (const id of [manualId, existing.id]) {
+      expect((await post(cookie, `/api/projects/${id}/jobs`, { quantity: 1 })).status).toBe(201);
+    }
+
+    const model = await preview(cookie, bookmarkUrl);
+
+    expect(model.existing?.place).toEqual({ view: "queue", position: 2 });
+  });
+
+  it("tells when the existing project has been printed", async () => {
+    const cookie = await signedInUser();
+    const existing = await imported(cookie, bookmarkUrl, "977265");
+    expect((await post(cookie, `/api/projects/${existing.id}/jobs`, { quantity: 1 })).status).toBe(
+      201,
+    );
+    const [job] = await queueJobs(cookie);
+    const done = await app.request(`/api/jobs/${job?.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ status: "done" }),
+    });
+    expect(done.status).toBe(200);
+
+    const model = await preview(cookie, bookmarkUrl);
+
+    expect(model.existing?.place).toEqual({ view: "printed" });
+  });
+
+  it("creates a second project when the user adds it anyway", async () => {
+    const cookie = await signedInUser();
+    const first = await imported(cookie, bookmarkUrl, "977265");
+
+    const second = await imported(cookie, bookmarkUrl, "977265");
+
+    expect(second.id).not.toBe(first.id);
+    expect(second.external?.modelId).toBe(first.external?.modelId);
+    expect(await projectCount(cookie)).toBe(2);
+  });
+
+  it("gives no hint when only another user has the model", async () => {
+    const owner = await signedInUser();
+    const other = await signedInUser();
+    await imported(owner, bookmarkUrl, "977265");
+
+    const model = await preview(other, bookmarkUrl);
+
+    expect(model.existing).toBeNull();
   });
 });
 

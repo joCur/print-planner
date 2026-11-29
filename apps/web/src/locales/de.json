@@ -185,6 +185,14 @@
       "noProfiles": "Dieses Modell hat auf MakerWorld keine Druckprofile. Lege es stattdessen von Hand an.",
       "destination": "Landet in Ideen",
       "confirm": "Zu Ideen hinzufügen",
+      "existing": {
+        "title": "Dieses Modell hast du schon.",
+        "inIdeas": "„{{title}}“ liegt in deinen Ideen.",
+        "inQueue": "„{{title}}“ liegt in der Warteschlange auf Platz {{position}}.",
+        "printed": "„{{title}}“ hast du schon gedruckt.",
+        "cancel": "Abbrechen",
+        "addAnyway": "Trotzdem hinzufügen"
+      },
       "errors": {
         "invalidUrl": "Das ist kein MakerWorld-Modelllink. Ein Modelllink sieht so aus: https://makerworld.com/de/models/12345-name.",
         "modelNotFound": "Hinter diesem Link gibt es auf MakerWorld kein öffentliches Modell.",

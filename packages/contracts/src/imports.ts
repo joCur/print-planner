@@ -32,9 +32,24 @@ export const importedModelSchema = z.object({
   profiles: z.array(importedProfileSchema),
 });
 
+// Where a project the user already has stands: never queued, waiting in the queue (position 1
+// is next), or printed.
+export const existingPlaceSchema = z.discriminatedUnion("view", [
+  z.object({ view: z.literal("ideas") }),
+  z.object({ view: z.literal("queue"), position: z.number().int().positive() }),
+  z.object({ view: z.literal("printed") }),
+]);
+
+export const existingProjectSchema = z.object({
+  title: z.string(),
+  place: existingPlaceSchema,
+});
+
 export const importPreviewSchema = importedModelSchema.extend({
   // The profile the submitted link names, when it names one the model has.
   selectedProfileId: externalId.nullable(),
+  // The user's latest project from the same model, so a second import is a deliberate choice.
+  existing: existingProjectSchema.nullable(),
 });
 
 export const importErrors = [
@@ -54,3 +69,4 @@ export type ImportRequest = z.infer<typeof importRequestSchema>;
 export type ImportedProfile = z.infer<typeof importedProfileSchema>;
 export type ImportedModel = z.infer<typeof importedModelSchema>;
 export type ImportPreview = z.infer<typeof importPreviewSchema>;
+export type ExistingProject = z.infer<typeof existingProjectSchema>;
