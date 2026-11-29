@@ -20,8 +20,8 @@ jobs:
       issues: write
     env:
       ISSUE_TITLE: MakerWorld responses differ from the recorded fixtures
-      REPORT: ${{ runner.temp }}/drift-report.md
     steps:
+      # The runner context is not available in job-level env, so each step sets the report path.
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -33,9 +33,11 @@ jobs:
         run: pnpm --filter @print-planner/importers check:drift "$REPORT"
         env:
           MAKERWORLD_API_URL: https://api.bambulab.com
+          REPORT: ${{ runner.temp }}/drift-report.md
       - name: Open an issue on drift
         env:
           GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/drift-report.md
         run: |
           if [ ! -f "$REPORT" ]; then
             echo "No drift"
