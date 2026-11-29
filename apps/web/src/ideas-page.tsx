@@ -167,28 +167,31 @@ export function IdeasPage() {
   const [queuing, setQueuing] = useState<Project>();
 
   return (
-    <AreaPage area="ideas">
-      {projects.length === 0 ? undefined : (
-        <ul
-          className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] min-[560px]:gap-4"
-          data-testid="ideas-list"
-        >
-          <AnimatePresence initial={false}>
-            {projects.map((project, index) => (
-              <IdeaCard
-                key={project.id}
-                project={project}
-                index={index}
-                highlighted={savedProjectIds?.includes(project.id) === true}
-                onQueue={() => setQueuing(project)}
-                onDelete={() => setDeleting(project)}
-              />
-            ))}
-          </AnimatePresence>
-        </ul>
-      )}
+    <>
+      <AreaPage area="ideas">
+        {projects.length === 0 ? undefined : (
+          <ul
+            className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] min-[560px]:gap-4"
+            data-testid="ideas-list"
+          >
+            <AnimatePresence initial={false}>
+              {projects.map((project, index) => (
+                <IdeaCard
+                  key={project.id}
+                  project={project}
+                  index={index}
+                  highlighted={savedProjectIds?.includes(project.id) === true}
+                  onQueue={() => setQueuing(project)}
+                  onDelete={() => setDeleting(project)}
+                />
+              ))}
+            </AnimatePresence>
+          </ul>
+        )}
+      </AreaPage>
+      {/* Outside the area, so the area shows its empty state while the last idea's sheet slides out. */}
       <QueueProjectSheet project={queuing} onClose={() => setQueuing(undefined)} />
       <DeleteProjectSheet project={deleting} onClose={() => setDeleting(undefined)} />
-    </AreaPage>
+    </>
   );
 }
