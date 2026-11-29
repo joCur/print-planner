@@ -32,14 +32,14 @@ import type { CoverChange } from "./projects-client.ts";
 import { shake } from "./shake.ts";
 
 interface PlateRow {
-  key: string;
+  key: number;
   hours: string;
   minutes: string;
   grams: string;
 }
 
 interface FilamentRow {
-  key: string;
+  key: number;
   color: string;
   type: string;
   grams: string;
@@ -57,12 +57,21 @@ const rowExit = {
   transition: { duration: 0.18, ease: rowEase },
 };
 
+// Rows only need keys that are unique within the page. crypto.randomUUID exists only in secure
+// contexts, and a home server is often reached over plain HTTP.
+let lastRowKey = 0;
+
+function nextRowKey(): number {
+  lastRowKey += 1;
+  return lastRowKey;
+}
+
 function emptyPlate(): PlateRow {
-  return { key: crypto.randomUUID(), hours: "", minutes: "", grams: "" };
+  return { key: nextRowKey(), hours: "", minutes: "", grams: "" };
 }
 
 function emptyFilament(): FilamentRow {
-  return { key: crypto.randomUUID(), color: "#ffd60a", type: "", grams: "" };
+  return { key: nextRowKey(), color: "#ffd60a", type: "", grams: "" };
 }
 
 // Zero fields stay empty, the same way they are left when a project is first entered.
@@ -72,7 +81,7 @@ function toField(value: number): string {
 
 function plateRows(project: Project | undefined): PlateRow[] {
   return (project?.plates ?? []).map((plate) => ({
-    key: crypto.randomUUID(),
+    key: nextRowKey(),
     hours: toField(Math.floor(plate.estimatedMinutes / 60)),
     minutes: toField(plate.estimatedMinutes % 60),
     grams: toField(plate.filamentGrams),
@@ -81,7 +90,7 @@ function plateRows(project: Project | undefined): PlateRow[] {
 
 function filamentRows(project: Project | undefined): FilamentRow[] {
   return (project?.filaments ?? []).map((filament) => ({
-    key: crypto.randomUUID(),
+    key: nextRowKey(),
     color: filament.color,
     type: filament.type,
     grams: toField(filament.grams),
@@ -268,11 +277,11 @@ export function ProjectForm({
   const [filaments, setFilaments] = useState(() => filamentRows(project));
   const [cover, setCover] = useState(() => coverValue(project));
 
-  function updatePlate(key: string, change: Partial<PlateRow>) {
+  function updatePlate(key: number, change: Partial<PlateRow>) {
     setPlates((rows) => rows.map((row) => (row.key === key ? { ...row, ...change } : row)));
   }
 
-  function updateFilament(key: string, change: Partial<FilamentRow>) {
+  function updateFilament(key: number, change: Partial<FilamentRow>) {
     setFilaments((rows) => rows.map((row) => (row.key === key ? { ...row, ...change } : row)));
   }
 
