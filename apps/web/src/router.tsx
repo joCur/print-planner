@@ -17,7 +17,13 @@ import { PageLoading } from "./page-loading.tsx";
 import { ForgotPasswordPage, ResetPasswordPage } from "./password-reset-pages.tsx";
 import { PrintedPage } from "./printed-page.tsx";
 import { ProjectNotFound, ProjectPage } from "./project-page.tsx";
-import { ideasQuery, printedQuery, projectQuery, queueQuery } from "./projects-client.ts";
+import {
+  ideasQuery,
+  printedQuery,
+  projectQuery,
+  queueQuery,
+  uploadLimitQuery,
+} from "./projects-client.ts";
 import { QueuePage } from "./queue-page.tsx";
 import { settingsQuery } from "./settings-client.ts";
 import { SettingsPage } from "./settings-page.tsx";
@@ -170,6 +176,8 @@ const printedRoute = createRoute({
 const addProjectRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/add",
+  // The manual form checks a chosen image against the upload limit.
+  loader: ({ context }) => context.queryClient.ensureQueryData(uploadLimitQuery),
   component: AddProjectPage,
 });
 
@@ -182,6 +190,7 @@ const importRoute = createRoute({
   path: "/import",
   validateSearch: (search: Record<string, unknown>): ImportSearch =>
     typeof search.url === "string" ? { url: search.url } : {},
+  loader: ({ context }) => context.queryClient.ensureQueryData(uploadLimitQuery),
   component: function ImportRoute() {
     const { url } = importRoute.useSearch();
     return <AddProjectPage key={url} sharedText={url ?? ""} />;
@@ -209,7 +218,10 @@ const editProjectRoute = createRoute({
   validateSearch: (search: Record<string, unknown>): EditProjectSearch =>
     search.from === "project" ? { from: "project" } : {},
   loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(projectQuery(params.projectId)),
+    Promise.all([
+      context.queryClient.ensureQueryData(projectQuery(params.projectId)),
+      context.queryClient.ensureQueryData(uploadLimitQuery),
+    ]),
   component: EditProjectPage,
 });
 

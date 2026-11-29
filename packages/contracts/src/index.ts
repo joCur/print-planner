@@ -1,3 +1,11 @@
+export {
+  type CoverError,
+  type CoverMediaType,
+  coverMediaType,
+  coverMediaTypes,
+  coverSignatureLength,
+  type UploadLimit,
+} from "./covers.ts";
 export { type HealthResponse, healthResponseSchema } from "./health.ts";
 export {
   type ExistingProject,

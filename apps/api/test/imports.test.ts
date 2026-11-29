@@ -160,7 +160,7 @@ describe("importing a MakerWorld model", () => {
         { type: "PLA", color: "#057748", grams: 7 },
       ],
       totalMinutes: 370,
-      hasCover: true,
+      coverId: expect.any(String),
     });
     const ideas = await app.request("/api/ideas", { headers: { cookie } });
     const ideaIds = z

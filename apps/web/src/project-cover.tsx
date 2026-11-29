@@ -32,8 +32,15 @@ function layersOf(colors: string[]) {
 
 // The finished piece of the print loop, in the project's filament colours from the bottom up, on a
 // plate tinted with its first filament. Drawn from stored data; nothing is generated or stored.
-function PlaceholderCover({ colors, className }: { colors: string[]; className?: string }) {
+export function PlaceholderCover({
+  filamentColors,
+  className,
+}: {
+  filamentColors: string[];
+  className?: string;
+}) {
   const linesId = useId();
+  const colors = filamentColors.length > 0 ? filamentColors : [neutralColor];
   const layers = layersOf(colors);
   return (
     <span
@@ -99,13 +106,18 @@ function PlaceholderCover({ colors, className }: { colors: string[]; className?:
   );
 }
 
-// An imported project shows its stored cover, served by the API; every other project the
-// placeholder in its filament colours.
+// The address of a project's stored cover; it names the image, so a replaced image is fetched anew.
+export function coverSrc(projectId: string, coverId: string): string {
+  return `/api/projects/${projectId}/cover?v=${coverId}`;
+}
+
+// A project with a stored image shows it, served by the API; every other project the placeholder
+// in its filament colours.
 export function ProjectCover({ project, className }: { project: Project; className?: string }) {
-  if (project.hasCover) {
+  if (project.coverId !== null) {
     return (
       <img
-        src={`/api/projects/${project.id}/cover`}
+        src={coverSrc(project.id, project.coverId)}
         alt=""
         loading="lazy"
         decoding="async"
@@ -115,10 +127,9 @@ export function ProjectCover({ project, className }: { project: Project; classNa
       />
     );
   }
-  const colors = project.filaments.map((filament) => filament.color);
   return (
     <PlaceholderCover
-      colors={colors.length > 0 ? colors : [neutralColor]}
+      filamentColors={project.filaments.map((filament) => filament.color)}
       {...(className === undefined ? {} : { className })}
     />
   );

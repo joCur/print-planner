@@ -36,7 +36,7 @@ test("a MakerWorld link becomes a project in Ideas with the chosen profile and i
   );
   await expect(card.getByTestId("idea-total-time")).toHaveAttribute("data-total-minutes", "370");
   const cover = card.getByTestId("project-cover-image");
-  await expect(cover).toHaveAttribute("src", /^\/api\/projects\/[^/]+\/cover$/);
+  await expect(cover).toHaveAttribute("src", /^\/api\/projects\/[^/]+\/cover\?v=[^&]+$/);
   // The stand-in's cover is a 2 by 2 pixel image; a broken image would have no width.
   await expect(cover).toHaveJSProperty("naturalWidth", 2);
 });
