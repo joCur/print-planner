@@ -1,4 +1,8 @@
-import type { HealthResponse, RegistrationResponse } from "@print-planner/contracts";
+import type {
+  HealthResponse,
+  PasswordResetResponse,
+  RegistrationResponse,
+} from "@print-planner/contracts";
 import { type Database, pingDatabase } from "@print-planner/db";
 import type { ModelSource } from "@print-planner/importers";
 import type { Storage } from "@print-planner/storage";
@@ -6,6 +10,7 @@ import { Hono } from "hono";
 import { createAuth } from "./auth.ts";
 import { createImportRoutes } from "./imports.ts";
 import { createJobRoutes, createPrintedRoutes } from "./jobs.ts";
+import type { Mailer } from "./mail.ts";
 import { createIdeaRoutes, createProjectRoutes } from "./projects.ts";
 import { createQueueRoutes } from "./queue.ts";
 import type { SessionVariables } from "./session.ts";
@@ -16,16 +21,19 @@ export function createApp({
   registrationEnabled,
   modelSource,
   storage,
+  mailer,
   now,
 }: {
   db: Database;
   registrationEnabled: boolean;
   modelSource: ModelSource;
   storage: Storage;
+  // Null when no SMTP server is configured; password reset by email is then unavailable.
+  mailer: Mailer | null;
   // The clock rate limits and caches read; tests move it instead of waiting.
   now: () => number;
 }) {
-  const auth = createAuth(db, { registrationEnabled });
+  const auth = createAuth(db, { registrationEnabled, mailer });
 
   return (
     new Hono<{ Variables: SessionVariables }>()
@@ -35,8 +43,9 @@ export function createApp({
         return c.json<HealthResponse>({ status: "ok" });
       })
       .get("/registration", (c) => c.json<RegistrationResponse>({ enabled: registrationEnabled }))
+      .get("/password-reset", (c) => c.json<PasswordResetResponse>({ enabled: mailer !== null }))
       .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
-      // Registered after health, registration and auth, so every other API route requires a session.
+      // Registered after the public routes above, so every other API route requires a session.
       .use("*", async (c, next) => {
         const current = await auth.api.getSession({ headers: c.req.raw.headers });
         if (!current) {

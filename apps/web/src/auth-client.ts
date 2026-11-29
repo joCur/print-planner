@@ -25,3 +25,14 @@ export const registrationQuery = queryOptions({
     return response.json();
   },
 });
+
+export const passwordResetQuery = queryOptions({
+  queryKey: ["password-reset"],
+  queryFn: async () => {
+    const response = await apiClient.api["password-reset"].$get();
+    if (!response.ok) {
+      throw new Error(`Loading the password reset setting failed with status ${response.status}`);
+    }
+    return response.json();
+  },
+});

@@ -8,11 +8,12 @@ import {
 } from "@tanstack/react-router";
 import { AddProjectPage } from "./add-project-page.tsx";
 import { AppShell } from "./app-shell.tsx";
-import { registrationQuery, sessionQuery } from "./auth-client.ts";
+import { passwordResetQuery, registrationQuery, sessionQuery } from "./auth-client.ts";
 import { AuthPage } from "./auth-page.tsx";
 import { EditProjectPage } from "./edit-project-page.tsx";
 import { applyLanguage } from "./i18n.ts";
 import { IdeasPage } from "./ideas-page.tsx";
+import { ForgotPasswordPage, ResetPasswordPage } from "./password-reset-pages.tsx";
 import { PrintedPage } from "./printed-page.tsx";
 import { ideasQuery, printedQuery, projectQuery, queueQuery } from "./projects-client.ts";
 import { QueuePage } from "./queue-page.tsx";
@@ -54,7 +55,11 @@ const signInRoute = createRoute({
   path: "/sign-in",
   validateSearch: validateAuthSearch,
   beforeLoad: redirectSignedInUsers,
-  loader: ({ context }) => context.queryClient.ensureQueryData(registrationQuery),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(registrationQuery),
+      context.queryClient.ensureQueryData(passwordResetQuery),
+    ]),
   component: function SignInRoute() {
     return <AuthPage mode="sign-in" importUrl={signInRoute.useSearch().importUrl} />;
   },
@@ -71,8 +76,38 @@ const signUpRoute = createRoute({
       throw redirect({ to: "/sign-in", search });
     }
   },
+  loader: ({ context }) => context.queryClient.ensureQueryData(passwordResetQuery),
   component: function SignUpRoute() {
     return <AuthPage mode="sign-up" importUrl={signUpRoute.useSearch().importUrl} />;
+  },
+});
+
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/forgot-password",
+  beforeLoad: async ({ context }) => {
+    await redirectSignedInUsers({ context, search: {} });
+    const passwordReset = await context.queryClient.ensureQueryData(passwordResetQuery);
+    if (!passwordReset.enabled) {
+      throw redirect({ to: "/sign-in" });
+    }
+  },
+  component: ForgotPasswordPage,
+});
+
+interface ResetPasswordSearch {
+  token?: string;
+}
+
+// Opened from the emailed link, so neither a session nor the mail setting sends anyone away;
+// an unknown or used token shows as an invalid link.
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/reset-password",
+  validateSearch: (search: Record<string, unknown>): ResetPasswordSearch =>
+    typeof search.token === "string" ? { token: search.token } : {},
+  component: function ResetPasswordRoute() {
+    return <ResetPasswordPage token={resetPasswordRoute.useSearch().token} />;
   },
 });
 
@@ -163,6 +198,8 @@ const settingsRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   signInRoute,
   signUpRoute,
+  forgotPasswordRoute,
+  resetPasswordRoute,
   appRoute.addChildren([
     indexRoute,
     ideasRoute,

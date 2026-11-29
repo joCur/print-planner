@@ -1,0 +1,6 @@
+{
+  "passwordReset": {
+    "subject": "Passwort für Print Planner zurücksetzen",
+    "text": "Jemand möchte das Passwort deines Print-Planner-Kontos zurücksetzen.\n\nUm ein neues Passwort zu wählen, öffne diesen Link innerhalb von {{minutes}} Minuten:\n{{url}}\n\nDer Link funktioniert einmal. Wenn du das nicht warst, ignoriere diese E-Mail; dein Passwort bleibt, wie es ist."
+  }
+}

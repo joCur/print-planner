@@ -29,6 +29,26 @@
       "invalidEmail": "This is not a valid email address.",
       "unknown": "Something went wrong. Please try again."
     },
+    "forgotLink": "Forgot password?",
+    "backToSignIn": "Back to sign-in",
+    "forgot": {
+      "title": "Forgot your password?",
+      "subtitle": "We will email you a link to choose a new one.",
+      "submit": "Send link",
+      "sentTitle": "Check your inbox",
+      "sentText": "If there is an account for {{email}}, an email with a link is on its way. The link works once, for {{minutes}} minutes.",
+      "failed": "The email could not be sent. Please try again later."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "subtitle": "Afterwards you sign in with the new password.",
+      "newPassword": "New password",
+      "submit": "Save password",
+      "doneTitle": "Password changed",
+      "doneText": "Sign in with your new password. Other devices are signed out.",
+      "invalidLink": "This link has expired or was already used.",
+      "requestNew": "Request a new link"
+    },
     "heroTape": "NOW PRINTING"
   },
   "nav": {
