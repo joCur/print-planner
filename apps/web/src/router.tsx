@@ -8,12 +8,12 @@ import {
 } from "@tanstack/react-router";
 import { AddProjectPage } from "./add-project-page.tsx";
 import { AppShell } from "./app-shell.tsx";
-import { AreaPage } from "./area-page.tsx";
 import { registrationQuery, sessionQuery } from "./auth-client.ts";
 import { AuthPage } from "./auth-page.tsx";
 import { EditProjectPage } from "./edit-project-page.tsx";
 import { IdeasPage } from "./ideas-page.tsx";
-import { ideasQuery, projectQuery, queueQuery } from "./projects-client.ts";
+import { PrintedPage } from "./printed-page.tsx";
+import { ideasQuery, printedQuery, projectQuery, queueQuery } from "./projects-client.ts";
 import { QueuePage } from "./queue-page.tsx";
 
 interface RouterContext {
@@ -88,7 +88,8 @@ const queueRoute = createRoute({
 const printedRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/printed",
-  component: () => <AreaPage area="printed" />,
+  loader: ({ context }) => context.queryClient.ensureQueryData(printedQuery),
+  component: PrintedPage,
 });
 
 const addProjectRoute = createRoute({

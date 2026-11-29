@@ -1,7 +1,9 @@
 export { type HealthResponse, healthResponseSchema } from "./health.ts";
 export {
   type Job,
+  type JobStatusChange,
   jobSchema,
+  jobStatusChangeSchema,
   jobStatuses,
   maxQueueQuantity,
   type QueueOrder,

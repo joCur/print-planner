@@ -8,23 +8,32 @@ import type { SessionVariables } from "./session.ts";
 
 const queueStatuses = ["queued", "in_progress"] as const;
 
-// Jobs come in queue order. Without ids these are the jobs still waiting or printing.
+// Without a filter these are the jobs still waiting or printing, in queue order. Printed jobs
+// come newest first.
 export async function findJobs(
   db: Database,
   userId: string,
-  filter: { ids?: string[] } = {},
+  filter: { ids?: string[]; printed?: true } = {},
 ): Promise<Job[]> {
   const rows = await db.query.printJob.findMany({
     where: and(
       eq(printJob.userId, userId),
-      filter.ids === undefined
-        ? inArray(printJob.status, queueStatuses)
-        : inArray(printJob.id, filter.ids),
+      filter.ids !== undefined
+        ? inArray(printJob.id, filter.ids)
+        : filter.printed
+          ? eq(printJob.status, "done")
+          : inArray(printJob.status, queueStatuses),
     ),
-    orderBy: (row, { asc }) => [asc(row.position)],
+    orderBy: (row, { asc, desc }) =>
+      filter.printed ? [desc(row.completedAt)] : [asc(row.position)],
     with: { project: { with: projectDetails } },
   });
-  return rows.map((row) => ({ id: row.id, status: row.status, project: toProject(row.project) }));
+  return rows.map((row) => ({
+    id: row.id,
+    status: row.status,
+    completedAt: row.completedAt?.toISOString() ?? null,
+    project: toProject(row.project),
+  }));
 }
 
 const queueOrder = validator("json", (value, c) => {
