@@ -131,7 +131,7 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
 
   return (
     <ProjectForm
-      initialNotes={fallback?.url}
+      initialLink={fallback?.url}
       heading={t("projectForm.addTitle")}
       intro={
         <>

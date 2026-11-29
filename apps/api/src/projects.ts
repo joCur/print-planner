@@ -100,6 +100,7 @@ export function createProjectRoutes(db: Database, storage: Storage) {
               userId: c.get("userId"),
               title: body.title,
               notes: body.notes,
+              sourceUrl: body.link,
               source: "manual",
               estimateOrigin: "manual",
             })
@@ -116,7 +117,8 @@ export function createProjectRoutes(db: Database, storage: Storage) {
         }
         return c.json(toProject(row), 201);
       })
-      // Saving replaces title, notes, plates and filaments as a whole, like the form that sends them.
+      // Saving replaces title, notes, link, plates and filaments as a whole, like the form that sends
+      // them. An imported project keeps the MakerWorld page it came from as its link.
       .put("/:id", projectRequest, async (c) => {
         const id = projectId.safeParse(c.req.param("id"));
         if (!id.success) {
@@ -133,6 +135,10 @@ export function createProjectRoutes(db: Database, storage: Storage) {
           if (!row) {
             return false;
           }
+          await tx
+            .update(project)
+            .set({ sourceUrl: body.link })
+            .where(and(eq(project.id, row.id), eq(project.source, "manual")));
           await tx.delete(plate).where(eq(plate.projectId, row.id));
           await tx.delete(filament).where(eq(filament.projectId, row.id));
           await insertPlatesAndFilaments(tx, row.id, body);

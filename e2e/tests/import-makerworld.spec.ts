@@ -61,7 +61,8 @@ test("when MakerWorld fails, the link lands in the manual form and the project i
     "data-reason",
     "import_failed",
   );
-  await expect(page.getByTestId("project-notes-input")).toHaveValue(url);
+  await expect(page.getByTestId("project-link-input")).toHaveValue(url);
+  await expect(page.getByTestId("project-notes-input")).toHaveValue("");
 
   await page.getByTestId("project-title-input").fill("Desk organizer");
   await page.getByTestId("project-save").click();

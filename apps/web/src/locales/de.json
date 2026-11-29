@@ -90,7 +90,9 @@
       "title": "Grunddaten",
       "projectTitle": "Titel",
       "titlePlaceholder": "Zum Beispiel: Kabelclip",
-      "notes": "Notizen"
+      "notes": "Notizen",
+      "link": "Link",
+      "linkPlaceholder": "https://"
     },
     "plates": {
       "title": "Platten",
@@ -114,6 +116,7 @@
     },
     "errors": {
       "titleMissing": "Gib dem Projekt einen Titel.",
+      "linkInvalid": "Gib eine vollständige Webadresse ein, die mit http:// oder https:// beginnt.",
       "saveFailed": "Das Projekt konnte nicht gespeichert werden. Bitte versuche es noch einmal."
     },
     "saveChanges": "Änderungen speichern"
@@ -135,6 +138,7 @@
     "plateCount_other": "{{count}} Platten",
     "noEstimate": "Noch keine Schätzung",
     "menu": "Aktionen für {{title}}",
+    "openLink": "Link öffnen",
     "edit": "Bearbeiten",
     "delete": "Projekt löschen",
     "deleteDialog": {

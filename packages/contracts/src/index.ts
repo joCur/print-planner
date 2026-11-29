@@ -37,6 +37,7 @@ export {
   type FilamentInput,
   filamentInputSchema,
   filamentTypeMaxLength,
+  linkMaxLength,
   notesMaxLength,
   type PlateInput,
   type Project,

@@ -90,7 +90,9 @@
       "title": "Basics",
       "projectTitle": "Title",
       "titlePlaceholder": "For example: cable clip",
-      "notes": "Notes"
+      "notes": "Notes",
+      "link": "Link",
+      "linkPlaceholder": "https://"
     },
     "plates": {
       "title": "Plates",
@@ -114,6 +116,7 @@
     },
     "errors": {
       "titleMissing": "Give the project a title.",
+      "linkInvalid": "Enter a full web address that starts with http:// or https://.",
       "saveFailed": "The project could not be saved. Please try again."
     },
     "saveChanges": "Save changes"
@@ -135,6 +138,7 @@
     "plateCount_other": "{{count}} plates",
     "noEstimate": "No estimate yet",
     "menu": "Actions for {{title}}",
+    "openLink": "Open link",
     "edit": "Edit",
     "delete": "Delete project",
     "deleteDialog": {

@@ -5,6 +5,7 @@ export const estimateOrigins = ["makerworld", "threemf", "manual"] as const;
 
 export const titleMaxLength = 200;
 export const notesMaxLength = 5000;
+export const linkMaxLength = 2000;
 export const filamentTypeMaxLength = 40;
 
 const grams = z.number().nonnegative().max(100_000);
@@ -34,6 +35,16 @@ export const projectRequestSchema = z.object({
     .transform((notes) => (notes === "" ? null : notes))
     .nullable()
     .default(null),
+  // A web page of the model, kept for manual projects; an imported project's link is the
+  // MakerWorld page it came from and does not change. An empty field means no link.
+  link: z
+    .string()
+    .trim()
+    .max(linkMaxLength)
+    .transform((link) => (link === "" ? null : link))
+    .pipe(z.url({ protocol: /^https?$/ }).nullable())
+    .nullable()
+    .default(null),
   plates: z.array(plateInputSchema).max(100).default([]),
   filaments: z.array(filamentInputSchema).max(32).default([]),
 });
@@ -47,12 +58,12 @@ export const projectSchema = z.object({
   plates: z.array(plateInputSchema),
   filaments: z.array(filamentInputSchema),
   totalMinutes: z.number().int().nonnegative(),
+  link: z.string().nullable(),
   // Where an imported project came from; manual projects have none.
   external: z
     .object({
       modelId: z.string(),
       profileId: z.string(),
-      url: z.string(),
     })
     .nullable(),
   hasCover: z.boolean(),

@@ -1,8 +1,10 @@
 import {
   filamentTypeMaxLength,
+  linkMaxLength,
   notesMaxLength,
   type Project,
   type ProjectRequest,
+  projectRequestSchema,
   titleMaxLength,
 } from "@print-planner/contracts";
 import { Link } from "@tanstack/react-router";
@@ -95,12 +97,14 @@ function plateMinutes(plate: PlateRow): number {
 function toRequest(
   title: string,
   notes: string,
+  link: string,
   plates: PlateRow[],
   filaments: FilamentRow[],
 ): ProjectRequest {
   return {
     title,
     notes: notes.trim() === "" ? null : notes,
+    link: link.trim() === "" ? null : link.trim(),
     plates: plates.map((plate) => ({
       estimatedMinutes: plateMinutes(plate),
       filamentGrams: toNumber(plate.grams),
@@ -200,7 +204,7 @@ function AddRowButton({
 // The form for adding a project and for editing one; without a project it starts empty.
 export function ProjectForm({
   project,
-  initialNotes,
+  initialLink,
   heading,
   intro,
   submitLabel,
@@ -209,8 +213,8 @@ export function ProjectForm({
   saveFailed,
 }: {
   project?: Project;
-  // Notes for a new project to start with, such as the link of an import that failed.
-  initialNotes?: string | undefined;
+  // A link for a new project to start with, such as the link of an import that failed.
+  initialLink?: string | undefined;
   heading: string;
   // Shown between the heading and the form, such as the add page's mode switch.
   intro?: ReactNode;
@@ -223,12 +227,19 @@ export function ProjectForm({
   const titleId = useId();
   const titleErrorId = useId();
   const notesId = useId();
+  const linkId = useId();
+  const linkErrorId = useId();
   const filamentTypesId = useId();
   const titleRef = useRef<HTMLInputElement>(null);
+  const linkRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState(project?.title ?? "");
-  const [notes, setNotes] = useState(project?.notes ?? initialNotes ?? "");
+  const [notes, setNotes] = useState(project?.notes ?? "");
+  const [link, setLink] = useState(project?.link ?? initialLink ?? "");
   const [titleMissing, setTitleMissing] = useState(false);
+  const [linkInvalid, setLinkInvalid] = useState(false);
+  // An imported project's link is the MakerWorld page it came from, which the API keeps.
+  const linkEditable = project?.source !== "makerworld";
   const [plates, setPlates] = useState(() => plateRows(project));
   const [filaments, setFilaments] = useState(() => filamentRows(project));
 
@@ -251,7 +262,16 @@ export function ProjectForm({
       }
       return;
     }
-    onSave(toRequest(title, notes, plates, filaments));
+    if (linkEditable && !projectRequestSchema.shape.link.safeParse(link).success) {
+      setLinkInvalid(true);
+      const field = linkRef.current;
+      if (field) {
+        field.focus();
+        shake(field);
+      }
+      return;
+    }
+    onSave(toRequest(title, notes, link, plates, filaments));
   }
 
   const totalMinutes = plates.reduce((sum, plate) => sum + plateMinutes(plate), 0);
@@ -295,6 +315,43 @@ export function ProjectForm({
               </span>
             ) : null}
           </div>
+          {linkEditable ? (
+            <div className="grid gap-1.5">
+              <Label htmlFor={linkId}>
+                {t("projectForm.basics.link")}{" "}
+                <span className="font-normal text-ink-3">{t("projectForm.optional")}</span>
+              </Label>
+              <Input
+                ref={linkRef}
+                id={linkId}
+                name="link"
+                // The form shows its own message for a wrong link instead of the browser's.
+                type="text"
+                inputMode="url"
+                autoComplete="url"
+                value={link}
+                maxLength={linkMaxLength}
+                placeholder={t("projectForm.basics.linkPlaceholder")}
+                onChange={(event) => {
+                  setLink(event.target.value);
+                  setLinkInvalid(false);
+                }}
+                aria-invalid={linkInvalid || undefined}
+                aria-describedby={linkInvalid ? linkErrorId : undefined}
+                data-testid="project-link-input"
+              />
+              {linkInvalid ? (
+                <span
+                  id={linkErrorId}
+                  role="alert"
+                  className="font-semibold text-[13px] text-destructive"
+                  data-testid="project-link-error"
+                >
+                  {t("projectForm.errors.linkInvalid")}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
           <div className="grid gap-1.5">
             <Label htmlFor={notesId}>
               {t("projectForm.basics.notes")}{" "}
