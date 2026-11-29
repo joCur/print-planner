@@ -24,6 +24,22 @@ Early development. No features are usable yet.
 
 Database migrations run automatically when the app starts. Data lives in the `db` and `uploads` volumes.
 
+## Set a password from the command line
+
+Without SMTP configured, nobody can reset a forgotten password by email. As the operator, you can set a new password for an account from the command line instead. Run this in the directory with `compose.yaml`:
+
+```sh
+docker compose exec app node apps/api/src/set-password.ts user@example.com
+```
+
+The command asks for the new password twice without showing it. To pass it without a prompt, for example from a script, pipe it in as the first line of input:
+
+```sh
+printf '%s\n' 'the new password' | docker compose exec -T app node apps/api/src/set-password.ts user@example.com
+```
+
+Afterwards the user signs in with the new password, and every device that was signed in to the account is signed out. If no account has that email, the command exits with an error and changes nothing.
+
 ## Import from the iPhone share sheet
 
 Safari on iOS cannot share to web apps directly, but an iOS Shortcut can hand a MakerWorld link to Print Planner. The app opens the import for any link of the form `https://<your server>/import?url=<MakerWorld URL>`. If the shared text contains more than the link, the first URL in it is used. If you are signed out, you sign in first and the import continues.
