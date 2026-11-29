@@ -2,6 +2,7 @@ import { createMakerWorldSource, withModelCache } from "@print-planner/importers
 import { isRecorded, recordedCover, recordedDesign } from "@print-planner/importers/fixtures";
 import { createFileSystemStorage } from "@print-planner/storage";
 import type { Config } from "../src/config.ts";
+import type { Mailer } from "../src/mail.ts";
 
 // Stands in for MakerWorld at the HTTP boundary: recorded designs for recorded ids, 404 for any
 // other id, and one small image for every cover. Every request is kept so tests can tell whether
@@ -35,6 +36,7 @@ export function testServices(
   config: Config,
   fetch = makerWorldStandIn(config).fetch,
   now: () => number = Date.now,
+  mailer: Mailer | null = null,
 ) {
   return {
     modelSource: withModelCache(
@@ -46,6 +48,7 @@ export function testServices(
       now,
     ),
     storage: createFileSystemStorage(config.UPLOAD_DIR),
+    mailer,
     now,
   };
 }

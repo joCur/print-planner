@@ -29,6 +29,26 @@
       "invalidEmail": "Das ist keine gültige E-Mail-Adresse.",
       "unknown": "Etwas ist schiefgelaufen. Bitte versuch es noch einmal."
     },
+    "forgotLink": "Passwort vergessen?",
+    "backToSignIn": "Zurück zur Anmeldung",
+    "forgot": {
+      "title": "Passwort vergessen?",
+      "subtitle": "Wir schicken dir einen Link, mit dem du ein neues wählst.",
+      "submit": "Link senden",
+      "sentTitle": "Schau in dein Postfach",
+      "sentText": "Wenn es ein Konto für {{email}} gibt, ist eine E-Mail mit einem Link unterwegs. Der Link funktioniert einmal, {{minutes}} Minuten lang.",
+      "failed": "Die E-Mail konnte nicht gesendet werden. Bitte versuch es später noch einmal."
+    },
+    "reset": {
+      "title": "Neues Passwort wählen",
+      "subtitle": "Danach meldest du dich mit dem neuen Passwort an.",
+      "newPassword": "Neues Passwort",
+      "submit": "Passwort speichern",
+      "doneTitle": "Passwort geändert",
+      "doneText": "Melde dich mit deinem neuen Passwort an. Andere Geräte sind abgemeldet.",
+      "invalidLink": "Dieser Link ist abgelaufen oder wurde schon benutzt.",
+      "requestNew": "Neuen Link anfordern"
+    },
     "heroTape": "DRUCKT GERADE"
   },
   "nav": {

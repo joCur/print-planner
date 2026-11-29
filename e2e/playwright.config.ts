@@ -12,10 +12,13 @@ if (!databaseUrl) {
 const port = 3100;
 const closedPort = 3101;
 const makerWorldPort = 3102;
+const smtpPort = 3103;
+export const mailStandInPort = 3104;
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 
-// A second server with sign-up switched off, because the switch is read once at start.
-const closedRegistrationSpec = "registration-disabled.spec.ts";
+// A second server with sign-up switched off and no mail server, because both are read once at
+// start.
+const closedServerSpecs = ["registration-disabled.spec.ts", "password-reset-unavailable.spec.ts"];
 
 const sharedEnv = {
   DATABASE_URL: databaseUrl,
@@ -34,7 +37,20 @@ const makerWorldStandIn = {
   reuseExistingServer: false,
 };
 
-function server(serverPort: number, registrationEnabled: boolean) {
+// Plays the SMTP server for the first app server and lists the emails it received.
+const mailStandIn = {
+  command: `node e2e/mail-stand-in.ts ${smtpPort} ${mailStandInPort}`,
+  cwd: repoRoot,
+  url: `http://localhost:${mailStandInPort}/health`,
+  reuseExistingServer: false,
+};
+
+const mailEnv = {
+  SMTP_URL: `smtp://localhost:${smtpPort}`,
+  MAIL_FROM: "Print Planner <planner@example.com>",
+};
+
+function server(serverPort: number, registrationEnabled: boolean, env: Record<string, string>) {
   return {
     command: "node apps/api/src/main.ts",
     cwd: repoRoot,
@@ -45,6 +61,7 @@ function server(serverPort: number, registrationEnabled: boolean) {
       PORT: String(serverPort),
       BETTER_AUTH_URL: `http://localhost:${serverPort}`,
       REGISTRATION_ENABLED: String(registrationEnabled),
+      ...env,
     },
   };
 }
@@ -61,14 +78,19 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: closedRegistrationSpec,
+      testIgnore: closedServerSpecs,
       use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${port}` },
     },
     {
-      name: "chromium, registration disabled",
-      testMatch: closedRegistrationSpec,
+      name: "chromium, registration and mail disabled",
+      testMatch: closedServerSpecs,
       use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${closedPort}` },
     },
   ],
-  webServer: [makerWorldStandIn, server(port, true), server(closedPort, false)],
+  webServer: [
+    makerWorldStandIn,
+    mailStandIn,
+    server(port, true, mailEnv),
+    server(closedPort, false, {}),
+  ],
 });

@@ -9,6 +9,7 @@ import { createFileSystemStorage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { createApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
+import { createSmtpMailer } from "./mail.ts";
 
 const config = loadConfig(process.env);
 const { db } = createDatabase(config.DATABASE_URL);
@@ -29,6 +30,10 @@ const server = new Hono().route(
       Date.now,
     ),
     storage: createFileSystemStorage(config.UPLOAD_DIR),
+    mailer:
+      config.SMTP_URL && config.MAIL_FROM
+        ? createSmtpMailer({ url: new URL(config.SMTP_URL), from: config.MAIL_FROM })
+        : null,
     now: Date.now,
   }),
 );

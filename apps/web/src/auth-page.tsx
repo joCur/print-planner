@@ -3,7 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { type CSSProperties, type FormEvent, useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { authClient, registrationQuery, sessionQuery } from "./auth-client.ts";
+import { authClient, passwordResetQuery, registrationQuery, sessionQuery } from "./auth-client.ts";
 import { Wordmark } from "./brand.tsx";
 import { Button } from "./components/ui/button.tsx";
 import { Card } from "./components/ui/card.tsx";
@@ -23,8 +23,8 @@ const errorKeys: Record<string, string> = {
 };
 
 // Better Auth's default limits; the server enforces them, the form only hints at them.
-const minPasswordLength = 8;
-const maxPasswordLength = 128;
+export const minPasswordLength = 8;
+export const maxPasswordLength = 128;
 
 // Bottom layer first; widths in px. The yellow layers use the accent so they follow the theme.
 const towerLayers = [
@@ -36,11 +36,11 @@ const towerLayers = [
   { width: 70, color: "var(--pp-accent)" },
 ];
 
-function delay(ms: number): CSSProperties {
+export function delay(ms: number): CSSProperties {
   return { "--delay": ms } as CSSProperties;
 }
 
-function Hero() {
+export function Hero() {
   const { t } = useTranslation();
   return (
     <div
@@ -92,6 +92,7 @@ export function AuthPage({ mode, importUrl }: { mode: Mode; importUrl: string | 
   const passwordRef = useRef<HTMLInputElement>(null);
   const [submitting, setSubmitting] = useState(false);
   const { data: registration } = useSuspenseQuery(registrationQuery);
+  const { data: passwordReset } = useSuspenseQuery(passwordResetQuery);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -166,7 +167,18 @@ export function AuthPage({ mode, importUrl }: { mode: Mode; importUrl: string | 
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor={passwordId}>{t("auth.password")}</Label>
+                <div className="flex items-baseline justify-between gap-3">
+                  <Label htmlFor={passwordId}>{t("auth.password")}</Label>
+                  {isSignIn && passwordReset.enabled ? (
+                    <Link
+                      to="/forgot-password"
+                      className="rounded-[4px] font-[650] text-[13px] text-accent-text underline-offset-4 hover:underline"
+                      data-testid="forgot-password"
+                    >
+                      {t("auth.forgotLink")}
+                    </Link>
+                  ) : null}
+                </div>
                 <Input
                   ref={passwordRef}
                   id={passwordId}
