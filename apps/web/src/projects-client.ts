@@ -121,10 +121,18 @@ export async function deleteProject(id: string) {
   }
 }
 
-export async function queueProject({ id, quantity }: { id: string; quantity: number }) {
+export async function queueProject({
+  id,
+  quantity,
+  note,
+}: {
+  id: string;
+  quantity: number;
+  note: string | null;
+}) {
   const response = await apiClient.api.projects[":id"].jobs.$post({
     param: { id },
-    json: { quantity },
+    json: { quantity, note },
   });
   if (response.status === 201) {
     return response.json();
@@ -154,6 +162,14 @@ export async function changeJobStatus({
   throw new Error(`Changing the job status failed with status ${response.status}`);
 }
 
+export async function changeJobNote({ id, note }: { id: string; note: string | null }) {
+  const response = await apiClient.api.jobs[":id"].note.$put({ param: { id }, json: { note } });
+  if (response.status === 200) {
+    return response.json();
+  }
+  throw new Error(`Changing the job note failed with status ${response.status}`);
+}
+
 export async function removeJob(id: string) {
   const response = await apiClient.api.jobs[":id"].$delete({ param: { id } });
   if (response.status !== 204) {
@@ -166,6 +182,7 @@ export type QueuePlace = {
   id: string;
   projectId: string;
   status: "queued" | "in_progress";
+  note: string | null;
   index: number;
 };
 
@@ -190,9 +207,9 @@ export async function undoMarkDone(place: QueuePlace) {
   await moveToIndex(place.id, place.index);
 }
 
-// A removed job is gone, so a new job of the same project takes its place.
+// A removed job is gone, so a new job of the same project, with the same note, takes its place.
 export async function undoRemoveJob(place: QueuePlace) {
-  const [job] = await queueProject({ id: place.projectId, quantity: 1 });
+  const [job] = await queueProject({ id: place.projectId, quantity: 1, note: place.note });
   if (job === undefined) {
     throw new Error(`Queuing project ${place.projectId} again created no job`);
   }

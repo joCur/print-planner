@@ -26,6 +26,7 @@ import {
 import { DeleteProjectSheet } from "./delete-project-sheet.tsx";
 import { formatDuration, formatGrams } from "./format.ts";
 import { cn } from "./lib/utils.ts";
+import { NoteLine } from "./note-line.tsx";
 import { PrintLoop } from "./print-loop.tsx";
 import { ProjectCover } from "./project-cover.tsx";
 import { coverMorphClass } from "./project-link.tsx";
@@ -502,6 +503,14 @@ function Jobs({ project }: { project: ProjectDetail }) {
                     </Chip>
                   )}
                 </>
+              )}
+              {job.note === null ? null : (
+                <NoteLine
+                  note={job.note}
+                  lines="all"
+                  className="basis-full"
+                  testId="project-job-note"
+                />
               )}
             </li>
           ))}

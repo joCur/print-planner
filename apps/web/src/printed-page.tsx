@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "./components/ui/dropdown-menu.tsx";
 import { formatDuration } from "./format.ts";
+import { NoteLine } from "./note-line.tsx";
 import { ProjectCover } from "./project-cover.tsx";
 import { ProjectLink } from "./project-link.tsx";
 import {
@@ -122,7 +123,8 @@ function usePrintedActions() {
     onSettled: refresh,
   });
   const printAgain = useMutation({
-    mutationFn: (job: Job) => queueProject({ id: job.project.id, quantity: 1 }),
+    // Printing again is a new print, perhaps for someone else, so it starts without a note.
+    mutationFn: (job: Job) => queueProject({ id: job.project.id, quantity: 1, note: null }),
     onSuccess: (jobs) =>
       showUndo(t("printed.toast.queuedAgain"), () => removeJobs(jobs.map((job) => job.id))),
     onSettled: refresh,
@@ -209,6 +211,9 @@ function PrintedRow({
               </span>
             ) : null}
           </p>
+          {job.note === null ? null : (
+            <NoteLine note={job.note} lines="two" className="mt-0.5" testId="printed-job-note" />
+          )}
         </div>
         <div className="relative z-[1] flex items-center gap-1">
           <Button

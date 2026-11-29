@@ -29,6 +29,7 @@ import {
   Ellipsis,
   GripVertical,
   Play,
+  StickyNote,
   Trash2,
   Undo2,
 } from "lucide-react";
@@ -46,7 +47,9 @@ import {
 } from "./components/ui/dropdown-menu.tsx";
 import { useCountUp } from "./count-up.ts";
 import { formatDuration } from "./format.ts";
+import { JobNoteSheet } from "./job-note-sheet.tsx";
 import { cn } from "./lib/utils.ts";
+import { NoteLine } from "./note-line.tsx";
 import { PrintLoop, restartPrintLoop } from "./print-loop.tsx";
 import { ProjectCover } from "./project-cover.tsx";
 import { ProjectLink } from "./project-link.tsx";
@@ -195,7 +198,7 @@ function useChangeJob() {
     if (job === undefined || job.status === "done") {
       throw new Error(`Job ${id} is not waiting or printing in the queue`);
     }
-    return { id, projectId: job.project.id, status: job.status, index };
+    return { id, projectId: job.project.id, status: job.status, note: job.note, index };
   };
   const show = (update: (jobs: Job[]) => Job[]) => {
     void queryClient.cancelQueries({ queryKey: queueQuery.queryKey });
@@ -230,6 +233,7 @@ function JobMenu({
   onMoveToTop,
   onMarkDone,
   onNotStarted,
+  onEditNote,
   onRemove,
 }: {
   job: Job;
@@ -237,6 +241,7 @@ function JobMenu({
   onMoveToTop: () => void;
   onMarkDone: () => void;
   onNotStarted: () => void;
+  onEditNote: () => void;
   onRemove: () => void;
 }) {
   const { t } = useTranslation();
@@ -270,6 +275,10 @@ function JobMenu({
             {t("queue.notStarted")}
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem onSelect={onEditNote} data-testid="queue-job-edit-note">
+          <StickyNote aria-hidden="true" />
+          {job.note === null ? t("jobNote.add") : t("jobNote.edit")}
+        </DropdownMenuItem>
         <DropdownMenuItem variant="destructive" onSelect={onRemove} data-testid="queue-job-remove">
           <Trash2 aria-hidden="true" />
           {t("queue.remove")}
@@ -331,6 +340,7 @@ function JobActions({
         onMoveToTop={actions.onMoveToTop}
         onMarkDone={() => actions.onStatus("done", null)}
         onNotStarted={() => actions.onStatus("queued", null)}
+        onEditNote={actions.onEditNote}
         onRemove={actions.onRemove}
       />
     </div>
@@ -342,6 +352,7 @@ type JobCardActions = {
   onStatus: (status: JobStatusChange["status"], button: HTMLElement | null) => void;
   onMoveToTop: () => void;
   onMove: (places: -1 | 1) => void;
+  onEditNote: () => void;
   onRemove: () => void;
 };
 
@@ -580,6 +591,17 @@ function JobCard({
             ) : null}
           </h2>
           <ProjectMeta project={project} timeTestId="queue-job-time" />
+          {job.note === null ? null : (
+            <button
+              type="button"
+              className="relative z-[1] -mx-1.5 cursor-pointer justify-self-start rounded-md px-1.5 py-0.5 text-left transition-colors duration-150 hover:bg-surface-3"
+              onClick={actions.onEditNote}
+              aria-label={t("jobNote.editNamed", { note: job.note })}
+              data-testid="queue-job-note-open"
+            >
+              <NoteLine note={job.note} lines="two" testId="queue-job-note" />
+            </button>
+          )}
         </div>
         <div className="flex justify-end border-line border-t pt-2.5 [grid-area:ac] min-[720px]:border-0 min-[720px]:pt-0">
           <JobActions job={job} isFirst={position === 1} actions={actions} />
@@ -598,6 +620,7 @@ export function QueuePage() {
   const changeJob = useChangeJob();
   // Only a job started on this visit flashes; jobs already printing on load are just highlighted.
   const [startedId, setStartedId] = useState<string>();
+  const [editingNote, setEditingNote] = useState<Job>();
   // A single job has nowhere to go, so dragging only exists for two or more.
   const sortable = jobs.length > 1;
   // Moving the cards apart while dragging is dnd-kit's job. Layout animation stays off until the
@@ -684,6 +707,7 @@ export function QueuePage() {
                           },
                           onMoveToTop: () => moveJob.moveToTop(index),
                           onMove: (places) => moveJob.moveBy(job.id, places),
+                          onEditNote: () => setEditingNote(job),
                           onRemove: () => changeJob.remove(job.id),
                         }}
                         sortable={sortable}
@@ -695,6 +719,7 @@ export function QueuePage() {
               </div>
             </SortableContext>
           </DndContext>
+          <JobNoteSheet job={editingNote} onClose={() => setEditingNote(undefined)} />
         </>
       )}
     </AreaPage>

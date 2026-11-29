@@ -5,6 +5,7 @@ import {
   type Project,
   type ProjectDetail,
   projectRequestSchema,
+  type QueueRequest,
   queueRequestSchema,
   type ValidationError,
 } from "@print-planner/contracts";
@@ -69,7 +70,12 @@ const queueRequest = validator("json", (value, c) => {
   return parsed.data;
 });
 
-async function queueProject(db: Database, userId: string, id: string, quantity: number) {
+async function queueProject(
+  db: Database,
+  userId: string,
+  id: string,
+  { quantity, note }: QueueRequest,
+) {
   return db.transaction(async (tx) => {
     const [owned] = await tx
       .select({ id: project.id })
@@ -78,7 +84,7 @@ async function queueProject(db: Database, userId: string, id: string, quantity: 
     if (!owned) {
       return undefined;
     }
-    return appendJobs(tx, userId, owned.id, quantity);
+    return appendJobs(tx, userId, owned.id, quantity, note);
   });
 }
 
@@ -316,7 +322,7 @@ export function createProjectRoutes(db: Database, storage: Storage, uploadMaxByt
           return c.body(null, 404);
         }
         const userId = c.get("userId");
-        const created = await queueProject(db, userId, id.data, c.req.valid("json").quantity);
+        const created = await queueProject(db, userId, id.data, c.req.valid("json"));
         if (!created) {
           return c.body(null, 404);
         }

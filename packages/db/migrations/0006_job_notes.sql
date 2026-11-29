@@ -1,0 +1,1 @@
+ALTER TABLE "print_job" ADD COLUMN "note" text;

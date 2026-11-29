@@ -1,11 +1,13 @@
-import { maxQueueQuantity, type Project } from "@print-planner/contracts";
+import { jobNoteMaxLength, maxQueueQuantity, type Project } from "@print-planner/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ListPlus, Minus, Plus } from "lucide-react";
 import { motion } from "motion/react";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { coverIn, flyToArea, projectColor } from "./celebrate.ts";
 import { Button } from "./components/ui/button.tsx";
+import { Input } from "./components/ui/input.tsx";
+import { Label } from "./components/ui/label.tsx";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./components/ui/sheet.tsx";
 import { formatDuration } from "./format.ts";
 import { ProjectCover } from "./project-cover.tsx";
@@ -19,6 +21,8 @@ function QuantityForm({ project, onDone }: { project: Project; onDone: () => voi
   const queryClient = useQueryClient();
   const showUndo = useUndoToast();
   const [quantity, setQuantity] = useState(1);
+  const [note, setNote] = useState("");
+  const noteId = useId();
   const heading = useRef<HTMLDivElement>(null);
   const queue = useMutation({
     mutationFn: queueProject,
@@ -33,7 +37,14 @@ function QuantityForm({ project, onDone }: { project: Project; onDone: () => voi
   });
 
   return (
-    <>
+    // The sheet lays out the form's parts as its own, so the form itself takes no box.
+    <form
+      className="contents"
+      onSubmit={(event) => {
+        event.preventDefault();
+        queue.mutate({ id: project.id, quantity, note });
+      }}
+    >
       <div ref={heading} className="flex items-center gap-3">
         <ProjectCover project={project} className="size-14 flex-none rounded-[14px]" />
         <div className="grid min-w-0 gap-0.5">
@@ -43,6 +54,7 @@ function QuantityForm({ project, onDone }: { project: Project; onDone: () => voi
       </div>
       <div className="flex items-center justify-between rounded-[14px] bg-surface-2 p-2 shadow-[inset_0_0_0_1px_var(--pp-line)]">
         <Button
+          type="button"
           variant="ghost"
           size="icon"
           className="size-12 rounded-[14px] bg-surface-3 text-foreground hover:bg-surface-3 pointer-coarse:size-12"
@@ -71,6 +83,7 @@ function QuantityForm({ project, onDone }: { project: Project; onDone: () => voi
           </motion.span>
         </output>
         <Button
+          type="button"
           variant="ghost"
           size="icon"
           className="size-12 rounded-[14px] bg-surface-3 text-foreground hover:bg-surface-3 pointer-coarse:size-12"
@@ -91,21 +104,35 @@ function QuantityForm({ project, onDone }: { project: Project; onDone: () => voi
           })}
         </p>
       ) : null}
+      <div className="grid gap-1.5">
+        <Label htmlFor={noteId}>
+          {t("jobNote.label")}{" "}
+          <span className="font-normal text-ink-3">{t("projectForm.optional")}</span>
+        </Label>
+        <Input
+          id={noteId}
+          value={note}
+          maxLength={jobNoteMaxLength}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder={t("jobNote.placeholder")}
+          autoComplete="off"
+          enterKeyHint="go"
+          data-testid="queue-note"
+        />
+        {quantity > 1 ? (
+          <span className="text-[12.5px] text-ink-3">{t("queueSheet.noteForAll")}</span>
+        ) : null}
+      </div>
       {queue.isError ? (
         <span role="alert" className="font-semibold text-[13px] text-destructive">
           {t("queueSheet.failed")}
         </span>
       ) : null}
-      <Button
-        size="lg"
-        disabled={queue.isPending}
-        onClick={() => queue.mutate({ id: project.id, quantity })}
-        data-testid="queue-confirm"
-      >
+      <Button type="submit" size="lg" disabled={queue.isPending} data-testid="queue-confirm">
         <ListPlus aria-hidden="true" />
         {t("queueSheet.confirm", { count: quantity })}
       </Button>
-    </>
+    </form>
   );
 }
 

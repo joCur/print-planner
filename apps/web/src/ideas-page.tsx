@@ -15,6 +15,7 @@ import {
 } from "./components/ui/dropdown-menu.tsx";
 import { DeleteProjectSheet } from "./delete-project-sheet.tsx";
 import { cn } from "./lib/utils.ts";
+import { NoteLine } from "./note-line.tsx";
 import { ProjectCover } from "./project-cover.tsx";
 import { ProjectLink } from "./project-link.tsx";
 import { ProjectMeta } from "./project-meta.tsx";
@@ -32,6 +33,12 @@ function cardDelay(index: number): CSSProperties {
   return {
     "--delay": cardStagger.first + Math.min(index, cardStagger.cappedAfter) * cardStagger.step,
   } as CSSProperties;
+}
+
+// Notes are stored trimmed, so their first line is never empty.
+function firstLine(notes: string): string {
+  const end = notes.indexOf("\n");
+  return end === -1 ? notes : notes.slice(0, end);
 }
 
 function CardMenu({ project, onDelete }: { project: Project; onDelete: () => void }) {
@@ -132,6 +139,9 @@ function IdeaCard({
             <CardMenu project={project} onDelete={onDelete} />
           </div>
           <ProjectMeta project={project} timeTestId="idea-total-time" />
+          {project.notes === null ? null : (
+            <NoteLine note={firstLine(project.notes)} lines="one" testId="idea-note" />
+          )}
           <Button
             variant="tint"
             size="sm"
