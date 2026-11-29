@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.5.0](https://github.com/joCur/print-planner/compare/v1.4.0...v1.5.0) (2026-11-29)
+
+
+### Features
+
+* open a project in Bambu Studio ([#93](https://github.com/joCur/print-planner/issues/93)) ([9014f95](https://github.com/joCur/print-planner/commit/9014f953631430d51576f5b7328785618197949a)), closes [#23](https://github.com/joCur/print-planner/issues/23)
+* show whether queued jobs meet their due date ([#92](https://github.com/joCur/print-planner/issues/92)) ([23e56d6](https://github.com/joCur/print-planner/commit/23e56d68db6983d0d3be3a6f1b2d2b062c3782b4)), closes [#17](https://github.com/joCur/print-planner/issues/17)
+
 ## [1.4.0](https://github.com/joCur/print-planner/compare/v1.3.0...v1.4.0) (2026-11-29)
 
 
