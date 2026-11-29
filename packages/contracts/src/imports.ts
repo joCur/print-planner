@@ -1,0 +1,55 @@
+import { z } from "zod";
+import { filamentInputSchema, plateInputSchema } from "./projects.ts";
+
+// Long enough for any real model link with tracking parameters, short enough to refuse junk.
+export const importUrlMaxLength = 2000;
+
+const externalId = z.string().regex(/^[1-9][0-9]{0,18}$/);
+
+export const importPreviewRequestSchema = z.object({
+  url: z.string().trim().min(1).max(importUrlMaxLength),
+});
+
+export const importRequestSchema = importPreviewRequestSchema.extend({
+  profileId: externalId,
+});
+
+export const importedProfileSchema = z.object({
+  id: externalId,
+  title: z.string(),
+  // The printer the profile was sliced for, as the source names it.
+  printer: z.string(),
+  plates: z.array(plateInputSchema),
+  filaments: z.array(filamentInputSchema),
+  totalMinutes: z.number().int().nonnegative(),
+});
+
+export const importedModelSchema = z.object({
+  modelId: externalId,
+  title: z.string(),
+  author: z.string(),
+  coverUrl: z.url(),
+  profiles: z.array(importedProfileSchema),
+});
+
+export const importPreviewSchema = importedModelSchema.extend({
+  // The profile the submitted link names, when it names one the model has.
+  selectedProfileId: externalId.nullable(),
+});
+
+export const importErrors = [
+  "invalid_url",
+  "model_not_found",
+  "profile_not_found",
+  "import_failed",
+] as const;
+
+export interface ImportError {
+  error: (typeof importErrors)[number];
+}
+
+export type ImportPreviewRequest = z.infer<typeof importPreviewRequestSchema>;
+export type ImportRequest = z.infer<typeof importRequestSchema>;
+export type ImportedProfile = z.infer<typeof importedProfileSchema>;
+export type ImportedModel = z.infer<typeof importedModelSchema>;
+export type ImportPreview = z.infer<typeof importPreviewSchema>;

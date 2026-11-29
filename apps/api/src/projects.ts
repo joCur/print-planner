@@ -1,7 +1,6 @@
 import {
   type Job,
   type Project,
-  type ProjectRequest,
   projectRequestSchema,
   queueRequestSchema,
   type ValidationError,
@@ -11,36 +10,22 @@ import {
   type Database,
   eq,
   filament,
+  file,
   max,
   plate,
   printJob,
   project,
   user,
 } from "@print-planner/db";
+import type { Storage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { z } from "zod";
-import { findProjects, toProject } from "./project-rows.ts";
+import { coverKey, findProjects, insertPlatesAndFilaments, toProject } from "./project-rows.ts";
 import { findJobs } from "./queue.ts";
 import type { SessionVariables } from "./session.ts";
 
 const projectId = z.uuid();
-
-type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
-
-// Plates and filaments are stored in the order given; their position is the index in the request.
-async function insertPlatesAndFilaments(tx: Transaction, projectId: string, body: ProjectRequest) {
-  if (body.plates.length > 0) {
-    await tx
-      .insert(plate)
-      .values(body.plates.map((row, position) => ({ ...row, projectId, position })));
-  }
-  if (body.filaments.length > 0) {
-    await tx
-      .insert(filament)
-      .values(body.filaments.map((row, position) => ({ ...row, projectId, position })));
-  }
-}
 
 const projectRequest = validator("json", (value, c) => {
   const parsed = projectRequestSchema.safeParse(value);
@@ -97,7 +82,7 @@ export function createIdeaRoutes(db: Database) {
   });
 }
 
-export function createProjectRoutes(db: Database) {
+export function createProjectRoutes(db: Database, storage: Storage) {
   return (
     new Hono<{ Variables: SessionVariables }>()
       .get("/", async (c) => {
@@ -114,6 +99,27 @@ export function createProjectRoutes(db: Database) {
           return c.body(null, 404);
         }
         return c.json(toProject(row), 200);
+      })
+      .get("/:id/cover", async (c) => {
+        const id = projectId.safeParse(c.req.param("id"));
+        if (!id.success) {
+          return c.body(null, 404);
+        }
+        const userId = c.get("userId");
+        const [cover] = await db
+          .select({ id: file.id, mediaType: file.mediaType })
+          .from(project)
+          .innerJoin(file, eq(file.id, project.coverFileId))
+          .where(and(eq(project.id, id.data), eq(project.userId, userId)));
+        if (!cover) {
+          return c.body(null, 404);
+        }
+        const bytes = await storage.read(coverKey(userId, cover.id));
+        return c.body(bytes, 200, {
+          "content-type": cover.mediaType,
+          "cache-control": "private, max-age=86400",
+          "x-content-type-options": "nosniff",
+        });
       })
       .post("/", projectRequest, async (c) => {
         const body = c.req.valid("json");
@@ -176,13 +182,24 @@ export function createProjectRoutes(db: Database) {
         if (!id.success) {
           return c.body(null, 404);
         }
-        // Plates, filaments and print jobs go with the project through their foreign keys.
-        const deleted = await db
-          .delete(project)
-          .where(and(eq(project.id, id.data), eq(project.userId, c.get("userId"))))
-          .returning({ id: project.id });
-        if (deleted.length === 0) {
+        const userId = c.get("userId");
+        // Plates, filaments and print jobs go with the project through their foreign keys; the
+        // cover's row is removed here and its bytes once the rows are gone for good.
+        const deleted = await db.transaction(async (tx) => {
+          const [row] = await tx
+            .delete(project)
+            .where(and(eq(project.id, id.data), eq(project.userId, userId)))
+            .returning({ coverFileId: project.coverFileId });
+          if (row?.coverFileId) {
+            await tx.delete(file).where(eq(file.id, row.coverFileId));
+          }
+          return row;
+        });
+        if (!deleted) {
           return c.body(null, 404);
+        }
+        if (deleted.coverFileId) {
+          await storage.delete(coverKey(userId, deleted.coverFileId));
         }
         return c.body(null, 204);
       })

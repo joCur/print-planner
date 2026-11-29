@@ -15,7 +15,7 @@ import {
 } from "./components/ui/dropdown-menu.tsx";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./components/ui/sheet.tsx";
 import { cn } from "./lib/utils.ts";
-import { PlaceholderCover } from "./project-cover.tsx";
+import { ProjectCover } from "./project-cover.tsx";
 import { ProjectMeta } from "./project-meta.tsx";
 import { deleteProject, ideasQuery, projectsKey } from "./projects-client.ts";
 import { QueueProjectSheet } from "./queue-project-sheet.tsx";
@@ -161,9 +161,8 @@ function IdeaCard({
         style={cardDelay(index)}
       >
         <div className="relative">
-          <PlaceholderCover
-            title={project.title}
-            color={project.filaments[0]?.color}
+          <ProjectCover
+            project={project}
             className="h-full min-h-[96px] text-[34px] min-[560px]:aspect-[4/3] min-[560px]:text-[52px]"
           />
           <span className="absolute top-2 left-2 hidden h-6 items-center rounded-full bg-[var(--pp-glass)] px-2.5 font-[650] text-[12px] text-foreground backdrop-blur-md min-[560px]:inline-flex">

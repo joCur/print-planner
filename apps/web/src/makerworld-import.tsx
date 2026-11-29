@@ -1,0 +1,316 @@
+import {
+  type ImportedProfile,
+  type ImportPreview,
+  importUrlMaxLength,
+} from "@print-planner/contracts";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { Check, Link2 } from "lucide-react";
+import { type CSSProperties, type FormEvent, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "./components/ui/button.tsx";
+import { Card } from "./components/ui/card.tsx";
+import { Input } from "./components/ui/input.tsx";
+import { Label } from "./components/ui/label.tsx";
+import { cn } from "./lib/utils.ts";
+import { ProjectMeta } from "./project-meta.tsx";
+import {
+  type ImportFailure,
+  importProject,
+  previewImport,
+  projectsKey,
+} from "./projects-client.ts";
+import { shake } from "./shake.ts";
+
+function delay(ms: number): CSSProperties {
+  return { "--delay": ms } as CSSProperties;
+}
+
+function Skeleton({ className }: { className: string }) {
+  return (
+    <span
+      className={cn(
+        "block rounded-md bg-[linear-gradient(90deg,var(--pp-surface-2)_0%,var(--pp-surface-3)_50%,var(--pp-surface-2)_100%)] bg-[length:200%_100%] motion-safe:animate-shimmer",
+        className,
+      )}
+    />
+  );
+}
+
+function LoadingModel() {
+  return (
+    <Card className="grid gap-4 p-[18px] lg:p-[22px]" data-testid="import-loading">
+      <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4">
+        <Skeleton className="size-[88px] rounded-[18px]" />
+        <div className="grid gap-2.5">
+          <Skeleton className="h-5 w-[70%]" />
+          <Skeleton className="h-3.5 w-[40%]" />
+        </div>
+      </div>
+      <Skeleton className="h-[86px] rounded-[16px]" />
+      <Skeleton className="h-[86px] rounded-[16px]" />
+    </Card>
+  );
+}
+
+function ProfileCard({
+  profile,
+  name,
+  fromLink,
+  selected,
+  onSelect,
+}: {
+  profile: ImportedProfile;
+  name: string;
+  fromLink: boolean;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <label
+      className={cn(
+        "relative grid w-full cursor-pointer gap-2 rounded-[16px] bg-surface-2 p-4 pr-14 text-left shadow-[inset_0_0_0_1px_var(--pp-line)] transition-[box-shadow,background-color,transform] duration-200 ease-pp hover:bg-surface-3 active:scale-[0.99] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--pp-accent)] has-[:focus-visible]:outline-offset-2",
+        selected &&
+          "bg-card shadow-[inset_0_0_0_2px_var(--pp-accent),0_0_0_4px_var(--pp-accent-soft)] hover:bg-card",
+      )}
+      data-testid="import-profile"
+      data-profile-id={profile.id}
+    >
+      <input
+        type="radio"
+        name={name}
+        value={profile.id}
+        checked={selected}
+        onChange={onSelect}
+        className="sr-only"
+        data-testid="import-profile-radio"
+      />
+      <span className="flex flex-wrap items-center gap-2">
+        <span className="inline-flex h-6 items-center rounded-full bg-surface-3 px-2.5 font-[650] text-[12px] text-foreground">
+          {t("addProject.link.printer", { printer: profile.printer })}
+        </span>
+        {fromLink ? (
+          <span
+            className="inline-flex h-6 items-center rounded-full bg-accent-soft px-2.5 font-[650] text-[12px] text-accent-text"
+            data-testid="import-profile-from-link"
+          >
+            {t("addProject.link.fromLink")}
+          </span>
+        ) : null}
+      </span>
+      <span className="font-[650] text-[15px] leading-snug">{profile.title}</span>
+      <ProjectMeta project={profile} timeTestId="import-profile-time" />
+      <span
+        className={cn(
+          "absolute top-4 right-4 grid size-7 place-items-center rounded-full shadow-[inset_0_0_0_1.5px_var(--pp-line-strong)] transition-colors duration-200",
+          selected && "bg-primary text-primary-foreground shadow-none",
+        )}
+        aria-hidden="true"
+      >
+        {selected ? <Check className="size-4 stroke-3 motion-safe:animate-pop" /> : null}
+      </span>
+    </label>
+  );
+}
+
+function ModelPreview({ preview, url }: { preview: ImportPreview; url: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const headingId = useId();
+  const onlyProfile = preview.profiles.length === 1 ? preview.profiles[0]?.id : undefined;
+  const [selectedId, setSelectedId] = useState(preview.selectedProfileId ?? onlyProfile);
+  const save = useMutation({
+    mutationFn: importProject,
+    onSuccess: async (project) => {
+      await queryClient.invalidateQueries({ queryKey: projectsKey });
+      await navigate({ to: "/ideas", state: { savedProjectId: project.id } });
+    },
+  });
+
+  return (
+    <div className="grid gap-4">
+      <Card
+        className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4 p-[18px] motion-safe:animate-rise lg:p-[22px]"
+        data-testid="import-model"
+      >
+        {/* Shown straight from MakerWorld only while choosing; an imported project keeps its own copy. */}
+        <img
+          src={preview.coverUrl}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="size-[88px] rounded-[18px] bg-surface-2 object-cover"
+        />
+        <div className="grid min-w-0 gap-1">
+          <h2
+            className="m-0 font-bold font-display text-[21px] leading-[1.2] tracking-[-0.01em]"
+            data-testid="import-model-title"
+          >
+            {preview.title}
+          </h2>
+          <span className="text-[13.5px] text-ink-2">
+            {t("addProject.link.byAuthor", { author: preview.author })}
+          </span>
+        </div>
+      </Card>
+
+      <Card className="grid gap-4 p-[18px] motion-safe:animate-rise lg:p-[22px]" style={delay(60)}>
+        <div className="grid gap-1">
+          <h2
+            id={headingId}
+            className="m-0 font-bold font-display text-[19px] leading-tight lg:text-[21px]"
+          >
+            {t("addProject.link.profiles")}
+          </h2>
+          <p className="m-0 text-[13px] text-ink-2">{t("addProject.link.profilesHint")}</p>
+        </div>
+        {preview.profiles.length > 0 ? (
+          <fieldset aria-labelledby={headingId} className="m-0 grid gap-2.5 border-0 p-0">
+            {preview.profiles.map((profile) => (
+              <ProfileCard
+                key={profile.id}
+                profile={profile}
+                name={headingId}
+                fromLink={profile.id === preview.selectedProfileId}
+                selected={profile.id === selectedId}
+                onSelect={() => setSelectedId(profile.id)}
+              />
+            ))}
+          </fieldset>
+        ) : (
+          <p className="m-0 text-[14px] text-ink-2" data-testid="import-no-profiles">
+            {t("addProject.link.noProfiles")}
+          </p>
+        )}
+      </Card>
+
+      <div className="sticky bottom-0 z-20 -mx-4 mt-2 grid gap-2 bg-[var(--pp-glass)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[inset_0_1px_0_var(--pp-line)] backdrop-blur-[18px] backdrop-saturate-140 lg:mx-0 lg:mb-6 lg:rounded-[22px] lg:px-4 lg:pb-3 lg:shadow-[inset_0_0_0_1px_var(--pp-line-strong),var(--pp-shadow-pop)]">
+        {save.isError ? (
+          <span
+            role="alert"
+            className="font-semibold text-[13px] text-destructive"
+            data-testid="import-save-error"
+          >
+            {t("addProject.link.errors.saveFailed")}
+          </span>
+        ) : null}
+        <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+          <span className="mr-auto text-[13px] text-ink-2">{t("addProject.link.destination")}</span>
+          <Button
+            type="button"
+            disabled={selectedId === undefined || save.isPending}
+            onClick={() => {
+              if (selectedId !== undefined) {
+                save.mutate({ url, profileId: selectedId });
+              }
+            }}
+            data-testid="import-confirm"
+          >
+            {t("addProject.link.confirm")}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const failureMessages = {
+  invalid_url: "addProject.link.errors.invalidUrl",
+  model_not_found: "addProject.link.errors.modelNotFound",
+  profile_not_found: "addProject.link.errors.modelNotFound",
+  import_failed: "addProject.link.errors.importFailed",
+} as const satisfies Record<ImportFailure, string>;
+
+export function MakerWorldImport() {
+  const { t } = useTranslation();
+  const urlId = useId();
+  const errorId = useId();
+  const urlRef = useRef<HTMLInputElement>(null);
+  const [url, setUrl] = useState("");
+  const load = useMutation({
+    mutationFn: previewImport,
+    onSuccess: (result) => {
+      if ("failure" in result && urlRef.current) {
+        shake(urlRef.current);
+      }
+    },
+  });
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (url.trim() === "") {
+      urlRef.current?.focus();
+      return;
+    }
+    load.mutate(url);
+  }
+
+  const failure = load.data && "failure" in load.data ? load.data.failure : undefined;
+  const preview = load.data && "preview" in load.data ? load.data.preview : undefined;
+  const message = load.isError
+    ? "addProject.link.errors.loadFailed"
+    : failure && failureMessages[failure];
+
+  return (
+    <div className="grid gap-4">
+      <Card className="p-[18px] motion-safe:animate-rise lg:p-[22px]" style={delay(60)}>
+        <form className="grid gap-1.5" onSubmit={handleSubmit} data-testid="import-form">
+          <Label htmlFor={urlId}>{t("addProject.link.url")}</Label>
+          <div className="flex gap-2">
+            <span className="relative block min-w-0 flex-1">
+              <Link2
+                className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-ink-3"
+                aria-hidden="true"
+              />
+              <Input
+                ref={urlRef}
+                id={urlId}
+                name="url"
+                type="url"
+                inputMode="url"
+                autoComplete="off"
+                maxLength={importUrlMaxLength}
+                value={url}
+                placeholder={t("addProject.link.urlPlaceholder")}
+                onChange={(event) => setUrl(event.target.value)}
+                aria-invalid={message !== undefined || undefined}
+                aria-describedby={message ? errorId : undefined}
+                className="pl-10"
+                data-testid="import-url-input"
+              />
+            </span>
+            <Button
+              type="submit"
+              variant={preview ? "secondary" : "default"}
+              disabled={load.isPending}
+              className="h-[46px]"
+              data-testid="import-load"
+            >
+              {t("addProject.link.load")}
+            </Button>
+          </div>
+          {message ? (
+            <span
+              id={errorId}
+              role="alert"
+              className="font-semibold text-[13px] text-destructive"
+              data-testid="import-url-error"
+              data-failure={failure}
+            >
+              {t(message)}
+            </span>
+          ) : null}
+        </form>
+      </Card>
+      {load.isPending ? <LoadingModel /> : null}
+      {preview && !load.isPending ? (
+        <ModelPreview
+          key={`${preview.modelId}:${load.submittedAt}`}
+          preview={preview}
+          url={load.variables ?? url}
+        />
+      ) : null}
+    </div>
+  );
+}

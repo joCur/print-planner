@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "./components/ui/button.tsx";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./components/ui/sheet.tsx";
 import { formatDuration } from "./format.ts";
-import { PlaceholderCover } from "./project-cover.tsx";
+import { ProjectCover } from "./project-cover.tsx";
 import { projectsKey, queueProject } from "./projects-client.ts";
 
 const numberPop = { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] } as const;
@@ -27,11 +27,7 @@ function QuantityForm({ project, onDone }: { project: Project; onDone: () => voi
   return (
     <>
       <div className="flex items-center gap-3">
-        <PlaceholderCover
-          title={project.title}
-          color={project.filaments[0]?.color}
-          className="size-14 flex-none rounded-[14px] text-[24px]"
-        />
+        <ProjectCover project={project} className="size-14 flex-none rounded-[14px] text-[24px]" />
         <div className="grid min-w-0 gap-0.5">
           <SheetTitle className="truncate">{t("queueSheet.title")}</SheetTitle>
           <SheetDescription className="mt-0">{project.title}</SheetDescription>

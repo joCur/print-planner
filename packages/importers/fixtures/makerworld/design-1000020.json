@@ -1,0 +1,849 @@
+{
+  "id": 1000020,
+  "designType": 0,
+  "title": "Ceiling lamp cable cover and screw",
+  "slug": "ceiling-lamp-cable-cover-and-screw",
+  "titleTranslated": "",
+  "coverUrl": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/design/2025-01-16_a55da8289b963.jpg",
+  "summary": "<p>A bit bigger model to cover ceiling mount and cables. </p>",
+  "summaryTranslated": "",
+  "likeCount": 83,
+  "collectionCount": 239,
+  "shareCount": 0,
+  "printCount": 171,
+  "commentCount": 17,
+  "downloadCount": 281,
+  "rawModelFileDownloadCount": 0,
+  "readCount": 0,
+  "tags": ["lamp", "ceiling", "cover", "light", "cable", "canopy"],
+  "tagsTranslated": ["lamp", "ceiling", "cover", "light", "cable", "canopy"],
+  "designCreator": {
+    "uid": 2898313056,
+    "name": "Pete",
+    "avatar": "https://public-cdn.bblmw.com/avatar/2898313056/2024-12-22_7af55d6fd1e48.png",
+    "fanCount": 66,
+    "followCount": 22,
+    "isFollowed": false,
+    "isBlacklist": false,
+    "certificated": false,
+    "handle": "pete_1212",
+    "level": 21,
+    "gradeType": 3,
+    "canBeSubscribed": false,
+    "availableCreatorMembershipLevelCnt": 0,
+    "gotoPersonalHomepage": true,
+    "socialPreferenceMainSwitch": 1,
+    "blockUserChat": 1,
+    "blockUserCommentOrRatingOnModelOrProfile": 0,
+    "blockUserCommentOnPost": 0,
+    "blockUserMentionMe": 0
+  },
+  "designCreatorCustomization": {
+    "designHeader": "",
+    "designHeaderTranslated": "",
+    "designFooter": "",
+    "designFooterTranslated": ""
+  },
+  "categories": [
+    {
+      "id": 406,
+      "name": "Other House Models",
+      "slug": "",
+      "picUrl": "",
+      "desc": "",
+      "descPic": "",
+      "bannerName": ""
+    },
+    {
+      "id": 400,
+      "name": "Household",
+      "slug": "",
+      "picUrl": "https://public-cdn.bambulab.com/category/household.svg",
+      "desc": "",
+      "descPic": "",
+      "bannerName": ""
+    }
+  ],
+  "modelId": "US2eca171d67dbe7",
+  "hasLike": false,
+  "hasDislike": false,
+  "hasCollect": false,
+  "instances": [
+    {
+      "id": 977273,
+      "profileId": 203662647,
+      "profile2dId": "",
+      "status": 1,
+      "title": "0.2mm layer, 6 walls, 25% infill",
+      "titleTranslated": "",
+      "summary": "",
+      "summaryTranslated": "",
+      "createTime": "2025-01-16T15:40:50Z",
+      "updateTime": "2026-11-27T02:11:10Z",
+      "extention": {
+        "modelInfo": {
+          "f3mf": {
+            "name": "",
+            "url": "",
+            "isRealLifePhoto": 0,
+            "isCompression": 0,
+            "size": 959155
+          },
+          "auxiliaryPictures": [],
+          "auxiliaryBom": [],
+          "auxiliaryGuide": [],
+          "auxiliaryOther": [],
+          "compatibility": { "devModelName": "N2S", "devProductName": "A1", "nozzleDiameter": 0.4 },
+          "otherCompatibility": [
+            { "devModelName": "C12", "devProductName": "P1S", "nozzleDiameter": 0.4 },
+            { "devModelName": "C11", "devProductName": "P1P", "nozzleDiameter": 0.4 },
+            { "devModelName": "BL-P001", "devProductName": "X1 Carbon", "nozzleDiameter": 0.4 },
+            { "devModelName": "C13", "devProductName": "X1E", "nozzleDiameter": 0.4 },
+            { "devModelName": "BL-P002", "devProductName": "X1", "nozzleDiameter": 0.4 },
+            { "devModelName": "N1", "devProductName": "A1 mini", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1D", "devProductName": "H2D", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1E", "devProductName": "H2D Pro", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1S", "devProductName": "H2S", "nozzleDiameter": 0.4 },
+            { "devModelName": "N7", "devProductName": "P2S", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1C2", "devProductName": "H2C", "nozzleDiameter": 0.4 },
+            { "devModelName": "N6", "devProductName": "X2D", "nozzleDiameter": 0.4 },
+            { "devModelName": "N9", "devProductName": "A2L", "nozzleDiameter": 0.4 },
+            { "devModelName": "N10", "devProductName": "H3C", "nozzleDiameter": 0.4 },
+            { "devModelName": "N11", "devProductName": "P3C", "nozzleDiameter": 0.4 }
+          ],
+          "plates": [
+            {
+              "index": 1,
+              "name": "",
+              "thumbnail": {
+                "name": "plate_1.png",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/203662647/instance/plate_1.png"
+              },
+              "top_picture": {
+                "name": "plate_1.png",
+                "dir": "",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/203662647/instance/plate_1.png"
+              },
+              "pick_picture": {
+                "name": "plate_1.png",
+                "dir": "",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/203662647/instance/plate_1.png"
+              },
+              "objects": [],
+              "skipped_objects": [],
+              "label_object_enabled": false,
+              "prediction": 9257,
+              "weight": 60,
+              "filaments": [
+                { "id": "1", "type": "PLA", "color": "#FFFFFF", "usedM": "19.76", "usedG": "60" }
+              ],
+              "warning": []
+            }
+          ],
+          "projectSettings": {
+            "layerHeight": "0.2",
+            "wallLoops": "6",
+            "sparseInfillDensity": "25%"
+          },
+          "hasAssemblyPic": false,
+          "qualifiedAssembly": false,
+          "hasFilamentMixed": false,
+          "nozzleTypeList": [{ "nozzleDiameter": "0.4", "volumeType": "" }]
+        },
+        "instanceSetting": {
+          "submitAsPrivate": false,
+          "isPrinterPresetChanged": false,
+          "isPrinterTested": true,
+          "isDonateToAuthor": false,
+          "instanceCustomizedByMakerLab": false,
+          "authorsChoice": false,
+          "makerLab": "",
+          "makerLabVersion": ""
+        },
+        "otherCompatibilityModelInfo": [
+          {
+            "devModelName": "C12",
+            "devProductName": "P1S",
+            "profileId": 849209841,
+            "modelInfo": {
+              "f3mf": {
+                "name": "",
+                "url": "",
+                "isRealLifePhoto": 0,
+                "isCompression": 0,
+                "size": 0
+              },
+              "auxiliaryPictures": [],
+              "auxiliaryBom": [],
+              "auxiliaryGuide": [],
+              "auxiliaryOther": [],
+              "compatibility": {
+                "devModelName": "C12",
+                "devProductName": "P1S",
+                "nozzleDiameter": 0.4
+              },
+              "otherCompatibility": [
+                { "devModelName": "N2S", "devProductName": "A1", "nozzleDiameter": 0.4 },
+                { "devModelName": "C11", "devProductName": "P1P", "nozzleDiameter": 0.4 },
+                { "devModelName": "BL-P001", "devProductName": "X1 Carbon", "nozzleDiameter": 0.4 },
+                { "devModelName": "C13", "devProductName": "X1E", "nozzleDiameter": 0.4 },
+                { "devModelName": "BL-P002", "devProductName": "X1", "nozzleDiameter": 0.4 },
+                { "devModelName": "N1", "devProductName": "A1 mini", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1D", "devProductName": "H2D", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1E", "devProductName": "H2D Pro", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1S", "devProductName": "H2S", "nozzleDiameter": 0.4 },
+                { "devModelName": "N7", "devProductName": "P2S", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1C2", "devProductName": "H2C", "nozzleDiameter": 0.4 },
+                { "devModelName": "N6", "devProductName": "X2D", "nozzleDiameter": 0.4 },
+                { "devModelName": "N9", "devProductName": "A2L", "nozzleDiameter": 0.4 },
+                { "devModelName": "N10", "devProductName": "H3C", "nozzleDiameter": 0.4 },
+                { "devModelName": "N11", "devProductName": "P3C", "nozzleDiameter": 0.4 }
+              ],
+              "plates": [
+                {
+                  "index": 1,
+                  "name": "",
+                  "thumbnail": {
+                    "name": "plate_1.png",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/849209841/instance/plate_1.png"
+                  },
+                  "top_picture": {
+                    "name": "plate_1.png",
+                    "dir": "",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/849209841/instance/plate_1.png"
+                  },
+                  "pick_picture": {
+                    "name": "plate_1.png",
+                    "dir": "",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/849209841/instance/plate_1.png"
+                  },
+                  "objects": [],
+                  "skipped_objects": [],
+                  "label_object_enabled": false,
+                  "prediction": 7718,
+                  "weight": 60,
+                  "filaments": [
+                    {
+                      "id": "1",
+                      "type": "PLA",
+                      "color": "#FFFFFF",
+                      "usedM": "19.77",
+                      "usedG": "60"
+                    }
+                  ],
+                  "warning": []
+                }
+              ],
+              "projectSettings": { "layerHeight": "", "wallLoops": "", "sparseInfillDensity": "" },
+              "hasAssemblyPic": false,
+              "qualifiedAssembly": false,
+              "hasFilamentMixed": false,
+              "nozzleTypeList": [{ "nozzleDiameter": "0.4", "volumeType": "" }]
+            },
+            "instanceFilaments": [
+              { "type": "PLA", "color": "#FFFFFF", "usedM": "19.77", "usedG": "60" }
+            ],
+            "prediction": 7718,
+            "weight": 60,
+            "autoArrangeStrategy": 0
+          },
+          {
+            "devModelName": "N1",
+            "devProductName": "A1 mini",
+            "profileId": 868305586,
+            "modelInfo": {
+              "f3mf": {
+                "name": "",
+                "url": "",
+                "isRealLifePhoto": 0,
+                "isCompression": 0,
+                "size": 0
+              },
+              "auxiliaryPictures": [],
+              "auxiliaryBom": [],
+              "auxiliaryGuide": [],
+              "auxiliaryOther": [],
+              "compatibility": {
+                "devModelName": "N1",
+                "devProductName": "A1 mini",
+                "nozzleDiameter": 0.4
+              },
+              "otherCompatibility": [
+                { "devModelName": "N2S", "devProductName": "A1", "nozzleDiameter": 0.4 },
+                { "devModelName": "C12", "devProductName": "P1S", "nozzleDiameter": 0.4 },
+                { "devModelName": "C11", "devProductName": "P1P", "nozzleDiameter": 0.4 },
+                { "devModelName": "BL-P001", "devProductName": "X1 Carbon", "nozzleDiameter": 0.4 },
+                { "devModelName": "C13", "devProductName": "X1E", "nozzleDiameter": 0.4 },
+                { "devModelName": "BL-P002", "devProductName": "X1", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1D", "devProductName": "H2D", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1E", "devProductName": "H2D Pro", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1S", "devProductName": "H2S", "nozzleDiameter": 0.4 },
+                { "devModelName": "N7", "devProductName": "P2S", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1C2", "devProductName": "H2C", "nozzleDiameter": 0.4 },
+                { "devModelName": "N6", "devProductName": "X2D", "nozzleDiameter": 0.4 },
+                { "devModelName": "N9", "devProductName": "A2L", "nozzleDiameter": 0.4 },
+                { "devModelName": "N10", "devProductName": "H3C", "nozzleDiameter": 0.4 },
+                { "devModelName": "N11", "devProductName": "P3C", "nozzleDiameter": 0.4 }
+              ],
+              "plates": [
+                {
+                  "index": 1,
+                  "name": "",
+                  "thumbnail": {
+                    "name": "plate_1.png",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/868305586/instance/plate_1.png"
+                  },
+                  "top_picture": {
+                    "name": "plate_1.png",
+                    "dir": "",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/868305586/instance/plate_1.png"
+                  },
+                  "pick_picture": {
+                    "name": "plate_1.png",
+                    "dir": "",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/868305586/instance/plate_1.png"
+                  },
+                  "objects": [],
+                  "skipped_objects": [],
+                  "label_object_enabled": false,
+                  "prediction": 8494,
+                  "weight": 60,
+                  "filaments": [
+                    {
+                      "id": "1",
+                      "type": "PLA",
+                      "color": "#FFFFFF",
+                      "usedM": "19.76",
+                      "usedG": "60"
+                    }
+                  ],
+                  "warning": []
+                }
+              ],
+              "projectSettings": { "layerHeight": "", "wallLoops": "", "sparseInfillDensity": "" },
+              "hasAssemblyPic": false,
+              "qualifiedAssembly": false,
+              "hasFilamentMixed": false,
+              "nozzleTypeList": [{ "nozzleDiameter": "0.4", "volumeType": "" }]
+            },
+            "instanceFilaments": [
+              { "type": "PLA", "color": "#FFFFFF", "usedM": "19.76", "usedG": "60" }
+            ],
+            "prediction": 8494,
+            "weight": 60,
+            "autoArrangeStrategy": 0
+          },
+          {
+            "devModelName": "BL-P001",
+            "devProductName": "X1 Carbon",
+            "profileId": 909589369,
+            "modelInfo": {
+              "f3mf": {
+                "name": "",
+                "url": "",
+                "isRealLifePhoto": 0,
+                "isCompression": 0,
+                "size": 0
+              },
+              "auxiliaryPictures": [],
+              "auxiliaryBom": [],
+              "auxiliaryGuide": [],
+              "auxiliaryOther": [],
+              "compatibility": {
+                "devModelName": "BL-P001",
+                "devProductName": "X1 Carbon",
+                "nozzleDiameter": 0.4
+              },
+              "otherCompatibility": [
+                { "devModelName": "N2S", "devProductName": "A1", "nozzleDiameter": 0.4 },
+                { "devModelName": "C12", "devProductName": "P1S", "nozzleDiameter": 0.4 },
+                { "devModelName": "C11", "devProductName": "P1P", "nozzleDiameter": 0.4 },
+                { "devModelName": "C13", "devProductName": "X1E", "nozzleDiameter": 0.4 },
+                { "devModelName": "BL-P002", "devProductName": "X1", "nozzleDiameter": 0.4 },
+                { "devModelName": "N1", "devProductName": "A1 mini", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1D", "devProductName": "H2D", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1E", "devProductName": "H2D Pro", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1S", "devProductName": "H2S", "nozzleDiameter": 0.4 },
+                { "devModelName": "N7", "devProductName": "P2S", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1C2", "devProductName": "H2C", "nozzleDiameter": 0.4 },
+                { "devModelName": "N6", "devProductName": "X2D", "nozzleDiameter": 0.4 },
+                { "devModelName": "N9", "devProductName": "A2L", "nozzleDiameter": 0.4 },
+                { "devModelName": "N10", "devProductName": "H3C", "nozzleDiameter": 0.4 },
+                { "devModelName": "N11", "devProductName": "P3C", "nozzleDiameter": 0.4 }
+              ],
+              "plates": [
+                {
+                  "index": 1,
+                  "name": "",
+                  "thumbnail": {
+                    "name": "plate_1.png",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/909589369/instance/plate_1.png"
+                  },
+                  "top_picture": {
+                    "name": "plate_1.png",
+                    "dir": "",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/909589369/instance/plate_1.png"
+                  },
+                  "pick_picture": {
+                    "name": "plate_1.png",
+                    "dir": "",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/909589369/instance/plate_1.png"
+                  },
+                  "objects": [],
+                  "skipped_objects": [],
+                  "label_object_enabled": false,
+                  "prediction": 7828,
+                  "weight": 61,
+                  "filaments": [
+                    {
+                      "id": "1",
+                      "type": "PLA",
+                      "color": "#FFFFFF",
+                      "usedM": "19.85",
+                      "usedG": "61"
+                    }
+                  ],
+                  "warning": []
+                }
+              ],
+              "projectSettings": { "layerHeight": "", "wallLoops": "", "sparseInfillDensity": "" },
+              "hasAssemblyPic": false,
+              "qualifiedAssembly": false,
+              "hasFilamentMixed": false,
+              "nozzleTypeList": [{ "nozzleDiameter": "0.4", "volumeType": "" }]
+            },
+            "instanceFilaments": [
+              { "type": "PLA", "color": "#FFFFFF", "usedM": "19.85", "usedG": "61" }
+            ],
+            "prediction": 7828,
+            "weight": 61,
+            "autoArrangeStrategy": 0
+          },
+          {
+            "devModelName": "N7",
+            "devProductName": "P2S",
+            "profileId": 1150763874,
+            "modelInfo": {
+              "f3mf": {
+                "name": "",
+                "url": "",
+                "isRealLifePhoto": 0,
+                "isCompression": 0,
+                "size": 0
+              },
+              "auxiliaryPictures": [],
+              "auxiliaryBom": [],
+              "auxiliaryGuide": [],
+              "auxiliaryOther": [],
+              "compatibility": {
+                "devModelName": "N7",
+                "devProductName": "P2S",
+                "nozzleDiameter": 0.4
+              },
+              "otherCompatibility": [
+                { "devModelName": "N2S", "devProductName": "A1", "nozzleDiameter": 0.4 },
+                { "devModelName": "C12", "devProductName": "P1S", "nozzleDiameter": 0.4 },
+                { "devModelName": "C11", "devProductName": "P1P", "nozzleDiameter": 0.4 },
+                { "devModelName": "BL-P001", "devProductName": "X1 Carbon", "nozzleDiameter": 0.4 },
+                { "devModelName": "C13", "devProductName": "X1E", "nozzleDiameter": 0.4 },
+                { "devModelName": "BL-P002", "devProductName": "X1", "nozzleDiameter": 0.4 },
+                { "devModelName": "N1", "devProductName": "A1 mini", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1D", "devProductName": "H2D", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1E", "devProductName": "H2D Pro", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1S", "devProductName": "H2S", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1C2", "devProductName": "H2C", "nozzleDiameter": 0.4 },
+                { "devModelName": "N6", "devProductName": "X2D", "nozzleDiameter": 0.4 },
+                { "devModelName": "N9", "devProductName": "A2L", "nozzleDiameter": 0.4 },
+                { "devModelName": "N10", "devProductName": "H3C", "nozzleDiameter": 0.4 },
+                { "devModelName": "N11", "devProductName": "P3C", "nozzleDiameter": 0.4 }
+              ],
+              "plates": [
+                {
+                  "index": 1,
+                  "name": "",
+                  "thumbnail": {
+                    "name": "plate_1.png",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/1150763874/instance/plate_1.png"
+                  },
+                  "top_picture": {
+                    "name": "plate_1.png",
+                    "dir": "",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/1150763874/instance/plate_1.png"
+                  },
+                  "pick_picture": {
+                    "name": "plate_1.png",
+                    "dir": "",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/1150763874/instance/plate_1.png"
+                  },
+                  "objects": [],
+                  "skipped_objects": [],
+                  "label_object_enabled": false,
+                  "prediction": 7742,
+                  "weight": 60,
+                  "filaments": [
+                    {
+                      "id": "1",
+                      "type": "PLA",
+                      "color": "#FFFFFF",
+                      "usedM": "19.74",
+                      "usedG": "60"
+                    }
+                  ],
+                  "warning": []
+                }
+              ],
+              "projectSettings": {
+                "layerHeight": "0.2",
+                "wallLoops": "6",
+                "sparseInfillDensity": "25%"
+              },
+              "hasAssemblyPic": false,
+              "qualifiedAssembly": false,
+              "hasFilamentMixed": false,
+              "nozzleTypeList": [{ "nozzleDiameter": "0.4", "volumeType": "" }]
+            },
+            "instanceFilaments": [
+              { "type": "PLA", "color": "#FFFFFF", "usedM": "19.74", "usedG": "60" }
+            ],
+            "prediction": 7742,
+            "weight": 60,
+            "autoArrangeStrategy": 0
+          },
+          {
+            "devModelName": "O1S",
+            "devProductName": "H2S",
+            "profileId": 1154243189,
+            "modelInfo": {
+              "f3mf": {
+                "name": "",
+                "url": "",
+                "isRealLifePhoto": 0,
+                "isCompression": 0,
+                "size": 0
+              },
+              "auxiliaryPictures": [],
+              "auxiliaryBom": [],
+              "auxiliaryGuide": [],
+              "auxiliaryOther": [],
+              "compatibility": {
+                "devModelName": "O1S",
+                "devProductName": "H2S",
+                "nozzleDiameter": 0.4
+              },
+              "otherCompatibility": [
+                { "devModelName": "N2S", "devProductName": "A1", "nozzleDiameter": 0.4 },
+                { "devModelName": "C12", "devProductName": "P1S", "nozzleDiameter": 0.4 },
+                { "devModelName": "C11", "devProductName": "P1P", "nozzleDiameter": 0.4 },
+                { "devModelName": "BL-P001", "devProductName": "X1 Carbon", "nozzleDiameter": 0.4 },
+                { "devModelName": "C13", "devProductName": "X1E", "nozzleDiameter": 0.4 },
+                { "devModelName": "BL-P002", "devProductName": "X1", "nozzleDiameter": 0.4 },
+                { "devModelName": "N1", "devProductName": "A1 mini", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1D", "devProductName": "H2D", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1E", "devProductName": "H2D Pro", "nozzleDiameter": 0.4 },
+                { "devModelName": "N7", "devProductName": "P2S", "nozzleDiameter": 0.4 },
+                { "devModelName": "O1C2", "devProductName": "H2C", "nozzleDiameter": 0.4 },
+                { "devModelName": "N6", "devProductName": "X2D", "nozzleDiameter": 0.4 },
+                { "devModelName": "N9", "devProductName": "A2L", "nozzleDiameter": 0.4 },
+                { "devModelName": "N10", "devProductName": "H3C", "nozzleDiameter": 0.4 },
+                { "devModelName": "N11", "devProductName": "P3C", "nozzleDiameter": 0.4 }
+              ],
+              "plates": [
+                {
+                  "index": 1,
+                  "name": "",
+                  "thumbnail": {
+                    "name": "plate_1.png",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/1154243189/instance/plate_1.png"
+                  },
+                  "top_picture": {
+                    "name": "plate_1.png",
+                    "dir": "",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/1154243189/instance/plate_1.png"
+                  },
+                  "pick_picture": {
+                    "name": "plate_1.png",
+                    "dir": "",
+                    "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/1154243189/instance/plate_1.png"
+                  },
+                  "objects": [],
+                  "skipped_objects": [],
+                  "label_object_enabled": false,
+                  "prediction": 7581,
+                  "weight": 60,
+                  "filaments": [
+                    {
+                      "id": "1",
+                      "type": "PLA",
+                      "color": "#FFFFFF",
+                      "usedM": "19.76",
+                      "usedG": "60"
+                    }
+                  ],
+                  "warning": []
+                }
+              ],
+              "projectSettings": {
+                "layerHeight": "0.2",
+                "wallLoops": "6",
+                "sparseInfillDensity": "25%"
+              },
+              "hasAssemblyPic": false,
+              "qualifiedAssembly": false,
+              "hasFilamentMixed": false,
+              "nozzleTypeList": [{ "nozzleDiameter": "0.4", "volumeType": "" }]
+            },
+            "instanceFilaments": [
+              { "type": "PLA", "color": "#FFFFFF", "usedM": "19.76", "usedG": "60" }
+            ],
+            "prediction": 7581,
+            "weight": 60,
+            "autoArrangeStrategy": 0
+          }
+        ],
+        "extensionModelFileList": [
+          {
+            "compressType": "low_compression_glb",
+            "modelFile": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/203662647/instance/low_compression_glb/fee5da84-7b5c-40ec-9839-0f89b4f2cb4b.zip?at=1795922104&exp=1795925704&key=b50847db3eaf2c75a66c307dedef82a2&uid=2898313056&version=v1"
+          }
+        ],
+        "autoArrangeInfo": null,
+        "supportAutoArrange": false,
+        "supportShowModelTimeCompare": false
+      },
+      "prediction": 9257,
+      "weight": 60,
+      "instanceCreator": {
+        "uid": 2898313056,
+        "name": "Pete",
+        "avatar": "https://public-cdn.bblmw.com/avatar/2898313056/2024-12-22_7af55d6fd1e48.png",
+        "fanCount": 66,
+        "followCount": 22,
+        "isFollowed": false,
+        "isBlacklist": false,
+        "certificated": false,
+        "handle": "pete_1212",
+        "level": 21,
+        "gradeType": 3,
+        "canBeSubscribed": false,
+        "availableCreatorMembershipLevelCnt": 0,
+        "gotoPersonalHomepage": true,
+        "socialPreferenceMainSwitch": 1,
+        "blockUserChat": 1,
+        "blockUserCommentOrRatingOnModelOrProfile": 0,
+        "blockUserCommentOnPost": 0,
+        "blockUserMentionMe": 0
+      },
+      "cover": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/203662647/instance/2025-01-16_a55da8289b963.jpg",
+      "materialCnt": 1,
+      "isDefault": false,
+      "materialColorCnt": 1,
+      "needAms": false,
+      "instanceFilaments": [{ "type": "PLA", "color": "#FFFFFF", "usedM": "19.76", "usedG": "60" }],
+      "ratingScoreTotal": 70,
+      "ratingCount": 16,
+      "score": 0.7926958838734732,
+      "publishTime": "2025-01-16T15:40:47Z",
+      "downloadCount": 321,
+      "printCount": 171,
+      "isOfficial": false,
+      "appCanPrint": true,
+      "hasZipStl": true,
+      "pictures": [
+        {
+          "name": "2025-01-16_a55da8289b963.jpg",
+          "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/203662647/instance/2025-01-16_a55da8289b963.jpg",
+          "isRealLifePhoto": 0,
+          "isCompression": 0
+        }
+      ],
+      "lacInfo": {
+        "machineName": "",
+        "processTypes": null,
+        "processModes": null,
+        "materialIds": null,
+        "plates": [],
+        "customMaterials": []
+      },
+      "lacCustomInfo": { "otherTools": "", "compatibleDevicesSelected": null },
+      "model2DInfo": {
+        "processGroup": [],
+        "processType": [],
+        "processModes": [],
+        "deviceType": { "id": "", "image": "", "display": "" },
+        "compatibleDevices": [],
+        "laserModules": [],
+        "cuttingModules": [],
+        "materials": [],
+        "customMaterials": []
+      },
+      "labelList": ["good_rate", "download_count"]
+    }
+  ],
+  "license": "Standard Digital File License",
+  "allowReCreation": false,
+  "nsfw": false,
+  "originals": [],
+  "createTime": "2025-01-16T15:40:47Z",
+  "updateTime": "2026-11-27T02:11:10Z",
+  "modelSource": 1,
+  "designExtension": {
+    "design_setting": {
+      "allowOthersProfile": false,
+      "submitAsPrivate": false,
+      "designUpdateMsg": {
+        "noticeInstanceAuthor": false,
+        "noticeDownloadUser": false,
+        "content": "",
+        "images": null
+      },
+      "makerLab": "",
+      "makerLabVersion": ""
+    },
+    "design_video": [],
+    "real_pictures": [],
+    "design_pictures": [
+      {
+        "name": "lamp_cover_and_screw.jpg",
+        "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/design/2025-01-16_b8fb5ca3aaf0f.jpg",
+        "isRealLifePhoto": 0,
+        "isCompression": 0,
+        "size": 0
+      },
+      {
+        "name": "finished_print.jpg",
+        "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/design/2025-01-16_d0212db888a76.jpg",
+        "isRealLifePhoto": 0,
+        "isCompression": 0,
+        "size": 0
+      },
+      {
+        "name": "mounted_roof.jpg",
+        "url": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/design/2025-01-16_307dc12394983.jpg",
+        "isRealLifePhoto": 0,
+        "isCompression": 0,
+        "size": 0
+      }
+    ],
+    "design_bom": [],
+    "design_guide": [],
+    "design_other": [],
+    "model_files": [],
+    "instances_order": null,
+    "boms_needed": false,
+    "boms": [],
+    "boms_of_filaments": [],
+    "boms_of_materials": [],
+    "boms_v2": [],
+    "boms_of_filaments_v2": [],
+    "boms_of_materials_v2": [],
+    "boms_of_other_parts": "",
+    "boms_of_other_part_list": [],
+    "boms_links": [],
+    "preset": {
+      "type": "",
+      "filamentConfig": null,
+      "printerConfig": null,
+      "processConfig": null,
+      "printerSettings": [],
+      "file": { "name": "", "size": 0, "url": "" }
+    },
+    "bomsRegion": {
+      "name": "USA",
+      "icon": "https://makerworld.bblmw.com/makerworld/product/public/us.png",
+      "link": "https://us.store.bambulab.com/?skr=yes",
+      "countries": ["United States"]
+    }
+  },
+  "status": 1,
+  "defaultInstanceId": 977273,
+  "isStaffPicked": false,
+  "pickReason": "",
+  "isPrintable": true,
+  "isOfficial": false,
+  "isPointRedeemable": false,
+  "pointRedeemDetail": { "price": 0, "sku": "", "status": 0 },
+  "isAlreadyRedeemed": false,
+  "isExclusive": false,
+  "designCustomizeCount": 0,
+  "customizedByMakerLab": false,
+  "contest": {
+    "contestId": 0,
+    "rank": 0,
+    "status": 0,
+    "contestName": "",
+    "contestStatus": 0,
+    "comment": "",
+    "modelPrintIcon": null,
+    "allowedLicense": null
+  },
+  "categoryByMakerLab": "",
+  "boostInfo": {
+    "total": 3,
+    "boostDesignCnt": 0,
+    "boostDesignUserCnt": 0,
+    "canBoost": false,
+    "availableTotal": 0
+  },
+  "preset": {
+    "type": "",
+    "filamentConfig": null,
+    "printerConfig": null,
+    "processConfig": null,
+    "printerSettings": [],
+    "file": { "name": "", "size": 0, "url": "" }
+  },
+  "coverLandscape": "",
+  "coverPortrait": "https://makerworld.bblmw.com/makerworld/model/US2eca171d67dbe7/design/2025-01-16_87be6e450fc7b.jpg",
+  "steps": [],
+  "cyberBrick": {
+    "cyberBrickNeeded": false,
+    "mainControlConfig": {
+      "name": "",
+      "size": 0,
+      "url": "",
+      "uniKey": "",
+      "configName": "",
+      "note": "",
+      "encodeKey": "",
+      "encodeHash": "",
+      "fileCover": "",
+      "fileCoverTitle": "",
+      "checkSumFile": "",
+      "checkSum0": "",
+      "isPushrod": false
+    },
+    "controlConfig": null,
+    "motionConfig": null,
+    "microPython": null,
+    "microPythonType": "",
+    "isOfficialController": false,
+    "controllerCover": { "isRealLifePhoto": 0, "isCompression": 0 },
+    "switchCovers": null,
+    "cyberBrickFramework": "",
+    "firmwareVersion": "",
+    "creationProtection": "",
+    "originMicroPython": null,
+    "updateVersionTips": ""
+  },
+  "cyberBrickNeeded": false,
+  "isFeaturedBoms": false,
+  "isFeaturedCyberBrick": false,
+  "paidSetting": { "isPaid": false, "crowdfunding": 0 },
+  "hasBacked": false,
+  "isAIGC": false,
+  "crowdfundingInfo": {
+    "projectId": 0,
+    "rewardItemId": 0,
+    "title": "",
+    "subtitle": "",
+    "image": "",
+    "slug": ""
+  },
+  "abTestVariations": { "bomPositionAndPrice": 0 },
+  "relateDesignDetail": null,
+  "relateDesignInfo": null,
+  "licenseDescriptionInfo": {
+    "title": "This user content is licensed under a Standard Digital File License.",
+    "content": "You shall not share, sub-license, sell, rent, host, transfer, or distribute in any way the digital or 3D printed versions of this object, nor any other derivative work of this object in its digital or physical format (including - but not limited to - remixes of this object, and hosting on other digital platforms). The objects may not be used without permission in any way whatsoever in which you charge money, or collect fees."
+  }
+}

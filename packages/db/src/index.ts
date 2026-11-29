@@ -9,6 +9,7 @@ export { and, eq, inArray, max, notExists } from "drizzle-orm";
 export {
   account,
   filament,
+  file,
   plate,
   printJob,
   project,

@@ -47,9 +47,20 @@ export const projectSchema = z.object({
   plates: z.array(plateInputSchema),
   filaments: z.array(filamentInputSchema),
   totalMinutes: z.number().int().nonnegative(),
+  // Where an imported project came from; manual projects have none.
+  external: z
+    .object({
+      modelId: z.string(),
+      profileId: z.string(),
+      url: z.string(),
+    })
+    .nullable(),
+  hasCover: z.boolean(),
   createdAt: z.iso.datetime(),
 });
 
+export type PlateInput = z.infer<typeof plateInputSchema>;
+export type FilamentInput = z.infer<typeof filamentInputSchema>;
 export type ProjectRequest = z.infer<typeof projectRequestSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export interface ValidationError {

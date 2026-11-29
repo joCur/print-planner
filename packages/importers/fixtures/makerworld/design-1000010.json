@@ -1,0 +1,3050 @@
+{
+  "id": 1000010,
+  "designType": 0,
+  "title": "I Love Malta Keychain",
+  "slug": "i-love-malta-keychain",
+  "titleTranslated": "",
+  "coverUrl": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/design/2025-01-16_7581854b8cba1.jpg",
+  "summary": "<p>This is a I Love Malta Keychain.</p><p>It can be printed with either AMS or single color or with Pause.</p><p>Thanks and enjoy printing! :)</p><boostme><boosttitle>Boost Me</boosttitle><boostcontent>If you like this keychain, a boost is appreciated :)</boostcontent></boostme>",
+  "summaryTranslated": "",
+  "likeCount": 4,
+  "collectionCount": 11,
+  "shareCount": 0,
+  "printCount": 10,
+  "commentCount": 3,
+  "downloadCount": 20,
+  "rawModelFileDownloadCount": 3,
+  "readCount": 0,
+  "tags": ["malta", "love", "keychain", "popular", "2025", "easy", "fast"],
+  "tagsTranslated": ["malta", "love", "keychain", "popular", "2025", "easy", "fast"],
+  "designCreator": {
+    "uid": 3895512436,
+    "name": "3D by Matthew",
+    "avatar": "https://public-cdn.bblmw.com/avatar/3895512436/2025-05-27_1795506f1b073.png",
+    "fanCount": 68,
+    "followCount": 1,
+    "isFollowed": false,
+    "isBlacklist": false,
+    "certificated": false,
+    "handle": "3DbyMatthew",
+    "level": 23,
+    "gradeType": 3,
+    "canBeSubscribed": false,
+    "availableCreatorMembershipLevelCnt": 0,
+    "gotoPersonalHomepage": true,
+    "socialPreferenceMainSwitch": 1,
+    "blockUserChat": 1,
+    "blockUserCommentOrRatingOnModelOrProfile": 0,
+    "blockUserCommentOnPost": 0,
+    "blockUserMentionMe": 0
+  },
+  "designCreatorCustomization": {
+    "designHeader": "",
+    "designHeaderTranslated": "",
+    "designFooter": "",
+    "designFooterTranslated": ""
+  },
+  "categories": [
+    {
+      "id": 2002,
+      "name": "Make My Sign",
+      "slug": "",
+      "picUrl": "",
+      "desc": "",
+      "descPic": "",
+      "bannerName": ""
+    },
+    {
+      "id": 2000,
+      "name": "Generative 3D Model",
+      "slug": "",
+      "picUrl": "https://public-cdn.bambulab.com/category/generative_3d_model.svg",
+      "desc": "",
+      "descPic": "",
+      "bannerName": ""
+    }
+  ],
+  "modelId": "US7eef1aa04d07b6",
+  "hasLike": false,
+  "hasDislike": false,
+  "hasCollect": false,
+  "instances": [
+    {
+      "id": 977256,
+      "profileId": 240818513,
+      "profile2dId": "",
+      "status": 1,
+      "title": "AMS Version (Multicolor)",
+      "titleTranslated": "",
+      "summary": "",
+      "summaryTranslated": "",
+      "createTime": "2025-01-16T15:37:52Z",
+      "updateTime": "2026-10-23T11:21:01Z",
+      "extention": {
+        "modelInfo": {
+          "f3mf": {
+            "name": "",
+            "url": "",
+            "isRealLifePhoto": 0,
+            "isCompression": 0,
+            "size": 785954
+          },
+          "auxiliaryPictures": [],
+          "auxiliaryBom": [],
+          "auxiliaryGuide": [],
+          "auxiliaryOther": [],
+          "compatibility": {
+            "devModelName": "N1",
+            "devProductName": "A1 mini",
+            "nozzleDiameter": 0.4
+          },
+          "otherCompatibility": [
+            { "devModelName": "C11", "devProductName": "P1P", "nozzleDiameter": 0.4 },
+            { "devModelName": "BL-P002", "devProductName": "X1", "nozzleDiameter": 0.4 },
+            { "devModelName": "N2S", "devProductName": "A1", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1D", "devProductName": "H2D", "nozzleDiameter": 0.4 },
+            { "devModelName": "C12", "devProductName": "P1S", "nozzleDiameter": 0.4 },
+            { "devModelName": "BL-P001", "devProductName": "X1 Carbon", "nozzleDiameter": 0.4 },
+            { "devModelName": "C13", "devProductName": "X1E", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1E", "devProductName": "H2D Pro", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1S", "devProductName": "H2S", "nozzleDiameter": 0.4 },
+            { "devModelName": "N7", "devProductName": "P2S", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1C2", "devProductName": "H2C", "nozzleDiameter": 0.4 },
+            { "devModelName": "N6", "devProductName": "X2D", "nozzleDiameter": 0.4 },
+            { "devModelName": "N9", "devProductName": "A2L", "nozzleDiameter": 0.4 },
+            { "devModelName": "N10", "devProductName": "H3C", "nozzleDiameter": 0.4 },
+            { "devModelName": "N11", "devProductName": "P3C", "nozzleDiameter": 0.4 }
+          ],
+          "plates": [
+            {
+              "index": 1,
+              "name": "",
+              "thumbnail": {
+                "name": "plate_1.png",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/240818513/instance/plate_1.png"
+              },
+              "top_picture": {
+                "name": "plate_1.png",
+                "dir": "",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/240818513/instance/plate_1.png"
+              },
+              "pick_picture": {
+                "name": "plate_1.png",
+                "dir": "",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/240818513/instance/plate_1.png"
+              },
+              "objects": [],
+              "skipped_objects": [],
+              "label_object_enabled": false,
+              "prediction": 2389,
+              "weight": 11,
+              "filaments": [
+                { "id": "1", "type": "PLA", "color": "#FFFFFF", "usedM": "2.66", "usedG": "9" },
+                { "id": "2", "type": "PLA", "color": "#000000", "usedM": "0.17", "usedG": "1" },
+                { "id": "3", "type": "PLA", "color": "#131313", "usedM": "0.24", "usedG": "1" }
+              ],
+              "warning": []
+            }
+          ],
+          "projectSettings": { "layerHeight": "", "wallLoops": "", "sparseInfillDensity": "" },
+          "hasAssemblyPic": false,
+          "qualifiedAssembly": false,
+          "hasFilamentMixed": false,
+          "nozzleTypeList": [{ "nozzleDiameter": "0.4", "volumeType": "" }]
+        },
+        "instanceSetting": {
+          "submitAsPrivate": false,
+          "isPrinterPresetChanged": false,
+          "isPrinterTested": true,
+          "isDonateToAuthor": false,
+          "instanceCustomizedByMakerLab": true,
+          "authorsChoice": false,
+          "makerLab": "Make My Sign",
+          "makerLabVersion": "NamePlate V1.1"
+        },
+        "otherCompatibilityModelInfo": [],
+        "extensionModelFileList": [
+          {
+            "compressType": "low_compression_glb",
+            "modelFile": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/240818513/instance/low_compression_glb/17d7a0e5-21ed-483d-b8a1-a3236eef8d98.zip?at=1795922097&exp=1795925697&key=025145b086a6f5376049af93e5933d3b&uid=3895512436&version=v1"
+          }
+        ],
+        "autoArrangeInfo": null,
+        "supportAutoArrange": false,
+        "supportShowModelTimeCompare": false
+      },
+      "prediction": 2389,
+      "weight": 11,
+      "instanceCreator": {
+        "uid": 3895512436,
+        "name": "3D by Matthew",
+        "avatar": "https://public-cdn.bblmw.com/avatar/3895512436/2025-05-27_1795506f1b073.png",
+        "fanCount": 68,
+        "followCount": 1,
+        "isFollowed": false,
+        "isBlacklist": false,
+        "certificated": false,
+        "handle": "3DbyMatthew",
+        "level": 23,
+        "gradeType": 3,
+        "canBeSubscribed": false,
+        "availableCreatorMembershipLevelCnt": 0,
+        "gotoPersonalHomepage": true,
+        "socialPreferenceMainSwitch": 1,
+        "blockUserChat": 1,
+        "blockUserCommentOrRatingOnModelOrProfile": 0,
+        "blockUserCommentOnPost": 0,
+        "blockUserMentionMe": 0
+      },
+      "cover": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/240818513/instance/2025-01-16_7581854b8cba1.jpg",
+      "materialCnt": 3,
+      "isDefault": false,
+      "materialColorCnt": 3,
+      "needAms": true,
+      "instanceFilaments": [
+        { "type": "PLA", "color": "#FFFFFF", "usedM": "2.66", "usedG": "9" },
+        { "type": "PLA", "color": "#000000", "usedM": "0.17", "usedG": "1" },
+        { "type": "PLA", "color": "#131313", "usedM": "0.24", "usedG": "1" }
+      ],
+      "ratingScoreTotal": 10,
+      "ratingCount": 2,
+      "score": 0.5979430758191819,
+      "publishTime": "2025-03-02T15:46:36Z",
+      "downloadCount": 16,
+      "printCount": 10,
+      "isOfficial": false,
+      "appCanPrint": true,
+      "hasZipStl": true,
+      "pictures": [
+        {
+          "name": "2025-01-16_7581854b8cba1.jpg",
+          "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/240818513/instance/2025-01-16_7581854b8cba1.jpg",
+          "isRealLifePhoto": 0,
+          "isCompression": 0
+        }
+      ],
+      "lacInfo": {
+        "machineName": "",
+        "processTypes": null,
+        "processModes": null,
+        "materialIds": null,
+        "plates": [],
+        "customMaterials": []
+      },
+      "lacCustomInfo": { "otherTools": "", "compatibleDevicesSelected": null },
+      "model2DInfo": {
+        "processGroup": [],
+        "processType": [],
+        "processModes": [],
+        "deviceType": { "id": "", "image": "", "display": "" },
+        "compatibleDevices": [],
+        "laserModules": [],
+        "cuttingModules": [],
+        "materials": [],
+        "customMaterials": []
+      },
+      "labelList": ["download_count"]
+    },
+    {
+      "id": 977266,
+      "profileId": 203662015,
+      "profile2dId": "",
+      "status": 1,
+      "title": "Pause Version",
+      "titleTranslated": "",
+      "summary": "<p>Will Pause at Layer 9 to change filament.</p>",
+      "summaryTranslated": "",
+      "createTime": "2025-01-16T15:39:56Z",
+      "updateTime": "2026-10-24T04:05:20Z",
+      "extention": {
+        "modelInfo": {
+          "f3mf": {
+            "name": "",
+            "url": "",
+            "isRealLifePhoto": 0,
+            "isCompression": 0,
+            "size": 789215
+          },
+          "auxiliaryPictures": [],
+          "auxiliaryBom": [],
+          "auxiliaryGuide": [],
+          "auxiliaryOther": [],
+          "compatibility": {
+            "devModelName": "N1",
+            "devProductName": "A1 mini",
+            "nozzleDiameter": 0.4
+          },
+          "otherCompatibility": [
+            { "devModelName": "C12", "devProductName": "P1S", "nozzleDiameter": 0.4 },
+            { "devModelName": "C11", "devProductName": "P1P", "nozzleDiameter": 0.4 },
+            { "devModelName": "BL-P002", "devProductName": "X1", "nozzleDiameter": 0.4 },
+            { "devModelName": "BL-P001", "devProductName": "X1 Carbon", "nozzleDiameter": 0.4 },
+            { "devModelName": "C13", "devProductName": "X1E", "nozzleDiameter": 0.4 },
+            { "devModelName": "N2S", "devProductName": "A1", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1D", "devProductName": "H2D", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1E", "devProductName": "H2D Pro", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1S", "devProductName": "H2S", "nozzleDiameter": 0.4 },
+            { "devModelName": "N7", "devProductName": "P2S", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1C2", "devProductName": "H2C", "nozzleDiameter": 0.4 },
+            { "devModelName": "N6", "devProductName": "X2D", "nozzleDiameter": 0.4 },
+            { "devModelName": "N9", "devProductName": "A2L", "nozzleDiameter": 0.4 },
+            { "devModelName": "N10", "devProductName": "H3C", "nozzleDiameter": 0.4 },
+            { "devModelName": "N11", "devProductName": "P3C", "nozzleDiameter": 0.4 }
+          ],
+          "plates": [
+            {
+              "index": 1,
+              "name": "",
+              "thumbnail": {
+                "name": "plate_1.png",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203662015/instance/plate_1.png"
+              },
+              "top_picture": {
+                "name": "plate_1.png",
+                "dir": "",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203662015/instance/plate_1.png"
+              },
+              "pick_picture": {
+                "name": "plate_1.png",
+                "dir": "",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203662015/instance/plate_1.png"
+              },
+              "objects": [],
+              "skipped_objects": [],
+              "label_object_enabled": false,
+              "prediction": 1910,
+              "weight": 8,
+              "filaments": [
+                { "id": "1", "type": "PLA", "color": "#FFFFFF", "usedM": "2.61", "usedG": "8" }
+              ],
+              "warning": []
+            }
+          ],
+          "projectSettings": { "layerHeight": "", "wallLoops": "", "sparseInfillDensity": "" },
+          "hasAssemblyPic": false,
+          "qualifiedAssembly": false,
+          "hasFilamentMixed": false,
+          "nozzleTypeList": [{ "nozzleDiameter": "0.4", "volumeType": "" }]
+        },
+        "instanceSetting": {
+          "submitAsPrivate": false,
+          "isPrinterPresetChanged": false,
+          "isPrinterTested": true,
+          "isDonateToAuthor": false,
+          "instanceCustomizedByMakerLab": false,
+          "authorsChoice": false,
+          "makerLab": "Make My Sign",
+          "makerLabVersion": "NamePlate V1.1"
+        },
+        "otherCompatibilityModelInfo": [],
+        "extensionModelFileList": [
+          {
+            "compressType": "low_compression_glb",
+            "modelFile": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203662015/instance/low_compression_glb/b6a726e6-9873-429e-b384-5d7387adff47.zip?at=1795922097&exp=1795925697&key=a9f5cccfad4c3ef0df68ba5e5e72b106&uid=3895512436&version=v1"
+          }
+        ],
+        "autoArrangeInfo": null,
+        "supportAutoArrange": false,
+        "supportShowModelTimeCompare": false
+      },
+      "prediction": 1910,
+      "weight": 8,
+      "instanceCreator": {
+        "uid": 3895512436,
+        "name": "3D by Matthew",
+        "avatar": "https://public-cdn.bblmw.com/avatar/3895512436/2025-05-27_1795506f1b073.png",
+        "fanCount": 68,
+        "followCount": 1,
+        "isFollowed": false,
+        "isBlacklist": false,
+        "certificated": false,
+        "handle": "3DbyMatthew",
+        "level": 23,
+        "gradeType": 3,
+        "canBeSubscribed": false,
+        "availableCreatorMembershipLevelCnt": 0,
+        "gotoPersonalHomepage": true,
+        "socialPreferenceMainSwitch": 1,
+        "blockUserChat": 1,
+        "blockUserCommentOrRatingOnModelOrProfile": 0,
+        "blockUserCommentOnPost": 0,
+        "blockUserMentionMe": 0
+      },
+      "cover": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203662015/instance/2025-01-16_e072d8aa338e2.jpg",
+      "materialCnt": 1,
+      "isDefault": false,
+      "materialColorCnt": 1,
+      "needAms": false,
+      "instanceFilaments": [{ "type": "PLA", "color": "#FFFFFF", "usedM": "2.61", "usedG": "8" }],
+      "ratingScoreTotal": 0,
+      "ratingCount": 0,
+      "score": 0,
+      "publishTime": "2025-01-16T15:39:55Z",
+      "downloadCount": 1,
+      "printCount": 0,
+      "isOfficial": false,
+      "appCanPrint": true,
+      "hasZipStl": true,
+      "pictures": [
+        {
+          "name": "w keychanin.jpg",
+          "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203662015/instance/2025-01-16_e072d8aa338e2.jpg",
+          "isRealLifePhoto": 0,
+          "isCompression": 0
+        }
+      ],
+      "lacInfo": {
+        "machineName": "",
+        "processTypes": null,
+        "processModes": null,
+        "materialIds": null,
+        "plates": [],
+        "customMaterials": []
+      },
+      "lacCustomInfo": { "otherTools": "", "compatibleDevicesSelected": null },
+      "model2DInfo": {
+        "processGroup": [],
+        "processType": [],
+        "processModes": [],
+        "deviceType": { "id": "", "image": "", "display": "" },
+        "compatibleDevices": [],
+        "laserModules": [],
+        "cuttingModules": [],
+        "materials": [],
+        "customMaterials": []
+      },
+      "labelList": null
+    },
+    {
+      "id": 977394,
+      "profileId": 203689483,
+      "profile2dId": "",
+      "status": 1,
+      "title": "Single Color Version",
+      "titleTranslated": "",
+      "summary": "",
+      "summaryTranslated": "",
+      "createTime": "2025-01-16T16:15:37Z",
+      "updateTime": "2026-10-26T05:33:47Z",
+      "extention": {
+        "modelInfo": {
+          "f3mf": {
+            "name": "",
+            "url": "",
+            "isRealLifePhoto": 0,
+            "isCompression": 0,
+            "size": 761928
+          },
+          "auxiliaryPictures": [],
+          "auxiliaryBom": [],
+          "auxiliaryGuide": [],
+          "auxiliaryOther": [],
+          "compatibility": {
+            "devModelName": "N1",
+            "devProductName": "A1 mini",
+            "nozzleDiameter": 0.4
+          },
+          "otherCompatibility": [
+            { "devModelName": "C12", "devProductName": "P1S", "nozzleDiameter": 0.4 },
+            { "devModelName": "C11", "devProductName": "P1P", "nozzleDiameter": 0.4 },
+            { "devModelName": "BL-P002", "devProductName": "X1", "nozzleDiameter": 0.4 },
+            { "devModelName": "BL-P001", "devProductName": "X1 Carbon", "nozzleDiameter": 0.4 },
+            { "devModelName": "C13", "devProductName": "X1E", "nozzleDiameter": 0.4 },
+            { "devModelName": "N2S", "devProductName": "A1", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1D", "devProductName": "H2D", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1E", "devProductName": "H2D Pro", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1S", "devProductName": "H2S", "nozzleDiameter": 0.4 },
+            { "devModelName": "N7", "devProductName": "P2S", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1C2", "devProductName": "H2C", "nozzleDiameter": 0.4 },
+            { "devModelName": "N6", "devProductName": "X2D", "nozzleDiameter": 0.4 },
+            { "devModelName": "N9", "devProductName": "A2L", "nozzleDiameter": 0.4 },
+            { "devModelName": "N10", "devProductName": "H3C", "nozzleDiameter": 0.4 },
+            { "devModelName": "N11", "devProductName": "P3C", "nozzleDiameter": 0.4 }
+          ],
+          "plates": [
+            {
+              "index": 1,
+              "name": "",
+              "thumbnail": {
+                "name": "plate_1.png",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203689483/instance/plate_1.png"
+              },
+              "top_picture": {
+                "name": "plate_1.png",
+                "dir": "",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203689483/instance/plate_1.png"
+              },
+              "pick_picture": {
+                "name": "plate_1.png",
+                "dir": "",
+                "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203689483/instance/plate_1.png"
+              },
+              "objects": [],
+              "skipped_objects": [],
+              "label_object_enabled": false,
+              "prediction": 1910,
+              "weight": 8,
+              "filaments": [
+                { "id": "1", "type": "PLA", "color": "#FFFFFF", "usedM": "2.61", "usedG": "8" }
+              ],
+              "warning": []
+            }
+          ],
+          "projectSettings": { "layerHeight": "", "wallLoops": "", "sparseInfillDensity": "" },
+          "hasAssemblyPic": false,
+          "qualifiedAssembly": false,
+          "hasFilamentMixed": false,
+          "nozzleTypeList": [{ "nozzleDiameter": "0.4", "volumeType": "" }]
+        },
+        "instanceSetting": {
+          "submitAsPrivate": false,
+          "isPrinterPresetChanged": false,
+          "isPrinterTested": true,
+          "isDonateToAuthor": false,
+          "instanceCustomizedByMakerLab": false,
+          "authorsChoice": false,
+          "makerLab": "Make My Sign",
+          "makerLabVersion": "NamePlate V1.1"
+        },
+        "otherCompatibilityModelInfo": [],
+        "extensionModelFileList": [
+          {
+            "compressType": "low_compression_glb",
+            "modelFile": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203689483/instance/low_compression_glb/a31aee89-fb55-4ef9-bbac-b39bde2f48a6.zip?at=1795922097&exp=1795925697&key=33fc5d4a737bca4bb99b071e8dd45c27&uid=3895512436&version=v1"
+          }
+        ],
+        "autoArrangeInfo": null,
+        "supportAutoArrange": false,
+        "supportShowModelTimeCompare": false
+      },
+      "prediction": 1910,
+      "weight": 8,
+      "instanceCreator": {
+        "uid": 3895512436,
+        "name": "3D by Matthew",
+        "avatar": "https://public-cdn.bblmw.com/avatar/3895512436/2025-05-27_1795506f1b073.png",
+        "fanCount": 68,
+        "followCount": 1,
+        "isFollowed": false,
+        "isBlacklist": false,
+        "certificated": false,
+        "handle": "3DbyMatthew",
+        "level": 23,
+        "gradeType": 3,
+        "canBeSubscribed": false,
+        "availableCreatorMembershipLevelCnt": 0,
+        "gotoPersonalHomepage": true,
+        "socialPreferenceMainSwitch": 1,
+        "blockUserChat": 1,
+        "blockUserCommentOrRatingOnModelOrProfile": 0,
+        "blockUserCommentOnPost": 0,
+        "blockUserMentionMe": 0
+      },
+      "cover": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203689483/instance/2025-01-16_31413cc98dc5.jpg",
+      "materialCnt": 1,
+      "isDefault": false,
+      "materialColorCnt": 1,
+      "needAms": false,
+      "instanceFilaments": [{ "type": "PLA", "color": "#FFFFFF", "usedM": "2.61", "usedG": "8" }],
+      "ratingScoreTotal": 0,
+      "ratingCount": 0,
+      "score": 0,
+      "publishTime": "2025-01-16T16:15:36Z",
+      "downloadCount": 0,
+      "printCount": 0,
+      "isOfficial": false,
+      "appCanPrint": true,
+      "hasZipStl": true,
+      "pictures": [
+        {
+          "name": "single.jpg",
+          "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/203689483/instance/2025-01-16_31413cc98dc5.jpg",
+          "isRealLifePhoto": 0,
+          "isCompression": 0
+        }
+      ],
+      "lacInfo": {
+        "machineName": "",
+        "processTypes": null,
+        "processModes": null,
+        "materialIds": null,
+        "plates": [],
+        "customMaterials": []
+      },
+      "lacCustomInfo": { "otherTools": "", "compatibleDevicesSelected": null },
+      "model2DInfo": {
+        "processGroup": [],
+        "processType": [],
+        "processModes": [],
+        "deviceType": { "id": "", "image": "", "display": "" },
+        "compatibleDevices": [],
+        "laserModules": [],
+        "cuttingModules": [],
+        "materials": [],
+        "customMaterials": []
+      },
+      "labelList": null
+    }
+  ],
+  "license": "Standard Digital File License",
+  "allowReCreation": false,
+  "nsfw": false,
+  "originals": [],
+  "createTime": "2025-01-16T15:37:49Z",
+  "updateTime": "2026-10-26T11:07:39Z",
+  "modelSource": 1,
+  "designExtension": {
+    "design_setting": {
+      "allowOthersProfile": false,
+      "submitAsPrivate": false,
+      "designUpdateMsg": {
+        "noticeInstanceAuthor": false,
+        "noticeDownloadUser": false,
+        "content": "",
+        "images": null
+      },
+      "makerLab": "",
+      "makerLabVersion": ""
+    },
+    "design_video": [],
+    "real_pictures": [],
+    "design_pictures": [
+      {
+        "name": "no keychain.jpg",
+        "url": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/design/2025-01-16_4c5dd42b26a67.jpg",
+        "isRealLifePhoto": 0,
+        "isCompression": 0,
+        "size": 0
+      }
+    ],
+    "design_bom": [],
+    "design_guide": [],
+    "design_other": [],
+    "model_files": [
+      {
+        "thumbnailName": "SINGLE COLOUR.jpeg",
+        "thumbnailSize": 0,
+        "thumbnailUrl": "",
+        "modelName": "SINGLE COLOUR.3mf",
+        "modelSize": 260926,
+        "modelUrl": "",
+        "modelType": "3mf",
+        "modelUpdateTime": "2025-01-16T15:35:03.627Z",
+        "modelFileName": "",
+        "scadStatus": 0,
+        "scadConfig": "",
+        "fusionF3D": {
+          "status": "",
+          "parameters": "",
+          "parametersUrl": "",
+          "f3DUrn": "",
+          "fusionId": ""
+        },
+        "note": "",
+        "isDir": false,
+        "dirName": "",
+        "isAutoGenerated": false,
+        "protected": false,
+        "unikey": "4068b2f7-6932-4786-820f-d6f36d421c37",
+        "children": [],
+        "projectSettings": { "layerHeight": "", "wallLoops": "", "sparseInfillDensity": "" },
+        "hasAssemblyPic": false
+      }
+    ],
+    "instances_order": null,
+    "boms_needed": true,
+    "boms": [
+      {
+        "sku": "B-MA001",
+        "handle": "split-ring-keychain",
+        "quantity": 1,
+        "pieces": 0,
+        "url": "https://store.bambulab.com/products/split-ring-keychain?id=42723301228680&modelId=1000010",
+        "title": "25mm Silver Keychain (10pcs) - MA001",
+        "parentTitle": "Split Ring Keychain",
+        "displayTitle": "25mm Silver Keychain (10pcs) - MA001",
+        "displayParentTitle": "Split Ring Keychain",
+        "titleTranslated": "",
+        "image": "https://store.bblcdn.com/s7/default/59f2f87509dc42a6a3f85eb234f7a18a/4444484.png",
+        "filamentCodes": null,
+        "linkText": "",
+        "linkUrl": "",
+        "productId": 0,
+        "variantId": 0,
+        "price": "",
+        "priceInfo": { "symbol": "", "code": "", "priceX100": 0 }
+      }
+    ],
+    "boms_of_filaments": [
+      {
+        "sku": "A07-D4-1.75-1000-SPL",
+        "handle": "pla-marble",
+        "quantity": 1,
+        "pieces": 0,
+        "url": "https://store.bambulab.com/products/pla-marble?id=41003162992776&modelId=1000010",
+        "title": "White Marble (13103) / Filament with spool / 1 kg",
+        "parentTitle": "PLA Marble",
+        "displayTitle": "White Marble (13103) / Filament with spool / 1 kg",
+        "displayParentTitle": "PLA Marble",
+        "titleTranslated": "",
+        "image": "https://store.bblcdn.com/s7/default/1e17851f21c4410b9f49f9ca007be2ae/PLA-Marble_White.png",
+        "filamentCodes": [13103],
+        "linkText": "",
+        "linkUrl": "",
+        "productId": 0,
+        "variantId": 0,
+        "price": "",
+        "priceInfo": { "symbol": "", "code": "", "priceX100": 0 }
+      },
+      {
+        "sku": "A00-R0-1.75-1000-SPLFREE",
+        "handle": "pla-basic-filament",
+        "quantity": 1,
+        "pieces": 0,
+        "url": "https://store.bambulab.com/products/pla-basic-filament?id=40475107000456&modelId=1000010",
+        "title": "Red (10200) / Refill / 1kg",
+        "parentTitle": "PLA Basic",
+        "displayTitle": "Red (10200) / Refill / 1kg",
+        "displayParentTitle": "PLA Basic",
+        "titleTranslated": "",
+        "image": "https://store.bblcdn.com/s7/default/c93d0a825f094387a61ba3d5ae0499c7/Red.jpg",
+        "filamentCodes": [10200],
+        "linkText": "",
+        "linkUrl": "",
+        "productId": 0,
+        "variantId": 0,
+        "price": "",
+        "priceInfo": { "symbol": "", "code": "", "priceX100": 0 }
+      }
+    ],
+    "boms_of_materials": [],
+    "boms_v2": [
+      {
+        "sku": "b-ma001",
+        "spuName": "Split Ring Keychain",
+        "handle": "split-ring-keychain",
+        "quantity": 1,
+        "productProperyList": [
+          {
+            "key": "Size",
+            "keyId": "10928281256072",
+            "values": [
+              {
+                "value": "25mm Silver Keychain (10pcs) - MA001",
+                "valueId": "564681905546227712",
+                "colorImage": ""
+              },
+              {
+                "value": "Custom Name Keyring - ZH063",
+                "valueId": "569413418114199553",
+                "colorImage": ""
+              }
+            ]
+          }
+        ],
+        "productSkuList": [
+          {
+            "sku": "b-ma001",
+            "skuId": "42723301228680",
+            "skuName": "25mm Silver Keychain (10pcs) - MA001",
+            "price": 3.49,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/59f2f87509dc42a6a3f85eb234f7a18a/4444484.png",
+            "productProperties": [
+              {
+                "key": "Size",
+                "keyId": "10928281256072",
+                "value": "25mm Silver Keychain (10pcs) - MA001",
+                "valueId": "564681905546227712"
+              }
+            ],
+            "priceStr": "$3.49 USD",
+            "promotionInfo": null
+          },
+          {
+            "sku": "b-zh063",
+            "skuId": "569413418114199554",
+            "skuName": "Custom Name Keyring - ZH063",
+            "price": 3.49,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/ee0c0b5437d244b99c6c08f715704016/ZH063.png",
+            "productProperties": [
+              {
+                "key": "Size",
+                "keyId": "10928281256072",
+                "value": "Custom Name Keyring - ZH063",
+                "valueId": "569413418114199553"
+              }
+            ],
+            "priceStr": "$3.49 USD",
+            "promotionInfo": null
+          }
+        ]
+      }
+    ],
+    "boms_of_filaments_v2": [
+      {
+        "sku": "a07-d4-1.75-1000-spl",
+        "spuName": "PLA Marble",
+        "handle": "pla-marble",
+        "quantity": 1,
+        "productProperyList": [
+          {
+            "key": "Color",
+            "keyId": "9330253627528",
+            "values": [
+              {
+                "value": "Red Granite (13201)",
+                "valueId": "564681939121631235",
+                "colorImage": "https://store.bblcdn.com/s7/default/f018eb8c4f764652a3454c6920ab27e2/e307b76c7c9f46b5a8c8782feb9ff23e.media"
+              },
+              {
+                "value": "White Marble (13103)",
+                "valueId": "564681939121631236",
+                "colorImage": "https://store.bblcdn.com/s7/default/44120e4b0fd241e8a3743a1007b3b85c/8cf690c4676c41c68f0ca540f84785a5.media"
+              }
+            ]
+          },
+          {
+            "key": "Type",
+            "keyId": "9330253561992",
+            "values": [
+              { "value": "Filament with spool", "valueId": "564681939121631237", "colorImage": "" }
+            ]
+          },
+          {
+            "key": "Size",
+            "keyId": "9330253594760",
+            "values": [{ "value": "1 kg", "valueId": "564681939121631238", "colorImage": "" }]
+          }
+        ],
+        "productSkuList": [
+          {
+            "sku": "a07-d4-1.75-1000-spl",
+            "skuId": "41003162992776",
+            "skuName": "White Marble (13103) / Filament with spool / 1 kg",
+            "price": 24.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/1e17851f21c4410b9f49f9ca007be2ae/PLA-Marble_White.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9330253627528",
+                "value": "White Marble (13103)",
+                "valueId": "564681939121631236"
+              },
+              {
+                "key": "Type",
+                "keyId": "9330253561992",
+                "value": "Filament with spool",
+                "valueId": "564681939121631237"
+              },
+              {
+                "key": "Size",
+                "keyId": "9330253594760",
+                "value": "1 kg",
+                "valueId": "564681939121631238"
+              }
+            ],
+            "priceStr": "$24.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 16.24,
+              "lowestPriceStr": "$16.24",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a07-r5-1.75-1000-spl",
+            "skuId": "41143160668296",
+            "skuName": "Red Granite (13201) / Filament with spool / 1 kg",
+            "price": 24.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/4b3c4976913b4183a66b085472307137/A07-R5-1.75-1000-spl.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9330253627528",
+                "value": "Red Granite (13201)",
+                "valueId": "564681939121631235"
+              },
+              {
+                "key": "Type",
+                "keyId": "9330253561992",
+                "value": "Filament with spool",
+                "valueId": "564681939121631237"
+              },
+              {
+                "key": "Size",
+                "keyId": "9330253594760",
+                "value": "1 kg",
+                "valueId": "564681939121631238"
+              }
+            ],
+            "priceStr": "$24.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 16.24,
+              "lowestPriceStr": "$16.24",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "sku": "a00-r0-1.75-1000-splfree",
+        "spuName": "PLA Basic",
+        "handle": "pla-basic-filament",
+        "quantity": 1,
+        "productProperyList": [
+          {
+            "key": "Color",
+            "keyId": "9000351531144",
+            "values": [
+              {
+                "value": "Jade White (10100)",
+                "valueId": "564681938135969792",
+                "colorImage": "https://store.bblcdn.com/s7/default/825eebc0e105490dbbc7a9abb287db1f/Rectangle_1279.jpg"
+              },
+              {
+                "value": "Beige (10201)",
+                "valueId": "564681938135969793",
+                "colorImage": "https://store.bblcdn.com/s7/default/eaee9c70ea5f4c74bfd4f1eb63c34a67/fa231273753d477b9d99afa19761f820.media"
+              },
+              {
+                "value": "Light Gray (10104)",
+                "valueId": "564681938135969794",
+                "colorImage": "https://store.bblcdn.com/s7/default/c323ac060ebe4bcdb046c06f5d09f346/b7c9db2942374e2793d9865461076ac4.png"
+              },
+              {
+                "value": "Yellow (10400)",
+                "valueId": "564681938135969795",
+                "colorImage": "https://store.bblcdn.com/s7/default/c58234d6b11340788c0c03548222b8bd/3b0e7a2600f44088b06cb185a3f87e04.media"
+              },
+              {
+                "value": "Sunflower Yellow (10402)",
+                "valueId": "564681938135969813",
+                "colorImage": "https://store.bblcdn.com/s7/default/949b1bda3c134a23b3634dec8c851221/f84eee46ecb848e69c2e6a5c197a9958.png"
+              },
+              {
+                "value": "Pumpkin Orange (10301)",
+                "valueId": "564681938135969814",
+                "colorImage": "https://store.bblcdn.com/s7/default/6feea19ab1c64d4ba10aeb1b33285a07/ff733c26d9be457fb44ee270f2720827.png"
+              },
+              {
+                "value": "Orange (10300)",
+                "valueId": "564681938135969796",
+                "colorImage": "https://store.bblcdn.com/s7/default/145d5d616c334260a8f4f6a3a54cf87c/3b7d85f463734924842171fab890a603.media"
+              },
+              {
+                "value": "Gold (10401)",
+                "valueId": "564681938135969797",
+                "colorImage": "https://store.bblcdn.com/s7/default/d37bc626a6a54850868919dde038b48b/969f0c8921214ece8dbced65341fcbce.media"
+              },
+              {
+                "value": "Bright Green (10503)",
+                "valueId": "564681938135969815",
+                "colorImage": "https://store.bblcdn.com/s7/default/187c939db99748169d23888c93982f8a/5578164bff51480a9c550ef390348ec1.png"
+              },
+              {
+                "value": "Bambu Green (10501)",
+                "valueId": "564681938135969798",
+                "colorImage": "https://store.bblcdn.com/s7/default/210e37dd99f24949b9be3270effb3be0/7044786b85d44df9bbe872c6e5d87518.media"
+              },
+              {
+                "value": "Mistletoe Green (10502)",
+                "valueId": "564681938135969799",
+                "colorImage": "https://store.bblcdn.com/s7/default/5a9e1fca8bba4dfca7579ae39f0c6a07/21f4f3191dfd4fd58f68fdb8b2be4ec4.media"
+              },
+              {
+                "value": "Pink (10203)",
+                "valueId": "564681938135969800",
+                "colorImage": "https://store.bblcdn.com/s7/default/2d7c287e96f548998468abd5292e6a5c/16d81c82e3ac470c9abccfdda3e98ded.media"
+              },
+              {
+                "value": "Hot Pink (10204)",
+                "valueId": "564681938135969818",
+                "colorImage": "https://store.bblcdn.com/s7/default/ff8fe218b8494acdb6762c3b61b20174/ed844344991348f79a91dfe9aeba362e.png"
+              },
+              {
+                "value": "Magenta (10202)",
+                "valueId": "564681938135969801",
+                "colorImage": "https://store.bblcdn.com/s7/default/32faf71cc7ef49078d00e066f26a0af1/e09bc62c304443d8b33302b42f8ef2ca.media"
+              },
+              {
+                "value": "Red (10200)",
+                "valueId": "564681938135969802",
+                "colorImage": "https://store.bblcdn.com/s7/default/c095828cb46044269274717bfbab0566/377d91b1263f40968ca1973b0d2839e4.media"
+              },
+              {
+                "value": "Maroon Red (10205)",
+                "valueId": "564681938135969819",
+                "colorImage": "https://store.bblcdn.com/s7/default/9a16426731d04493bfbc93d671b8286f/6ddd230906194a7fa5403e2cc1d7ae77.png"
+              },
+              {
+                "value": "Purple (10700)",
+                "valueId": "564681938135969803",
+                "colorImage": "https://store.bblcdn.com/s7/default/3feef4907f88467fa6db5f075d043ad7/8324030333a34c54b8472e5682d19f3f.media"
+              },
+              {
+                "value": "Indigo Purple (10701)",
+                "valueId": "564681938135969820",
+                "colorImage": "https://store.bblcdn.com/s7/default/9964ecd589c8470fb6fac72d2ce8c251/d65aebf923b840af881f23286fb7d9b3.png"
+              },
+              {
+                "value": "Turquoise (10605)",
+                "valueId": "564681938135969816",
+                "colorImage": "https://store.bblcdn.com/s7/default/8a6f3f028f5a4b5782fc5c0730d127ec/9f0327d603c345ac99fcb795cc783dff.png"
+              },
+              {
+                "value": "Cyan (10603)",
+                "valueId": "564681938135969804",
+                "colorImage": "https://store.bblcdn.com/s7/default/af1ce799941a407bbc3964e00dc3191a/d665a3540d334035abc278b0b80e4898.media"
+              },
+              {
+                "value": "Cobalt Blue (10604)",
+                "valueId": "564681938135969817",
+                "colorImage": "https://store.bblcdn.com/s7/default/9148bcf8138d4223892988d4b850079f/abd43099726847d6b189bec773ef1833.png"
+              },
+              {
+                "value": "Blue (10601)",
+                "valueId": "564681938135969805",
+                "colorImage": "https://store.bblcdn.com/s7/default/54670201f19c4a079a23de8251c4b829/0cbb7037758240b4873f9a90ab4dbe10.media"
+              },
+              {
+                "value": "Brown (10800)",
+                "valueId": "564681938135969806",
+                "colorImage": "https://store.bblcdn.com/s7/default/4262bd833add4a43a5bd60dde61a13fc/ae017fb32657451aaa0eecec9ad1b748.media"
+              },
+              {
+                "value": "Cocoa Brown (10802)",
+                "valueId": "564681938135969821",
+                "colorImage": "https://store.bblcdn.com/s7/default/4bbaa998c8f34ab89cb0ce632fbf632f/91d13e7d3dd54a89948200e82353998f.png"
+              },
+              {
+                "value": "Bronze (10801)",
+                "valueId": "564681938135969807",
+                "colorImage": "https://store.bblcdn.com/s7/default/375701952d3440f690199d26ffb7661f/8b75222ce246480184025993a40b948b.media"
+              },
+              {
+                "value": "Gray (10103)",
+                "valueId": "564681938135969808",
+                "colorImage": "https://store.bblcdn.com/s7/default/3ad1b7f0aa4a4ea6af2a2e7121553bbf/d870efeaced648c6a3f390db1f55f725.media"
+              },
+              {
+                "value": "Silver (10102)",
+                "valueId": "564681938135969809",
+                "colorImage": "https://store.bblcdn.com/s7/default/68ca516ec31046738cf567505471be03/8b789e9f61b14b54a248f813ea523191.media"
+              },
+              {
+                "value": "Blue Grey (10602)",
+                "valueId": "564681938135969810",
+                "colorImage": "https://store.bblcdn.com/s7/default/4aab90399fe34105a3af69098a6e7d50/4e3637d99a73483bab1ce84fd7628a36.media"
+              },
+              {
+                "value": "Dark Gray (10105)",
+                "valueId": "564681938135969811",
+                "colorImage": "https://store.bblcdn.com/s7/default/a08055776b464878bb311a88e1518931/03aedbaaff8943f892b58438f98cac89.png"
+              },
+              {
+                "value": "Black (10101)",
+                "valueId": "564681938135969812",
+                "colorImage": "https://store.bblcdn.com/s7/default/c087aa5167c94817b0795fd821ac4116/352e8e214fb4462ba7e6b1381c32fe9f.media"
+              }
+            ]
+          },
+          {
+            "key": "Type",
+            "keyId": "8956767928456",
+            "values": [
+              { "value": "Refill", "valueId": "564681938135969822", "colorImage": "" },
+              { "value": "Filament with spool", "valueId": "564681938135969823", "colorImage": "" }
+            ]
+          },
+          {
+            "key": "Size",
+            "keyId": "8931265839240",
+            "values": [{ "value": "1kg", "valueId": "564681938135969824", "colorImage": "" }]
+          }
+        ],
+        "productSkuList": [
+          {
+            "sku": "a00-w1-1.75-1000-splfree",
+            "skuId": "40475106640008",
+            "skuName": "Jade White (10100) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/18de47bcc5d9405596014400afd8a661/PLA_Basic_White.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Jade White (10100)",
+                "valueId": "564681938135969792"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-a0-1.75-1000-splfree",
+            "skuId": "40475106672776",
+            "skuName": "Orange (10300) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/9be8ee6d2e094072ab781d45ae24c2e8/Orange.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Orange (10300)",
+                "valueId": "564681938135969796"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-b9-1.75-1000-splfree",
+            "skuId": "40475106705544",
+            "skuName": "Blue (10601) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/d9f20007e8074789926e6d09db4a98fa/PLABasicBlue.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Blue (10601)",
+                "valueId": "564681938135969805"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-d0-1.75-1000-splfree",
+            "skuId": "40475106738312",
+            "skuName": "Gray (10103) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/87769b450c3741df8c6ea30506aca96f/PLA-Basic_Gray.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Gray (10103)",
+                "valueId": "564681938135969808"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-p0-1.75-1000-splfree",
+            "skuId": "40475106771080",
+            "skuName": "Beige (10201) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/976faf2e1ea24428aaacd7ec37e2a170/Beige.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Beige (10201)",
+                "valueId": "564681938135969793"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-d1-1.75-1000-splfree",
+            "skuId": "40475106803848",
+            "skuName": "Silver (10102) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/04c182e9baf840be8573ec644e309479/Sliver.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Silver (10102)",
+                "valueId": "564681938135969809"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-y0-1.75-1000-splfree",
+            "skuId": "40475106836616",
+            "skuName": "Yellow (10400) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/5728a39780844f06a9dc4bf3c3907a15/Yellow.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Yellow (10400)",
+                "valueId": "564681938135969795"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-b1-1.75-1000-splfree",
+            "skuId": "40475106869384",
+            "skuName": "Blue Grey (10602) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/3ca4bd461d744e84bf7432439236edf9/PLA-Basic_Blue-Gray.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Blue Grey (10602)",
+                "valueId": "564681938135969810"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-p1-1.75-1000-splfree",
+            "skuId": "40475106902152",
+            "skuName": "Pink (10203) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/e0b16d45e5d64df88f8bca8609f9a0d2/Pink.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Pink (10203)",
+                "valueId": "564681938135969800"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-n0-1.75-1000-splfree",
+            "skuId": "40475106967688",
+            "skuName": "Brown (10800) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/67403fbe583b4c2888272b874789ba57/PLA-Basic_Brown.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Brown (10800)",
+                "valueId": "564681938135969806"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-r0-1.75-1000-splfree",
+            "skuId": "40475107000456",
+            "skuName": "Red (10200) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/c93d0a825f094387a61ba3d5ae0499c7/Red.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Red (10200)",
+                "valueId": "564681938135969802"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-k0-1.75-1000-splfree",
+            "skuId": "40988815556744",
+            "skuName": "Black (10101) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/d9f087ffd3ae4283893f8a07d6b7e42a/PLA-Basic_Black_e33768fd-c87a-4b2d-a3f7-0b3afc81f13f.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Black (10101)",
+                "valueId": "564681938135969812"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-r0-1.75-1000-spl",
+            "skuId": "41078274621576",
+            "skuName": "Red (10200) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/c93d0a825f094387a61ba3d5ae0499c7/Red.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Red (10200)",
+                "valueId": "564681938135969802"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-k0-1.75-1000-spl",
+            "skuId": "41078274654344",
+            "skuName": "Black (10101) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/d9f087ffd3ae4283893f8a07d6b7e42a/PLA-Basic_Black_e33768fd-c87a-4b2d-a3f7-0b3afc81f13f.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Black (10101)",
+                "valueId": "564681938135969812"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-w1-1.75-1000-spl",
+            "skuId": "41078274687112",
+            "skuName": "Jade White (10100) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/18de47bcc5d9405596014400afd8a661/PLA_Basic_White.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Jade White (10100)",
+                "valueId": "564681938135969792"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-g6-1.75-1000-spl",
+            "skuId": "41135419228296",
+            "skuName": "Bambu Green (10501) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/dd18e1115a7e444396617a3a884aa091/Bambu_Green.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Bambu Green (10501)",
+                "valueId": "564681938135969798"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-b9-1.75-1000-spl",
+            "skuId": "41142110093448",
+            "skuName": "Blue (10601) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/d9f20007e8074789926e6d09db4a98fa/PLABasicBlue.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Blue (10601)",
+                "valueId": "564681938135969805"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-d0-1.75-1000-spl",
+            "skuId": "41211562819720",
+            "skuName": "Gray (10103) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/87769b450c3741df8c6ea30506aca96f/PLA-Basic_Gray.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Gray (10103)",
+                "valueId": "564681938135969808"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-g6-1.75-1000-splfree",
+            "skuId": "41884190146696",
+            "skuName": "Bambu Green (10501) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/dd18e1115a7e444396617a3a884aa091/Bambu_Green.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Bambu Green (10501)",
+                "valueId": "564681938135969798"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-y3-1.75-1000-splfree",
+            "skuId": "41884190703752",
+            "skuName": "Bronze (10801) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/ff1f58a232db4b8ba8ed85da1698d1bb/Bronze.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Bronze (10801)",
+                "valueId": "564681938135969807"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-y4-1.75-1000-splfree",
+            "skuId": "41884191195272",
+            "skuName": "Gold (10401) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/b8f76cac43b94ef18c4d3801f2bd3856/Gold.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Gold (10401)",
+                "valueId": "564681938135969797"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-p5-1.75-1000-splfree",
+            "skuId": "41884191752328",
+            "skuName": "Purple (10700) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/b4c16fb72f544e998b098ce854772e81/PLAPurple.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Purple (10700)",
+                "valueId": "564681938135969803"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-p6-1.75-1000-splfree",
+            "skuId": "41884192211080",
+            "skuName": "Magenta (10202) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/9b179992f52643b2b91c213d86a0c5e1/Magenta.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Magenta (10202)",
+                "valueId": "564681938135969801"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-b8-1.75-1000-splfree",
+            "skuId": "41884192571528",
+            "skuName": "Cyan (10603) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/beb1e91ec6f44fa7a12e0793337d7c52/CMYK-Cyan-1.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Cyan (10603)",
+                "valueId": "564681938135969804"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-g2-1.75-1000-splfree",
+            "skuId": "41884193030280",
+            "skuName": "Mistletoe Green (10502) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/2483d6189ae94ee9971c38363bbce6e5/063c3c25cb6510ea2566af540e5e3c99_287359af-ac7d-4683-ad97-25e7a1f420f3.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Mistletoe Green (10502)",
+                "valueId": "564681938135969799"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-d2-1.75-1000-splfree",
+            "skuId": "42844628975752",
+            "skuName": "Light Gray (10104) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/d9b993d99ef54581968a5711269f2be2/light_gray_25c0c41d-107b-4d05-96d1-3de1efb728d9.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Light Gray (10104)",
+                "valueId": "564681938135969794"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-d3-1.75-1000-splfree",
+            "skuId": "42844629008520",
+            "skuName": "Dark Gray (10105) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/f19847c3b512400588d34b27434a01ad/pla_basic_dark_gray.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Dark Gray (10105)",
+                "valueId": "564681938135969811"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-r2-1.75-1000-splfree",
+            "skuId": "43045591679112",
+            "skuName": "Maroon Red (10205) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/ee52b43861ef45849965b6dcdd87b617/MaroonRed.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Maroon Red (10205)",
+                "valueId": "564681938135969819"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-y2-1.75-1000-splfree",
+            "skuId": "43045596233864",
+            "skuName": "Sunflower Yellow (10402) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/dcc368a07e73489da62a8cceb29e31a2/SunflowerYellow.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Sunflower Yellow (10402)",
+                "valueId": "564681938135969813"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-b5-1.75-1000-splfree",
+            "skuId": "43045596921992",
+            "skuName": "Turquoise (10605) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/0301553043e245e1b4f280abaf00fcfd/Turquoise.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Turquoise (10605)",
+                "valueId": "564681938135969816"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-p2-1.75-1000-splfree",
+            "skuId": "43045597446280",
+            "skuName": "Indigo Purple (10701) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/db7a279375f049dfab2036d8bd8fcac7/IndigoPurple.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Indigo Purple (10701)",
+                "valueId": "564681938135969820"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-g3-1.75-1000-splfree",
+            "skuId": "43045598167176",
+            "skuName": "Bright Green (10503) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/20fb60d009c8414f95caed07a4705de4/BrightGreen.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Bright Green (10503)",
+                "valueId": "564681938135969815"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-n1-1.75-1000-splfree",
+            "skuId": "43045598724232",
+            "skuName": "Cocoa Brown (10802) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/ac639216989444d4b065ae5017ab8c80/CocoaBrown.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Cocoa Brown (10802)",
+                "valueId": "564681938135969821"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-r3-1.75-1000-splfree",
+            "skuId": "43045599019144",
+            "skuName": "Hot Pink (10204) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/cda8ef4f247943c6934ff1d3a9eef195/HotPink.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Hot Pink (10204)",
+                "valueId": "564681938135969818"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-b3-1.75-1000-splfree",
+            "skuId": "43045599215752",
+            "skuName": "Cobalt Blue (10604) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/b4ed2e8a24f344538d73ce44069dc17c/CobaltBlue.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Cobalt Blue (10604)",
+                "valueId": "564681938135969817"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-a1-1.75-1000-splfree",
+            "skuId": "43045599543432",
+            "skuName": "Pumpkin Orange (10301) / Refill / 1kg",
+            "price": 14.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/d5ba9b091d33481fa397bab61034f031/PumpkinOrange.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Pumpkin Orange (10301)",
+                "valueId": "564681938135969814"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Refill",
+                "valueId": "564681938135969822"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$14.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 9.74,
+              "lowestPriceStr": "$9.74",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-g2-1.75-1000-spl",
+            "skuId": "43257238290568",
+            "skuName": "Mistletoe Green (10502) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/2483d6189ae94ee9971c38363bbce6e5/063c3c25cb6510ea2566af540e5e3c99_287359af-ac7d-4683-ad97-25e7a1f420f3.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Mistletoe Green (10502)",
+                "valueId": "564681938135969799"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-b8-1.75-1000-spl",
+            "skuId": "43257238749320",
+            "skuName": "Cyan (10603) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/beb1e91ec6f44fa7a12e0793337d7c52/CMYK-Cyan-1.png",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Cyan (10603)",
+                "valueId": "564681938135969804"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-y2-1.75-1000-spl",
+            "skuId": "565815336288092161",
+            "skuName": "Sunflower Yellow (10402) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/dcc368a07e73489da62a8cceb29e31a2/SunflowerYellow.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Sunflower Yellow (10402)",
+                "valueId": "564681938135969813"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-a1-1.75-1000-spl",
+            "skuId": "565815336288092167",
+            "skuName": "Pumpkin Orange (10301) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/d5ba9b091d33481fa397bab61034f031/PumpkinOrange.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Pumpkin Orange (10301)",
+                "valueId": "564681938135969814"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-r3-1.75-1000-spl",
+            "skuId": "565815336288092173",
+            "skuName": "Hot Pink (10204) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/cda8ef4f247943c6934ff1d3a9eef195/HotPink.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Hot Pink (10204)",
+                "valueId": "564681938135969818"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-p2-1.75-1000-spl",
+            "skuId": "565815336288092179",
+            "skuName": "Indigo Purple (10701) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/db7a279375f049dfab2036d8bd8fcac7/IndigoPurple.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Indigo Purple (10701)",
+                "valueId": "564681938135969820"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          },
+          {
+            "sku": "a00-n1-1.75-1000-spl",
+            "skuId": "565815336288092185",
+            "skuName": "Cocoa Brown (10802) / Filament with spool / 1kg",
+            "price": 17.99,
+            "currency": "USD",
+            "image": "https://store.bblcdn.com/s7/default/ac639216989444d4b065ae5017ab8c80/CocoaBrown.jpg",
+            "productProperties": [
+              {
+                "key": "Color",
+                "keyId": "9000351531144",
+                "value": "Cocoa Brown (10802)",
+                "valueId": "564681938135969821"
+              },
+              {
+                "key": "Type",
+                "keyId": "8956767928456",
+                "value": "Filament with spool",
+                "valueId": "564681938135969823"
+              },
+              {
+                "key": "Size",
+                "keyId": "8931265839240",
+                "value": "1kg",
+                "valueId": "564681938135969824"
+              }
+            ],
+            "priceStr": "$17.99 USD",
+            "promotionInfo": {
+              "price": 0,
+              "priceStr": "",
+              "priceType": 0,
+              "priceFullDiscountOffRule": null,
+              "priceDiscount": 0,
+              "lowestPrice": 11.69,
+              "lowestPriceStr": "$11.69",
+              "lowestPriceType": 2,
+              "lowestPriceFullDiscountOffRule": {
+                "discountInfo": { "type": 2, "value": 35, "valueStr": "35", "decreaseMethod": 1 },
+                "thresholdInfo": { "type": 2, "value": 10, "valueStr": "10" }
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "boms_of_materials_v2": [],
+    "boms_of_other_parts": "",
+    "boms_of_other_part_list": [],
+    "boms_links": [],
+    "preset": {
+      "type": "",
+      "filamentConfig": null,
+      "printerConfig": null,
+      "processConfig": null,
+      "printerSettings": [],
+      "file": { "name": "", "size": 0, "url": "" }
+    },
+    "bomsRegion": {
+      "name": "USA",
+      "icon": "https://makerworld.bblmw.com/makerworld/product/public/us.png",
+      "link": "https://us.store.bambulab.com/?skr=yes",
+      "countries": ["United States"]
+    }
+  },
+  "status": 1,
+  "defaultInstanceId": 977256,
+  "isStaffPicked": false,
+  "pickReason": "",
+  "isPrintable": true,
+  "isOfficial": false,
+  "isPointRedeemable": false,
+  "pointRedeemDetail": { "price": 0, "sku": "", "status": 0 },
+  "isAlreadyRedeemed": false,
+  "isExclusive": false,
+  "designCustomizeCount": 1,
+  "customizedByMakerLab": true,
+  "contest": {
+    "contestId": 0,
+    "rank": 0,
+    "status": 0,
+    "contestName": "",
+    "contestStatus": 0,
+    "comment": "",
+    "modelPrintIcon": null,
+    "allowedLicense": null
+  },
+  "categoryByMakerLab": "Make My Sign",
+  "boostInfo": {
+    "total": 0,
+    "boostDesignCnt": 0,
+    "boostDesignUserCnt": 0,
+    "canBoost": false,
+    "availableTotal": 0
+  },
+  "preset": {
+    "type": "",
+    "filamentConfig": null,
+    "printerConfig": null,
+    "processConfig": null,
+    "printerSettings": [],
+    "file": { "name": "", "size": 0, "url": "" }
+  },
+  "coverLandscape": "https://makerworld.bblmw.com/makerworld/model/US7eef1aa04d07b6/design/2025-01-16_2c4f2eb3d6ddc.jpg",
+  "coverPortrait": "",
+  "steps": [],
+  "cyberBrick": {
+    "cyberBrickNeeded": false,
+    "mainControlConfig": {
+      "name": "",
+      "size": 0,
+      "url": "",
+      "uniKey": "",
+      "configName": "",
+      "note": "",
+      "encodeKey": "",
+      "encodeHash": "",
+      "fileCover": "",
+      "fileCoverTitle": "",
+      "checkSumFile": "",
+      "checkSum0": "",
+      "isPushrod": false
+    },
+    "controlConfig": null,
+    "motionConfig": null,
+    "microPython": null,
+    "microPythonType": "",
+    "isOfficialController": false,
+    "controllerCover": { "isRealLifePhoto": 0, "isCompression": 0 },
+    "switchCovers": null,
+    "cyberBrickFramework": "",
+    "firmwareVersion": "",
+    "creationProtection": "",
+    "originMicroPython": null,
+    "updateVersionTips": ""
+  },
+  "cyberBrickNeeded": false,
+  "isFeaturedBoms": false,
+  "isFeaturedCyberBrick": false,
+  "paidSetting": { "isPaid": false, "crowdfunding": 0 },
+  "hasBacked": false,
+  "isAIGC": false,
+  "crowdfundingInfo": {
+    "projectId": 0,
+    "rewardItemId": 0,
+    "title": "",
+    "subtitle": "",
+    "image": "",
+    "slug": ""
+  },
+  "abTestVariations": { "bomPositionAndPrice": 0 },
+  "relateDesignDetail": null,
+  "relateDesignInfo": null,
+  "licenseDescriptionInfo": {
+    "title": "This user content is licensed under a Standard Digital File License.",
+    "content": "You shall not share, sub-license, sell, rent, host, transfer, or distribute in any way the digital or 3D printed versions of this object, nor any other derivative work of this object in its digital or physical format (including - but not limited to - remixes of this object, and hosting on other digital platforms). The objects may not be used without permission in any way whatsoever in which you charge money, or collect fees."
+  }
+}

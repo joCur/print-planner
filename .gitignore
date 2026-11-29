@@ -160,3 +160,4 @@ vite.config.ts.timestamp-*
 !.env.example
 playwright-report/
 test-results/
+uploads/

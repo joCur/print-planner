@@ -1,3 +1,4 @@
+import type { Project } from "@print-planner/contracts";
 import type { CSSProperties } from "react";
 import { cn } from "./lib/utils.ts";
 
@@ -14,7 +15,7 @@ function isLight(hex: string): boolean {
 }
 
 // Layer lines in the project's first filament colour stand in for an image; CSS only, no thumbnail.
-export function PlaceholderCover({
+function PlaceholderCover({
   title,
   color,
   className,
@@ -36,5 +37,29 @@ export function PlaceholderCover({
     >
       {title.trim().charAt(0)}
     </span>
+  );
+}
+
+// An imported project shows its stored cover, served by the API; every other project the
+// placeholder in its first filament colour.
+export function ProjectCover({ project, className }: { project: Project; className?: string }) {
+  if (project.hasCover) {
+    return (
+      <img
+        src={`/api/projects/${project.id}/cover`}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className={cn("block w-full bg-surface-2 object-cover", className)}
+        data-testid="project-cover-image"
+      />
+    );
+  }
+  return (
+    <PlaceholderCover
+      title={project.title}
+      color={project.filaments[0]?.color}
+      {...(className === undefined ? {} : { className })}
+    />
   );
 }

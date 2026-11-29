@@ -1,7 +1,10 @@
 import type { HealthResponse, RegistrationResponse } from "@print-planner/contracts";
 import { type Database, pingDatabase } from "@print-planner/db";
+import type { ModelSource } from "@print-planner/importers";
+import type { Storage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { createAuth } from "./auth.ts";
+import { createImportRoutes } from "./imports.ts";
 import { createJobRoutes, createPrintedRoutes } from "./jobs.ts";
 import { createIdeaRoutes, createProjectRoutes } from "./projects.ts";
 import { createQueueRoutes } from "./queue.ts";
@@ -10,9 +13,13 @@ import type { SessionVariables } from "./session.ts";
 export function createApp({
   db,
   registrationEnabled,
+  modelSource,
+  storage,
 }: {
   db: Database;
   registrationEnabled: boolean;
+  modelSource: ModelSource;
+  storage: Storage;
 }) {
   const auth = createAuth(db, { registrationEnabled });
 
@@ -34,7 +41,8 @@ export function createApp({
         c.set("userId", current.user.id);
         await next();
       })
-      .route("/projects", createProjectRoutes(db))
+      .route("/projects", createProjectRoutes(db, storage))
+      .route("/imports", createImportRoutes(db, modelSource, storage))
       .route("/ideas", createIdeaRoutes(db))
       .route("/queue", createQueueRoutes(db))
       .route("/jobs", createJobRoutes(db))

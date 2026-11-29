@@ -201,6 +201,7 @@ function AddRowButton({
 export function ProjectForm({
   project,
   heading,
+  intro,
   submitLabel,
   onSave,
   isSaving,
@@ -208,6 +209,8 @@ export function ProjectForm({
 }: {
   project?: Project;
   heading: string;
+  // Shown between the heading and the form, such as the add page's mode switch.
+  intro?: ReactNode;
   submitLabel: string;
   onSave: (request: ProjectRequest) => void;
   isSaving: boolean;
@@ -256,6 +259,7 @@ export function ProjectForm({
       <h1 className="m-0 mb-[22px] font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em] motion-safe:animate-rise lg:text-[42px]">
         {heading}
       </h1>
+      {intro}
 
       <form className="grid gap-4" onSubmit={handleSubmit} data-testid="project-form">
         <SectionCard title={t("projectForm.basics.title")} delayMs={60}>

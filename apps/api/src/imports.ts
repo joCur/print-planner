@@ -1,0 +1,138 @@
+import {
+  type ImportError,
+  type ImportedModel,
+  type ImportPreview,
+  importPreviewRequestSchema,
+  importRequestSchema,
+  type ValidationError,
+} from "@print-planner/contracts";
+import { type Database, file, project } from "@print-planner/db";
+import { type ModelSource, ModelSourceError } from "@print-planner/importers";
+import type { Storage } from "@print-planner/storage";
+import { Hono } from "hono";
+import { validator } from "hono/validator";
+import { coverKey, findProjects, insertPlatesAndFilaments, toProject } from "./project-rows.ts";
+import type { SessionVariables } from "./session.ts";
+
+const previewRequest = validator("json", (value, c) => {
+  const parsed = importPreviewRequestSchema.safeParse(value);
+  if (!parsed.success) {
+    return c.json({ error: "validation_failed" } satisfies ValidationError, 400);
+  }
+  return parsed.data;
+});
+
+const importRequest = validator("json", (value, c) => {
+  const parsed = importRequestSchema.safeParse(value);
+  if (!parsed.success) {
+    return c.json({ error: "validation_failed" } satisfies ValidationError, 400);
+  }
+  return parsed.data;
+});
+
+type Fetched =
+  | { model: ImportedModel; profileId: string | null }
+  | { error: ImportError["error"]; status: 400 | 404 | 502 };
+
+// The link is only parsed; the source is asked for the model id it contains, never for the link.
+async function fetchFromLink(source: ModelSource, url: string): Promise<Fetched> {
+  const reference = source.parseUrl(url);
+  if (!reference) {
+    return { error: "invalid_url", status: 400 };
+  }
+  try {
+    const model = await source.fetchModel(reference.modelId);
+    if (!model) {
+      return { error: "model_not_found", status: 404 };
+    }
+    return { model, profileId: reference.profileId };
+  } catch (error) {
+    if (error instanceof ModelSourceError) {
+      console.error(error);
+      return { error: "import_failed", status: 502 };
+    }
+    throw error;
+  }
+}
+
+export function createImportRoutes(db: Database, source: ModelSource, storage: Storage) {
+  return new Hono<{ Variables: SessionVariables }>()
+    .post("/preview", previewRequest, async (c) => {
+      const fetched = await fetchFromLink(source, c.req.valid("json").url);
+      if ("error" in fetched) {
+        return c.json({ error: fetched.error } satisfies ImportError, fetched.status);
+      }
+      const { model, profileId } = fetched;
+      const named = model.profiles.some((profile) => profile.id === profileId);
+      const preview: ImportPreview = { ...model, selectedProfileId: named ? profileId : null };
+      return c.json(preview, 200);
+    })
+    .post("/", importRequest, async (c) => {
+      const body = c.req.valid("json");
+      const userId = c.get("userId");
+      const fetched = await fetchFromLink(source, body.url);
+      if ("error" in fetched) {
+        return c.json({ error: fetched.error } satisfies ImportError, fetched.status);
+      }
+      const { model } = fetched;
+      const profile = model.profiles.find((candidate) => candidate.id === body.profileId);
+      if (!profile) {
+        return c.json({ error: "profile_not_found" } satisfies ImportError, 404);
+      }
+
+      let cover: Awaited<ReturnType<ModelSource["fetchCover"]>>;
+      try {
+        cover = await source.fetchCover(model);
+      } catch (error) {
+        if (error instanceof ModelSourceError) {
+          console.error(error);
+          return c.json({ error: "import_failed" } satisfies ImportError, 502);
+        }
+        throw error;
+      }
+
+      const fileId = crypto.randomUUID();
+      const key = coverKey(userId, fileId);
+      await storage.put(key, cover.bytes);
+      let id: string;
+      try {
+        id = await db.transaction(async (tx) => {
+          await tx.insert(file).values({
+            id: fileId,
+            userId,
+            name: cover.name,
+            size: cover.bytes.byteLength,
+            mediaType: cover.mediaType,
+          });
+          const [created] = await tx
+            .insert(project)
+            .values({
+              userId,
+              title: model.title,
+              notes: null,
+              source: "makerworld",
+              estimateOrigin: "makerworld",
+              externalModelId: model.modelId,
+              externalProfileId: profile.id,
+              sourceUrl: body.url,
+              coverFileId: fileId,
+            })
+            .returning({ id: project.id });
+          if (!created) {
+            throw new Error("Inserting the imported project returned no row");
+          }
+          await insertPlatesAndFilaments(tx, created.id, profile);
+          return created.id;
+        });
+      } catch (error) {
+        // Without its row the stored cover would be unreachable, so it goes too.
+        await storage.delete(key);
+        throw error;
+      }
+      const [row] = await findProjects(db, userId, { id });
+      if (!row) {
+        throw new Error(`Project ${id} vanished right after it was imported`);
+      }
+      return c.json(toProject(row), 201);
+    });
+}

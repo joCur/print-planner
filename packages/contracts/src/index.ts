@@ -1,5 +1,20 @@
 export { type HealthResponse, healthResponseSchema } from "./health.ts";
 export {
+  type ImportError,
+  type ImportedModel,
+  type ImportedProfile,
+  type ImportPreview,
+  type ImportPreviewRequest,
+  type ImportRequest,
+  importErrors,
+  importedModelSchema,
+  importedProfileSchema,
+  importPreviewRequestSchema,
+  importPreviewSchema,
+  importRequestSchema,
+  importUrlMaxLength,
+} from "./imports.ts";
+export {
   type Job,
   type JobStatusChange,
   jobSchema,
@@ -13,9 +28,11 @@ export {
 } from "./jobs.ts";
 export {
   estimateOrigins,
+  type FilamentInput,
   filamentInputSchema,
   filamentTypeMaxLength,
   notesMaxLength,
+  type PlateInput,
   type Project,
   type ProjectRequest,
   plateInputSchema,

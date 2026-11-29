@@ -4,14 +4,23 @@ import { runMigrations } from "@print-planner/db/migrate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
+import { testServices } from "./services.ts";
 
 const { REGISTRATION_ENABLED: _ignored, ...envWithoutSwitch } = process.env;
 const closedConfig = loadConfig({ ...envWithoutSwitch, REGISTRATION_ENABLED: "false" });
 const unsetConfig = loadConfig(envWithoutSwitch);
 
 const { db, close } = createDatabase(closedConfig.DATABASE_URL);
-const closedApp = createApp({ db, registrationEnabled: closedConfig.REGISTRATION_ENABLED });
-const unsetApp = createApp({ db, registrationEnabled: unsetConfig.REGISTRATION_ENABLED });
+const closedApp = createApp({
+  db,
+  registrationEnabled: closedConfig.REGISTRATION_ENABLED,
+  ...testServices(closedConfig),
+});
+const unsetApp = createApp({
+  db,
+  registrationEnabled: unsetConfig.REGISTRATION_ENABLED,
+  ...testServices(unsetConfig),
+});
 
 const password = "correct horse battery";
 
