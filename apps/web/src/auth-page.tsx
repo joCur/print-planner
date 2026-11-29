@@ -9,6 +9,7 @@ import { Button } from "./components/ui/button.tsx";
 import { Card } from "./components/ui/card.tsx";
 import { Input } from "./components/ui/input.tsx";
 import { Label } from "./components/ui/label.tsx";
+import { shake } from "./shake.ts";
 
 type Mode = "sign-in" | "sign-up";
 
@@ -33,15 +34,6 @@ const towerLayers = [
   { width: 150, color: "#2f2f33" },
   { width: 110, color: "var(--pp-accent)" },
   { width: 70, color: "var(--pp-accent)" },
-];
-
-const shakeKeyframes: Keyframe[] = [
-  { transform: "translateX(0)" },
-  { transform: "translateX(-6px)", offset: 0.2 },
-  { transform: "translateX(5px)", offset: 0.4 },
-  { transform: "translateX(-3px)", offset: 0.6 },
-  { transform: "translateX(2px)", offset: 0.8 },
-  { transform: "translateX(0)" },
 ];
 
 function delay(ms: number): CSSProperties {
@@ -129,10 +121,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
     if (failedAttempts === 0 || !field) {
       return;
     }
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      return;
-    }
-    field.animate(shakeKeyframes, { duration: 360, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    shake(field);
   }, [failedAttempts]);
 
   const isSignIn = mode === "sign-in";

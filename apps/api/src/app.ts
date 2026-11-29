@@ -2,6 +2,8 @@ import type { HealthResponse, RegistrationResponse } from "@print-planner/contra
 import { type Database, pingDatabase } from "@print-planner/db";
 import { Hono } from "hono";
 import { createAuth } from "./auth.ts";
+import { createProjectRoutes } from "./projects.ts";
+import type { SessionVariables } from "./session.ts";
 
 export function createApp({
   db,
@@ -13,7 +15,7 @@ export function createApp({
   const auth = createAuth(db, { registrationEnabled });
 
   return (
-    new Hono()
+    new Hono<{ Variables: SessionVariables }>()
       .basePath("/api")
       .get("/health", async (c) => {
         await pingDatabase(db);
@@ -27,8 +29,10 @@ export function createApp({
         if (!current) {
           return c.body(null, 401);
         }
+        c.set("userId", current.user.id);
         await next();
       })
+      .route("/projects", createProjectRoutes(db))
   );
 }
 

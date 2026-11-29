@@ -35,7 +35,8 @@
     "label": "Bereiche",
     "ideas": "Ideen",
     "queue": "Warteschlange",
-    "printed": "Gedruckt"
+    "printed": "Gedruckt",
+    "addProject": "Projekt hinzufügen"
   },
   "account": {
     "menu": "Konto",
@@ -58,5 +59,58 @@
       "emptyTitle": "Noch nichts gedruckt",
       "empty": "Fertige Aufträge stehen hier, die neuesten zuerst."
     }
+  },
+  "addProject": {
+    "title": "Projekt hinzufügen",
+    "optional": "(optional)",
+    "cancel": "Abbrechen",
+    "save": "Projekt speichern",
+    "basics": {
+      "title": "Grunddaten",
+      "projectTitle": "Titel",
+      "titlePlaceholder": "Zum Beispiel: Kabelclip",
+      "notes": "Notizen"
+    },
+    "plates": {
+      "title": "Platten",
+      "hint": "Geschätzte Druckzeit und Filament pro Platte, in Druckreihenfolge.",
+      "hours": "Platte {{number}}: Stunden",
+      "minutes": "Platte {{number}}: Minuten",
+      "grams": "Platte {{number}}: Filament in Gramm",
+      "add": "Platte hinzufügen",
+      "remove": "Platte {{number}} entfernen",
+      "total": "Gesamt"
+    },
+    "filaments": {
+      "title": "Filamente",
+      "hint": "Die Filamente, die dieses Projekt braucht.",
+      "color": "Filament {{number}}: Farbe",
+      "type": "Filament {{number}}: Typ",
+      "typePlaceholder": "Typ, zum Beispiel PLA",
+      "grams": "Filament {{number}}: Gramm",
+      "add": "Filament hinzufügen",
+      "remove": "Filament {{number}} entfernen"
+    },
+    "errors": {
+      "titleMissing": "Gib dem Projekt einen Titel.",
+      "saveFailed": "Das Projekt konnte nicht gespeichert werden. Bitte versuche es noch einmal."
+    }
+  },
+  "units": {
+    "hours": "h",
+    "minutes": "min",
+    "grams": "g",
+    "duration": "{{hours}} h {{minutes}} min",
+    "durationMinutes": "{{minutes}} min",
+    "weight": "{{grams}} g"
+  },
+  "project": {
+    "source": {
+      "manual": "Von Hand",
+      "makerworld": "MakerWorld"
+    },
+    "plateCount_one": "{{count}} Platte",
+    "plateCount_other": "{{count}} Platten",
+    "noEstimate": "Noch keine Schätzung"
   }
 }

@@ -6,10 +6,13 @@ import {
   Outlet,
   redirect,
 } from "@tanstack/react-router";
+import { AddProjectPage } from "./add-project-page.tsx";
 import { AppShell } from "./app-shell.tsx";
 import { AreaPage } from "./area-page.tsx";
 import { registrationQuery, sessionQuery } from "./auth-client.ts";
 import { AuthPage } from "./auth-page.tsx";
+import { IdeasPage } from "./ideas-page.tsx";
+import { projectsQuery } from "./projects-client.ts";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -69,7 +72,8 @@ const indexRoute = createRoute({
 const ideasRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/ideas",
-  component: () => <AreaPage area="ideas" />,
+  loader: ({ context }) => context.queryClient.ensureQueryData(projectsQuery),
+  component: IdeasPage,
 });
 
 const queueRoute = createRoute({
@@ -84,10 +88,16 @@ const printedRoute = createRoute({
   component: () => <AreaPage area="printed" />,
 });
 
+const addProjectRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/add",
+  component: AddProjectPage,
+});
+
 const routeTree = rootRoute.addChildren([
   signInRoute,
   signUpRoute,
-  appRoute.addChildren([indexRoute, ideasRoute, queueRoute, printedRoute]),
+  appRoute.addChildren([indexRoute, ideasRoute, queueRoute, printedRoute, addProjectRoute]),
 ]);
 
 export function createAppRouter(queryClient: QueryClient) {
@@ -97,5 +107,9 @@ export function createAppRouter(queryClient: QueryClient) {
 declare module "@tanstack/react-router" {
   interface Register {
     router: ReturnType<typeof createAppRouter>;
+  }
+  interface HistoryState {
+    // Set after saving a project so Ideas can point out the new card.
+    addedProjectId?: string;
   }
 }

@@ -35,7 +35,8 @@
     "label": "Areas",
     "ideas": "Ideas",
     "queue": "Queue",
-    "printed": "Printed"
+    "printed": "Printed",
+    "addProject": "Add project"
   },
   "account": {
     "menu": "Account",
@@ -58,5 +59,58 @@
       "emptyTitle": "Nothing printed yet",
       "empty": "Finished jobs are listed here, newest first."
     }
+  },
+  "addProject": {
+    "title": "Add project",
+    "optional": "(optional)",
+    "cancel": "Cancel",
+    "save": "Save project",
+    "basics": {
+      "title": "Basics",
+      "projectTitle": "Title",
+      "titlePlaceholder": "For example: cable clip",
+      "notes": "Notes"
+    },
+    "plates": {
+      "title": "Plates",
+      "hint": "Estimated print time and filament per plate, in printing order.",
+      "hours": "Plate {{number}}: hours",
+      "minutes": "Plate {{number}}: minutes",
+      "grams": "Plate {{number}}: filament in grams",
+      "add": "Add plate",
+      "remove": "Remove plate {{number}}",
+      "total": "Total"
+    },
+    "filaments": {
+      "title": "Filaments",
+      "hint": "The filaments this project uses.",
+      "color": "Filament {{number}}: colour",
+      "type": "Filament {{number}}: type",
+      "typePlaceholder": "Type, for example PLA",
+      "grams": "Filament {{number}}: grams",
+      "add": "Add filament",
+      "remove": "Remove filament {{number}}"
+    },
+    "errors": {
+      "titleMissing": "Give the project a title.",
+      "saveFailed": "The project could not be saved. Please try again."
+    }
+  },
+  "units": {
+    "hours": "h",
+    "minutes": "min",
+    "grams": "g",
+    "duration": "{{hours}} h {{minutes}} min",
+    "durationMinutes": "{{minutes}} min",
+    "weight": "{{grams}} g"
+  },
+  "project": {
+    "source": {
+      "manual": "By hand",
+      "makerworld": "MakerWorld"
+    },
+    "plateCount_one": "{{count}} plate",
+    "plateCount_other": "{{count}} plates",
+    "noEstimate": "No estimate yet"
   }
 }
