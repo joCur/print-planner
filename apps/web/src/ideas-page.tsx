@@ -171,7 +171,7 @@ function IdeaCard({
         <div className="relative">
           <ProjectCover
             project={project}
-            className="h-full min-h-[96px] text-[34px] min-[560px]:aspect-[4/3] min-[560px]:text-[52px]"
+            className="h-full min-h-[96px] min-[560px]:aspect-[4/3]"
           />
           <span className="absolute top-2 left-2 hidden h-6 items-center rounded-full bg-[var(--pp-glass)] px-2.5 font-[650] text-[12px] text-foreground backdrop-blur-md min-[560px]:inline-flex">
             {t(`project.source.${project.source}`)}

@@ -281,7 +281,8 @@ function render(kind: Kind, config: Config, segments: Segment[], parts: Parts, t
   set(parts.led, "opacity", extruding ? blink : kind === "idle" ? 0.35 : 1);
 }
 
-function layerColor(colors: string[], layer: number, layers: number): string {
+// Filament colours fill the layers in bands from the bottom up, in filament order.
+export function layerColor(colors: string[], layer: number, layers: number): string {
   const index = Math.min(colors.length - 1, Math.floor((layer * colors.length) / layers));
   const color = colors[index];
   if (color === undefined) {

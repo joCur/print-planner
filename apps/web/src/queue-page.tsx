@@ -561,7 +561,7 @@ function JobCard({
         </span>
         <ProjectCover
           project={project}
-          className="size-[46px] rounded-xl text-[19px] [grid-area:cv] min-[720px]:size-12"
+          className="size-[46px] rounded-xl [grid-area:cv] min-[720px]:size-12"
         />
         <div className="grid min-w-0 gap-1.5 [grid-area:bd]">
           <h2 className="m-0 flex min-w-0 items-baseline gap-2 font-[650] text-[15.5px] leading-snug">

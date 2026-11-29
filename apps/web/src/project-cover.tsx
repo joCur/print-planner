@@ -1,48 +1,106 @@
 import type { Project } from "@print-planner/contracts";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useId } from "react";
 import { cn } from "./lib/utils.ts";
+import { layerColor } from "./print-loop.tsx";
 
-// Projects without filaments get a neutral forest-grey cover, so the placeholder never looks like a colour choice.
-const neutralColor = "#4f585e";
+// Projects without filaments get neutral layers, so the placeholder never looks like a colour choice.
+const neutralColor = "var(--pp-ink-3)";
 
-function isLight(hex: string): boolean {
-  const value = Number.parseInt(hex.slice(1), 16);
-  const red = (value >> 16) & 0xff;
-  const green = (value >> 8) & 0xff;
-  const blue = value & 0xff;
-  // Perceived brightness (ITU-R BT.601 weights), on a 0-255 scale.
-  return red * 0.299 + green * 0.587 + blue * 0.114 > 150;
+// The piece stands centred in a 4:3 box; the SVG scales it to fit any cover, from a 42 px row to
+// the large cover, without stretching it.
+const box = { width: 120, height: 90 };
+const piece = { bottom: 71, height: 52, widest: 96, narrowest: 40 };
+const seam = 0.6;
+
+function layersOf(colors: string[]) {
+  // One layer per filament, but never so few that it stops reading as a print, nor so many that
+  // the layers blur together in a small row.
+  const count = Math.min(8, Math.max(5, colors.length));
+  const height = piece.height / count;
+  return Array.from({ length: count }, (_, layer) => {
+    const width = piece.widest - ((piece.widest - piece.narrowest) * layer) / (count - 1);
+    return {
+      layer,
+      x: (box.width - width) / 2,
+      y: piece.bottom - (layer + 1) * height + seam / 2,
+      width,
+      height: height - seam,
+      color: layerColor(colors, layer, count),
+    };
+  });
 }
 
-// Layer lines in the project's first filament colour stand in for an image; CSS only, no thumbnail.
-function PlaceholderCover({
-  title,
-  color,
-  className,
-}: {
-  title: string;
-  color: string | undefined;
-  className?: string;
-}) {
-  const base = color ?? neutralColor;
+// The finished piece of the print loop, in the project's filament colours from the bottom up, on a
+// plate tinted with its first filament. Drawn from stored data; nothing is generated or stored.
+function PlaceholderCover({ colors, className }: { colors: string[]; className?: string }) {
+  const linesId = useId();
+  const layers = layersOf(colors);
   return (
     <span
       className={cn(
-        "grid place-items-center bg-[repeating-linear-gradient(0deg,rgb(0_0_0/0.07)_0_2px,transparent_2px_5px),linear-gradient(150deg,color-mix(in_srgb,var(--cover),#fff_18%),color-mix(in_srgb,var(--cover),#000_22%))] font-bold font-display uppercase leading-none",
-        isLight(base) ? "text-[#151515]" : "text-[#f3f2ed]",
+        "relative block overflow-hidden bg-[radial-gradient(var(--pp-dot)_1px,transparent_1.3px),radial-gradient(closest-side,var(--pp-cover-glow),transparent),linear-gradient(color-mix(in_srgb,var(--cover)_14%,var(--pp-cover-plate)),color-mix(in_srgb,var(--cover)_14%,var(--pp-cover-plate)))] bg-[length:9px_9px,100%_100%,100%_100%]",
         className,
       )}
-      style={{ "--cover": base } as CSSProperties}
+      style={{ "--cover": colors[0] } as CSSProperties}
       data-cover=""
+      data-testid="project-cover-placeholder"
       aria-hidden="true"
     >
-      {title.trim().charAt(0)}
+      <svg
+        viewBox={`0 0 ${box.width} ${box.height}`}
+        className="absolute inset-0 size-full"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <defs>
+          <pattern id={linesId} width={4} height={2.2} patternUnits="userSpaceOnUse">
+            <rect className="pp-cover-lines" width={4} height={0.6} />
+          </pattern>
+        </defs>
+        <ellipse
+          className="pp-cover-shadow"
+          cx={box.width / 2}
+          cy={piece.bottom + 1.2}
+          rx={piece.widest / 2 + 6}
+          ry={3.4}
+        />
+        {layers.map(({ layer, x, y, width, height, color }) => (
+          <g key={layer}>
+            <rect
+              className="pp-cover-layer"
+              data-testid="cover-layer"
+              x={x}
+              y={y}
+              width={width}
+              height={height}
+              rx={Math.min(1.4, height / 4)}
+              style={{ fill: color }}
+            />
+            <rect
+              x={x}
+              y={y}
+              width={width}
+              height={height}
+              rx={Math.min(1.4, height / 4)}
+              fill={`url(#${linesId})`}
+            />
+            <rect
+              className="pp-cover-highlight"
+              x={x + 1.2}
+              y={y + 0.5}
+              width={width - 2.4}
+              height={Math.max(0.9, height * 0.12)}
+              rx={0.6}
+            />
+          </g>
+        ))}
+      </svg>
     </span>
   );
 }
 
 // An imported project shows its stored cover, served by the API; every other project the
-// placeholder in its first filament colour.
+// placeholder in its filament colours.
 export function ProjectCover({ project, className }: { project: Project; className?: string }) {
   if (project.hasCover) {
     return (
@@ -57,10 +115,10 @@ export function ProjectCover({ project, className }: { project: Project; classNa
       />
     );
   }
+  const colors = project.filaments.map((filament) => filament.color);
   return (
     <PlaceholderCover
-      title={project.title}
-      color={project.filaments[0]?.color}
+      colors={colors.length > 0 ? colors : [neutralColor]}
       {...(className === undefined ? {} : { className })}
     />
   );
