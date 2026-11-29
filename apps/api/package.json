@@ -21,6 +21,7 @@
     "@print-planner/threemf": "workspace:*",
     "better-auth": "1.7.28",
     "hono": "4.13.23",
+    "nodemailer": "10.6.1",
     "zod": "4.6.7"
   }
 }

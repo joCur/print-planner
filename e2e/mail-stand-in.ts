@@ -15,24 +15,55 @@ interface ReceivedMail {
 
 const received: ReceivedMail[] = [];
 
-function decodeWord(value: string): string {
-  return value.replace(/=\?UTF-8\?B\?([^?]+)\?=/gi, (_word, base64: string) =>
-    Buffer.from(base64, "base64").toString("utf8"),
-  );
+// Decodes RFC 2047 encoded words in both the B (base64) and Q (quoted-printable) forms.
+function decodeWords(value: string): string {
+  return value
+    .replace(/\?=\s+=\?/g, "?==?")
+    .replace(/=\?UTF-8\?([BQ])\?([^?]*)\?=/gi, (_word, form: string, encoded: string) =>
+      form.toUpperCase() === "B"
+        ? Buffer.from(encoded, "base64").toString("utf8")
+        : decodeQuotedPrintable(encoded.replaceAll("_", " ")),
+    );
+}
+
+function decodeQuotedPrintable(value: string): string {
+  const bytes = value
+    .replace(/=\r\n/g, "")
+    .replace(/=([0-9A-F]{2})/gi, (_match, hex: string) =>
+      String.fromCharCode(Number.parseInt(hex, 16)),
+    );
+  return Buffer.from(bytes, "latin1").toString("utf8");
+}
+
+function decodeBody(body: string, encoding: string): string {
+  switch (encoding.toLowerCase()) {
+    case "base64":
+      return Buffer.from(body.replaceAll("\r\n", ""), "base64").toString("utf8");
+    case "quoted-printable":
+      return decodeQuotedPrintable(body);
+    default:
+      return body;
+  }
 }
 
 function parse(data: string): ReceivedMail {
-  const [head = "", body = ""] = data.split("\r\n\r\n");
+  const separator = data.indexOf("\r\n\r\n");
+  const head = data.slice(0, separator);
+  const body = data.slice(separator + 4).replace(/^\.\./gm, ".");
+  // Long header values continue on lines that start with whitespace.
   const headers = new Map(
-    head.split("\r\n").map((line) => {
-      const colon = line.indexOf(":");
-      return [line.slice(0, colon).toLowerCase(), line.slice(colon + 1).trim()] as const;
-    }),
+    head
+      .replace(/\r\n[ \t]+/g, " ")
+      .split("\r\n")
+      .map((line) => {
+        const colon = line.indexOf(":");
+        return [line.slice(0, colon).toLowerCase(), line.slice(colon + 1).trim()] as const;
+      }),
   );
   return {
     to: headers.get("to") ?? "",
-    subject: decodeWord(headers.get("subject") ?? ""),
-    text: Buffer.from(body.replaceAll("\r\n", ""), "base64").toString("utf8"),
+    subject: decodeWords(headers.get("subject") ?? ""),
+    text: decodeBody(body, headers.get("content-transfer-encoding") ?? "7bit"),
   };
 }
 
