@@ -14,11 +14,18 @@ const closedPort = 3101;
 const makerWorldPort = 3102;
 const smtpPort = 3103;
 export const mailStandInPort = 3104;
+const plainHttpPort = 3105;
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 
 // A second server with sign-up switched off and no mail server, because both are read once at
 // start.
 const closedServerSpecs = ["registration-disabled.spec.ts", "password-reset-unavailable.spec.ts"];
+
+// Browsers count localhost as a secure context, a home server reached over plain HTTP by its
+// address or host name not. The browser maps this host name to the loopback address so that a
+// third server is reached the way a home server is.
+const plainHttpHost = "print-planner.test";
+const plainHttpSpecs = ["plain-http.spec.ts"];
 
 const sharedEnv = {
   DATABASE_URL: databaseUrl,
@@ -78,7 +85,7 @@ export default defineConfig({
   projects: [
     {
       name: "chromium",
-      testIgnore: closedServerSpecs,
+      testIgnore: [...closedServerSpecs, ...plainHttpSpecs],
       use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${port}` },
     },
     {
@@ -86,11 +93,21 @@ export default defineConfig({
       testMatch: closedServerSpecs,
       use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${closedPort}` },
     },
+    {
+      name: "chromium, plain HTTP on a host name other than localhost",
+      testMatch: plainHttpSpecs,
+      use: {
+        ...devices["Desktop Chrome"],
+        baseURL: `http://${plainHttpHost}:${plainHttpPort}`,
+        launchOptions: { args: [`--host-resolver-rules=MAP ${plainHttpHost} 127.0.0.1`] },
+      },
+    },
   ],
   webServer: [
     makerWorldStandIn,
     mailStandIn,
     server(port, true, mailEnv),
     server(closedPort, false, {}),
+    server(plainHttpPort, true, { BETTER_AUTH_URL: `http://${plainHttpHost}:${plainHttpPort}` }),
   ],
 });
