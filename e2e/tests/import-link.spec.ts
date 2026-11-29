@@ -17,7 +17,9 @@ async function signUp(page: Page, email: string) {
 }
 
 async function expectImportStartedWith(page: Page, expectedUrl: string) {
-  await expect(page.getByTestId("import-url-input")).toHaveValue(expectedUrl);
+  const entry = page.getByTestId("import-entry");
+  await expect(entry).toHaveCount(1);
+  await expect(entry).toHaveAttribute("data-url", expectedUrl);
   await expect(page.getByTestId("import-model")).toBeVisible();
   const fromLink = page
     .getByTestId("import-profile")

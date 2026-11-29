@@ -61,8 +61,9 @@ test("on a phone, each profile shows every printer it fits, and two chosen profi
 
   const profiles = page.getByTestId("import-profile");
   await expect(profiles).toHaveCount(3);
-  await expect(profiles.first().getByTestId("import-profile-other-printer")).toHaveText([
+  await expect(profiles.first().getByTestId("import-profile-printer")).toHaveText([
     "A1",
+    "A1 mini",
     "A2L",
     "H2C",
     "H2D",

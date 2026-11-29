@@ -67,8 +67,8 @@ type EntryState =
   | { status: "unavailable"; reason: ImportFallback }
   | { status: "failed" };
 
-// One link in the list. Attention counts the times the card should catch the eye, such as when
-// its link is pasted again.
+// One link in the list. Attention counts the times its link was pasted again, so the card can
+// show itself instead of a second one.
 export type ImportEntry = EntryState & { key: number; url: string; attention: number };
 
 export interface UnavailableEntry {
@@ -165,12 +165,7 @@ export function useImportList({
   function settle(key: number, request: number, settled: EntryState) {
     changeEntry(key, (entry) =>
       entry.status === "loading" && entry.request === request
-        ? {
-            ...settled,
-            key,
-            url: entry.url,
-            attention: settled.status === "refused" ? entry.attention + 1 : entry.attention,
-          }
+        ? { ...settled, key, url: entry.url, attention: entry.attention }
         : entry,
     );
   }
@@ -771,6 +766,7 @@ function AddBar({ list }: { list: ImportList }) {
           disabled={!ready || adding}
           onClick={() => void list.addAll()}
           data-testid="import-confirm"
+          data-count={count}
         >
           {count > 1
             ? t(
