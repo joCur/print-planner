@@ -15,11 +15,14 @@ export function createApp({
   registrationEnabled,
   modelSource,
   storage,
+  now,
 }: {
   db: Database;
   registrationEnabled: boolean;
   modelSource: ModelSource;
   storage: Storage;
+  // The clock rate limits and caches read; tests move it instead of waiting.
+  now: () => number;
 }) {
   const auth = createAuth(db, { registrationEnabled });
 
@@ -42,7 +45,7 @@ export function createApp({
         await next();
       })
       .route("/projects", createProjectRoutes(db, storage))
-      .route("/imports", createImportRoutes(db, modelSource, storage))
+      .route("/imports", createImportRoutes(db, modelSource, storage, now))
       .route("/ideas", createIdeaRoutes(db))
       .route("/queue", createQueueRoutes(db))
       .route("/jobs", createJobRoutes(db))

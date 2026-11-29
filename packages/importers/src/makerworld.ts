@@ -119,11 +119,37 @@ export interface MakerWorldOptions {
   fetch: typeof globalThis.fetch;
 }
 
-async function request(fetch: typeof globalThis.fetch, url: URL, accept: string) {
+// A MakerWorld that stops answering must not hold an import open, so the limit covers reading
+// the body as well as waiting for the response.
+const requestTimeoutMs = 10_000;
+
+async function request<T>(
+  fetch: typeof globalThis.fetch,
+  url: URL,
+  accept: string,
+  read: (response: Response) => Promise<T>,
+): Promise<T> {
+  const target = `${url.origin}${url.pathname}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort(
+      new ModelSourceError(`Requesting ${target} took longer than ${requestTimeoutMs} ms`),
+    );
+  }, requestTimeoutMs);
   try {
-    return await fetch(url, { headers: { accept }, redirect: "error" });
+    const response = await fetch(url, {
+      headers: { accept },
+      redirect: "error",
+      signal: controller.signal,
+    });
+    return await read(response);
   } catch (error) {
-    throw new ModelSourceError(`Requesting ${url.origin}${url.pathname} failed`, { cause: error });
+    if (error instanceof ModelSourceError) {
+      throw error;
+    }
+    throw new ModelSourceError(`Requesting ${target} failed`, { cause: error });
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -139,26 +165,27 @@ export function createMakerWorldSource({
 
     async fetchModel(modelId) {
       const url = new URL(`/v1/design-service/design/${encodeURIComponent(modelId)}`, apiUrl);
-      const response = await request(fetch, url, "application/json");
-      if (response.status === 404) {
-        return undefined;
-      }
-      if (!response.ok) {
-        throw new ModelSourceError(`MakerWorld answered ${response.status} for model ${modelId}`);
-      }
-      let body: unknown;
-      try {
-        body = await response.json();
-      } catch (error) {
-        throw new ModelSourceError(`MakerWorld sent no JSON for model ${modelId}`, {
-          cause: error,
-        });
-      }
-      const model = mapMakerWorldDesign(body);
-      if (model !== undefined && model.modelId !== modelId) {
-        throw new ModelSourceError(`MakerWorld answered model ${model.modelId} for ${modelId}`);
-      }
-      return model;
+      return request(fetch, url, "application/json", async (response) => {
+        if (response.status === 404) {
+          return undefined;
+        }
+        if (!response.ok) {
+          throw new ModelSourceError(`MakerWorld answered ${response.status} for model ${modelId}`);
+        }
+        let body: unknown;
+        try {
+          body = await response.json();
+        } catch (error) {
+          throw new ModelSourceError(`MakerWorld sent no JSON for model ${modelId}`, {
+            cause: error,
+          });
+        }
+        const model = mapMakerWorldDesign(body);
+        if (model !== undefined && model.modelId !== modelId) {
+          throw new ModelSourceError(`MakerWorld answered model ${model.modelId} for ${modelId}`);
+        }
+        return model;
+      });
     },
 
     async fetchCover(model): Promise<CoverImage> {
@@ -166,11 +193,12 @@ export function createMakerWorldSource({
       if (url.origin !== imageOrigin) {
         throw new ModelSourceError(`Cover of model ${model.modelId} is not on ${imageOrigin}`);
       }
-      const response = await request(fetch, url, "image/*");
-      if (!response.ok) {
-        throw new ModelSourceError(`Cover of model ${model.modelId} answered ${response.status}`);
-      }
-      const bytes = new Uint8Array(await response.arrayBuffer());
+      const bytes = await request(fetch, url, "image/*", async (response) => {
+        if (!response.ok) {
+          throw new ModelSourceError(`Cover of model ${model.modelId} answered ${response.status}`);
+        }
+        return new Uint8Array(await response.arrayBuffer());
+      });
       if (bytes.byteLength > coverMaxBytes) {
         throw new ModelSourceError(
           `Cover of model ${model.modelId} has ${bytes.byteLength} bytes, more than ${coverMaxBytes}`,

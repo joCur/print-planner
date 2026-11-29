@@ -3,6 +3,7 @@ import type {
   ImportPreview,
   ImportRequest,
   JobStatusChange,
+  Project,
   ProjectRequest,
 } from "@print-planner/contracts";
 import { queryOptions } from "@tanstack/react-query";
@@ -128,6 +129,14 @@ export async function removeJob(id: string) {
 
 export type ImportFailure = ImportError["error"];
 
+// Failures that are no fault of the link: MakerWorld did not deliver, or the user has to wait.
+// The project is then added by hand instead.
+export type ImportFallback = Extract<ImportFailure, "import_failed" | "rate_limited">;
+
+export function needsFallback(failure: ImportFailure): failure is ImportFallback {
+  return failure === "import_failed" || failure === "rate_limited";
+}
+
 // A refused or failed import is an expected answer the page explains, so it is returned rather
 // than thrown; anything else is a fault.
 export async function previewImport(
@@ -137,7 +146,12 @@ export async function previewImport(
   if (response.status === 200) {
     return { preview: await response.json() };
   }
-  if (response.status === 400 || response.status === 404 || response.status === 502) {
+  if (
+    response.status === 400 ||
+    response.status === 404 ||
+    response.status === 429 ||
+    response.status === 502
+  ) {
     const body = await response.json();
     if ("error" in body && body.error !== "validation_failed") {
       return { failure: body.error };
@@ -146,10 +160,18 @@ export async function previewImport(
   throw new Error(`Loading the model failed with status ${response.status}`);
 }
 
-export async function importProject(request: ImportRequest) {
+export async function importProject(
+  request: ImportRequest,
+): Promise<{ project: Project } | { fallback: ImportFallback }> {
   const response = await apiClient.api.imports.$post({ json: request });
   if (response.status === 201) {
-    return response.json();
+    return { project: await response.json() };
+  }
+  if (response.status === 429 || response.status === 502) {
+    const body = await response.json();
+    if (needsFallback(body.error)) {
+      return { fallback: body.error };
+    }
   }
   throw new Error(`Importing the model failed with status ${response.status}`);
 }

@@ -200,6 +200,7 @@ function AddRowButton({
 // The form for adding a project and for editing one; without a project it starts empty.
 export function ProjectForm({
   project,
+  initialNotes,
   heading,
   intro,
   submitLabel,
@@ -208,6 +209,8 @@ export function ProjectForm({
   saveFailed,
 }: {
   project?: Project;
+  // Notes for a new project to start with, such as the link of an import that failed.
+  initialNotes?: string | undefined;
   heading: string;
   // Shown between the heading and the form, such as the add page's mode switch.
   intro?: ReactNode;
@@ -224,7 +227,7 @@ export function ProjectForm({
   const titleRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState(project?.title ?? "");
-  const [notes, setNotes] = useState(project?.notes ?? "");
+  const [notes, setNotes] = useState(project?.notes ?? initialNotes ?? "");
   const [titleMissing, setTitleMissing] = useState(false);
   const [plates, setPlates] = useState(() => plateRows(project));
   const [filaments, setFilaments] = useState(() => filamentRows(project));

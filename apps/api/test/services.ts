@@ -1,4 +1,4 @@
-import { createMakerWorldSource } from "@print-planner/importers";
+import { createMakerWorldSource, withModelCache } from "@print-planner/importers";
 import { isRecorded, recordedCover, recordedDesign } from "@print-planner/importers/fixtures";
 import { createFileSystemStorage } from "@print-planner/storage";
 import type { Config } from "../src/config.ts";
@@ -31,13 +31,21 @@ export function makerWorldStandIn(config: Config) {
   return { fetch, requests };
 }
 
-export function testServices(config: Config, fetch = makerWorldStandIn(config).fetch) {
+export function testServices(
+  config: Config,
+  fetch = makerWorldStandIn(config).fetch,
+  now: () => number = Date.now,
+) {
   return {
-    modelSource: createMakerWorldSource({
-      apiUrl: config.MAKERWORLD_API_URL,
-      imageUrl: config.MAKERWORLD_IMAGE_URL,
-      fetch,
-    }),
+    modelSource: withModelCache(
+      createMakerWorldSource({
+        apiUrl: config.MAKERWORLD_API_URL,
+        imageUrl: config.MAKERWORLD_IMAGE_URL,
+        fetch,
+      }),
+      now,
+    ),
     storage: createFileSystemStorage(config.UPLOAD_DIR),
+    now,
   };
 }

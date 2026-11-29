@@ -12,6 +12,7 @@ import type { Storage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { coverKey, findProjects, insertPlatesAndFilaments, toProject } from "./project-rows.ts";
+import { createRateLimit } from "./rate-limit.ts";
 import type { SessionVariables } from "./session.ts";
 
 const previewRequest = validator("json", (value, c) => {
@@ -55,9 +56,33 @@ async function fetchFromLink(source: ModelSource, url: string): Promise<Fetched>
   }
 }
 
-export function createImportRoutes(db: Database, source: ModelSource, storage: Storage) {
+// Each user may start 20 imports in 10 minutes. Loading a preview starts one and confirming it
+// finishes it, so both steps are limited, each on its own.
+const importLimit = { limit: 20, windowMs: 10 * 60 * 1000 };
+
+function rateLimited(retryAfterSeconds: number) {
+  return {
+    body: { error: "rate_limited" } satisfies ImportError,
+    headers: { "retry-after": String(retryAfterSeconds) },
+  };
+}
+
+export function createImportRoutes(
+  db: Database,
+  source: ModelSource,
+  storage: Storage,
+  now: () => number,
+) {
+  const previewLimit = createRateLimit({ ...importLimit, now });
+  const confirmLimit = createRateLimit({ ...importLimit, now });
+
   return new Hono<{ Variables: SessionVariables }>()
     .post("/preview", previewRequest, async (c) => {
+      const wait = previewLimit.attempt(c.get("userId"));
+      if (wait !== undefined) {
+        const refused = rateLimited(wait);
+        return c.json(refused.body, 429, refused.headers);
+      }
       const fetched = await fetchFromLink(source, c.req.valid("json").url);
       if ("error" in fetched) {
         return c.json({ error: fetched.error } satisfies ImportError, fetched.status);
@@ -70,6 +95,11 @@ export function createImportRoutes(db: Database, source: ModelSource, storage: S
     .post("/", importRequest, async (c) => {
       const body = c.req.valid("json");
       const userId = c.get("userId");
+      const wait = confirmLimit.attempt(userId);
+      if (wait !== undefined) {
+        const refused = rateLimited(wait);
+        return c.json(refused.body, 429, refused.headers);
+      }
       const fetched = await fetchFromLink(source, body.url);
       if ("error" in fetched) {
         return c.json({ error: fetched.error } satisfies ImportError, fetched.status);

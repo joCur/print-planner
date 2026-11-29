@@ -219,3 +219,110 @@ describe("the cover of an imported project", () => {
     expect(added.filter((path) => remaining.has(path))).toEqual([]);
   });
 });
+
+// An app of its own, so its cache and rate limits start empty, answered by the given MakerWorld
+// and reading the given clock.
+function appWith(fetch: typeof globalThis.fetch, now: () => number = Date.now) {
+  return createApp({ db, registrationEnabled: true, ...testServices(config, fetch, now) });
+}
+
+function postTo(target: ReturnType<typeof appWith>, cookie: string, path: string, body: unknown) {
+  return Promise.resolve(
+    target.request(path, {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify(body),
+    }),
+  );
+}
+
+describe("a MakerWorld that fails", () => {
+  it.each([
+    ["answers with a server error", () => Response.json({ error: "internal" }, { status: 500 })],
+    ["answers with a shape the mapping cannot read", () => Response.json({ id: "not a number" })],
+    ["answers with something that is not JSON", () => new Response("<html>challenge</html>")],
+    [
+      "cannot be reached",
+      () => {
+        throw new TypeError("fetch failed");
+      },
+    ],
+  ])("reports a failed import when it %s, and creates nothing", async (_name, answer) => {
+    const failing = appWith(async () => answer());
+    const cookie = await signedInUser();
+
+    const previewed = await postTo(failing, cookie, "/api/imports/preview", { url: bookmarkUrl });
+    const importedResponse = await postTo(failing, cookie, "/api/imports", {
+      url: bookmarkUrl,
+      profileId: "977265",
+    });
+
+    expect(previewed.status).toBe(502);
+    expect(await previewed.json()).toEqual({ error: "import_failed" });
+    expect(importedResponse.status).toBe(502);
+    expect(await importedResponse.json()).toEqual({ error: "import_failed" });
+    const projects = await app.request("/api/projects", { headers: { cookie } });
+    expect(await projects.json()).toEqual([]);
+  });
+});
+
+describe("a model fetched within the last hour", () => {
+  it("is not requested from MakerWorld again, until the hour is over", async () => {
+    const standIn = makerWorldStandIn(config);
+    let clock = Date.parse("2026-11-29T10:00:00Z");
+    const cached = appWith(standIn.fetch, () => clock);
+    const first = await signedInUser();
+    const second = await signedInUser();
+    const designRequests = () =>
+      standIn.requests.filter((url) => url.pathname.startsWith("/v1/design-service/")).length;
+
+    expect((await postTo(cached, first, "/api/imports/preview", { url: bookmarkUrl })).status).toBe(
+      200,
+    );
+    expect(
+      (await postTo(cached, first, "/api/imports", { url: bookmarkUrl, profileId: "977265" }))
+        .status,
+    ).toBe(201);
+    expect(designRequests()).toBe(1);
+    const afterFirstImport = standIn.requests.length;
+
+    clock += 59 * 60 * 1000;
+    const again = await postTo(cached, second, "/api/imports", {
+      url: bookmarkUrl,
+      profileId: "977265",
+    });
+    expect(again.status).toBe(201);
+    expect(standIn.requests).toHaveLength(afterFirstImport);
+
+    clock += 60 * 1000;
+    await postTo(cached, second, "/api/imports/preview", { url: bookmarkUrl });
+    expect(designRequests()).toBe(2);
+  });
+});
+
+describe("the import rate limit", () => {
+  it("refuses a user's 21st import within 10 minutes with 429, and leaves other users alone", async () => {
+    let clock = Date.parse("2026-11-29T10:00:00Z");
+    const limited = appWith(makerWorldStandIn(config).fetch, () => clock);
+    const busy = await signedInUser();
+    const other = await signedInUser();
+
+    for (let started = 0; started < 20; started += 1) {
+      const response = await postTo(limited, busy, "/api/imports/preview", { url: bookmarkUrl });
+      expect(response.status).toBe(200);
+      clock += 1000;
+    }
+    const refused = await postTo(limited, busy, "/api/imports/preview", { url: bookmarkUrl });
+    const forOther = await postTo(limited, other, "/api/imports/preview", { url: bookmarkUrl });
+
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toEqual({ error: "rate_limited" });
+    expect(Number(refused.headers.get("retry-after"))).toBeGreaterThan(0);
+    expect(forOther.status).toBe(200);
+
+    // The first of the 20 imports was 20 seconds ago; once it is 10 minutes old, one more fits.
+    clock += 10 * 60 * 1000 - 20 * 1000;
+    const later = await postTo(limited, busy, "/api/imports/preview", { url: bookmarkUrl });
+    expect(later.status).toBe(200);
+  });
+});
