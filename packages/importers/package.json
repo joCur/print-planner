@@ -8,7 +8,8 @@
     "./fixtures": "./fixtures/makerworld/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:drift": "node scripts/check-drift.ts"
   },
   "dependencies": {
     "@print-planner/contracts": "workspace:*",
