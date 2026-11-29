@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createDatabase } from "@print-planner/db";
 import { runMigrations } from "@print-planner/db/migrate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
 
@@ -52,9 +53,11 @@ function signIn(email: string, attempt: string): Promise<Response> {
   return post("/api/auth/sign-in/email", { email, password: attempt });
 }
 
+const sessionBody = z.object({ user: z.object({ email: z.string() }) }).nullable();
+
 async function signedInEmail(cookie: string): Promise<string | undefined> {
   const response = await app.request("/api/auth/get-session", { headers: { cookie } });
-  const body: { user: { email: string } } | null = await response.json();
+  const body = sessionBody.parse(await response.json());
   return body?.user.email;
 }
 

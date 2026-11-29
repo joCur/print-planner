@@ -2,9 +2,57 @@
   "app": {
     "title": "Print Planner"
   },
-  "health": {
-    "pending": "Connecting to the server…",
-    "ok": "Server is reachable.",
-    "error": "Server is not reachable."
+  "auth": {
+    "tagline": "Your MakerWorld models as an ordered print queue.",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint_one": "At least {{count}} character.",
+    "passwordHint_other": "At least {{count}} characters.",
+    "layerReadout": "Layer {{current}} / {{total}}",
+    "signIn": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "switchPrompt": "No account yet?",
+      "switchLink": "Create one"
+    },
+    "signUp": {
+      "title": "Create account",
+      "submit": "Create account",
+      "switchPrompt": "Already have an account?",
+      "switchLink": "Sign in"
+    },
+    "errors": {
+      "invalidCredentials": "Email or password is wrong.",
+      "emailTaken": "There is already an account for this email.",
+      "passwordTooShort": "The password is too short.",
+      "passwordTooLong": "The password is too long.",
+      "invalidEmail": "This is not a valid email address.",
+      "unknown": "Something went wrong. Please try again."
+    }
+  },
+  "nav": {
+    "label": "Areas",
+    "ideas": "Ideas",
+    "queue": "Queue",
+    "printed": "Printed"
+  },
+  "account": {
+    "menu": "Account",
+    "signOut": "Sign out",
+    "signOutFailed": "Signing out failed. Please try again."
+  },
+  "areas": {
+    "ideas": {
+      "title": "Ideas",
+      "empty": "No ideas yet. Projects you add but have not queued wait here."
+    },
+    "queue": {
+      "title": "Queue",
+      "empty": "Nothing in the queue. Print jobs line up here in the order you print them."
+    },
+    "printed": {
+      "title": "Printed",
+      "empty": "Nothing printed yet. Finished jobs are listed here, newest first."
+    }
   }
 }

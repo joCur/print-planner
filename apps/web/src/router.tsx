@@ -1,18 +1,94 @@
-import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
-import { HomePage } from "./home-page.tsx";
+import type { QueryClient } from "@tanstack/react-query";
+import {
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  Outlet,
+  redirect,
+} from "@tanstack/react-router";
+import { AppShell } from "./app-shell.tsx";
+import { AreaPage } from "./area-page.tsx";
+import { sessionQuery } from "./auth-client.ts";
+import { AuthPage } from "./auth-page.tsx";
 
-const rootRoute = createRootRoute({ component: Outlet });
+interface RouterContext {
+  queryClient: QueryClient;
+}
 
-const homeRoute = createRoute({
+const rootRoute = createRootRouteWithContext<RouterContext>()({ component: Outlet });
+
+async function redirectSignedInUsers({ context }: { context: RouterContext }) {
+  const session = await context.queryClient.ensureQueryData(sessionQuery);
+  if (session) {
+    throw redirect({ to: "/queue" });
+  }
+}
+
+const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: "/",
-  component: HomePage,
+  path: "/sign-in",
+  beforeLoad: redirectSignedInUsers,
+  component: () => <AuthPage mode="sign-in" />,
 });
 
-export const router = createRouter({ routeTree: rootRoute.addChildren([homeRoute]) });
+const signUpRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/sign-up",
+  beforeLoad: redirectSignedInUsers,
+  component: () => <AuthPage mode="sign-up" />,
+});
+
+const appRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "app",
+  beforeLoad: async ({ context }) => {
+    const session = await context.queryClient.ensureQueryData(sessionQuery);
+    if (!session) {
+      throw redirect({ to: "/sign-in" });
+    }
+    return { session };
+  },
+  component: AppShell,
+});
+
+const indexRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/",
+  beforeLoad: () => {
+    throw redirect({ to: "/queue" });
+  },
+});
+
+const ideasRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/ideas",
+  component: () => <AreaPage area="ideas" />,
+});
+
+const queueRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/queue",
+  component: () => <AreaPage area="queue" />,
+});
+
+const printedRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/printed",
+  component: () => <AreaPage area="printed" />,
+});
+
+const routeTree = rootRoute.addChildren([
+  signInRoute,
+  signUpRoute,
+  appRoute.addChildren([indexRoute, ideasRoute, queueRoute, printedRoute]),
+]);
+
+export function createAppRouter(queryClient: QueryClient) {
+  return createRouter({ routeTree, context: { queryClient } });
+}
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: typeof router;
+    router: ReturnType<typeof createAppRouter>;
   }
 }
