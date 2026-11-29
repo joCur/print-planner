@@ -211,6 +211,7 @@ export function ProjectForm({
   onSave,
   isSaving,
   saveFailed,
+  returnToProject,
 }: {
   project?: Project;
   // A link for a new project to start with, such as the link of an import that failed.
@@ -222,6 +223,8 @@ export function ProjectForm({
   onSave: (request: ProjectRequest) => void;
   isSaving: boolean;
   saveFailed: boolean;
+  // The id of the project whose page cancelling returns to; without one, cancelling goes to Ideas.
+  returnToProject?: string | undefined;
 }) {
   const { t, i18n } = useTranslation();
   const titleId = useId();
@@ -555,7 +558,17 @@ export function ProjectForm({
           ) : null}
           <div className="flex justify-end gap-2.5">
             <Button variant="secondary" asChild>
-              <Link to="/ideas">{t("projectForm.cancel")}</Link>
+              {returnToProject === undefined ? (
+                <Link to="/ideas">{t("projectForm.cancel")}</Link>
+              ) : (
+                <Link
+                  to="/projects/$projectId"
+                  params={{ projectId: returnToProject }}
+                  data-testid="project-form-cancel"
+                >
+                  {t("projectForm.cancel")}
+                </Link>
+              )}
             </Button>
             <Button type="submit" disabled={isSaving} data-testid="project-save">
               {submitLabel}

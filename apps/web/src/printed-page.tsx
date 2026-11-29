@@ -16,6 +16,7 @@ import {
 } from "./components/ui/dropdown-menu.tsx";
 import { formatDuration } from "./format.ts";
 import { ProjectCover } from "./project-cover.tsx";
+import { ProjectLink } from "./project-link.tsx";
 import {
   changeJobStatus,
   printedQuery,
@@ -177,8 +178,9 @@ function PrintedRow({
       data-job-id={job.id}
     >
       <div
-        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-card py-2.5 pr-2.5 pl-3 shadow-[inset_0_0_0_1px_var(--pp-line)] motion-safe:animate-rise"
+        className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg bg-card py-2.5 pr-2.5 pl-3 shadow-[inset_0_0_0_1px_var(--pp-line)] transition-colors duration-200 hover:bg-surface-2 motion-safe:animate-rise"
         style={rowDelay(index)}
+        data-project-card=""
       >
         <span className="relative">
           <ProjectCover project={project} className="size-[42px] rounded-[11px] text-[17px]" />
@@ -194,7 +196,9 @@ function PrintedRow({
             className="m-0 truncate font-[650] text-[15px] leading-snug"
             data-testid="printed-job-title"
           >
-            {project.title}
+            <ProjectLink projectId={project.id} className="after:rounded-lg">
+              {project.title}
+            </ProjectLink>
           </h3>
           <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-2">
             <CompletionTime job={job} now={now} />
@@ -206,7 +210,7 @@ function PrintedRow({
             ) : null}
           </p>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="relative z-[1] flex items-center gap-1">
           <Button
             variant="tint"
             size="sm"

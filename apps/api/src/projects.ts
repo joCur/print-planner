@@ -1,6 +1,7 @@
 import {
   type Job,
   type Project,
+  type ProjectDetail,
   projectRequestSchema,
   queueRequestSchema,
   type ValidationError,
@@ -11,7 +12,7 @@ import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { z } from "zod";
 import { coverKey, findProjects, insertPlatesAndFilaments, toProject } from "./project-rows.ts";
-import { appendJobs, findJobs } from "./queue.ts";
+import { appendJobs, findJobs, findProjectJobs } from "./queue.ts";
 import type { SessionVariables } from "./session.ts";
 
 const projectId = z.uuid();
@@ -64,11 +65,13 @@ export function createProjectRoutes(db: Database, storage: Storage) {
         if (!id.success) {
           return c.body(null, 404);
         }
-        const [row] = await findProjects(db, c.get("userId"), { id: id.data });
+        const userId = c.get("userId");
+        const [row] = await findProjects(db, userId, { id: id.data });
         if (!row) {
           return c.body(null, 404);
         }
-        return c.json(toProject(row), 200);
+        const jobs = await findProjectJobs(db, userId, row.id);
+        return c.json<ProjectDetail, 200>({ ...toProject(row), jobs }, 200);
       })
       .get("/:id/cover", async (c) => {
         const id = projectId.safeParse(c.req.param("id"));

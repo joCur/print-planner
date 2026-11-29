@@ -292,6 +292,19 @@
   }
 }
 
+/* An opened card's cover grows into the project page's large cover; the rest of the page cross-fades. */
+.pp-cover-morph {
+  view-transition-name: pp-cover;
+}
+::view-transition-group(pp-cover) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--pp-ease);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+}
+
 /* biome-ignore-start lint/complexity/noImportantStyles: reduced motion has to win over every component's own animation and transition. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -300,6 +313,11 @@
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
   }
 }
 /* biome-ignore-end lint/complexity/noImportantStyles: see above. */

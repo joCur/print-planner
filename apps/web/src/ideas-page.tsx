@@ -1,5 +1,5 @@
 import type { Project } from "@print-planner/contracts";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { Ellipsis, ExternalLink, ListPlus, Pencil, Trash2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -13,11 +13,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./components/ui/dropdown-menu.tsx";
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./components/ui/sheet.tsx";
+import { DeleteProjectSheet } from "./delete-project-sheet.tsx";
 import { cn } from "./lib/utils.ts";
 import { ProjectCover } from "./project-cover.tsx";
+import { ProjectLink } from "./project-link.tsx";
 import { ProjectMeta } from "./project-meta.tsx";
-import { deleteProject, ideasQuery, projectsKey } from "./projects-client.ts";
+import { ideasQuery } from "./projects-client.ts";
 import { QueueProjectSheet } from "./queue-project-sheet.tsx";
 
 const cardEase = [0.2, 0.8, 0.2, 1] as const;
@@ -42,7 +43,7 @@ function CardMenu({ project, onDelete }: { project: Project; onDelete: () => voi
         <Button
           variant="ghost"
           size="icon"
-          className="-mt-1.5 -mr-1.5"
+          className="relative z-[1] -mt-1.5 -mr-1.5"
           aria-label={t("project.menu", { title: project.title })}
           data-testid="idea-menu"
         >
@@ -76,66 +77,6 @@ function CardMenu({ project, onDelete }: { project: Project; onDelete: () => voi
   );
 }
 
-function DeleteProjectSheet({
-  project,
-  onClose,
-}: {
-  project: Project | undefined;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const queryClient = useQueryClient();
-  const remove = useMutation({
-    mutationFn: deleteProject,
-    onSuccess: async () => {
-      onClose();
-      await queryClient.invalidateQueries({ queryKey: projectsKey });
-    },
-  });
-
-  return (
-    <Sheet
-      open={project !== undefined}
-      onOpenChange={(open) => {
-        if (!open) {
-          remove.reset();
-          onClose();
-        }
-      }}
-    >
-      <SheetContent data-testid="delete-project-dialog">
-        <SheetTitle>{t("project.deleteDialog.title")}</SheetTitle>
-        <SheetDescription className="mt-[-8px] whitespace-normal text-[14px] text-ink-2">
-          {t("project.deleteDialog.description", { title: project?.title ?? "" })}
-        </SheetDescription>
-        {remove.isError ? (
-          <span role="alert" className="font-semibold text-[13px] text-destructive">
-            {t("project.deleteDialog.failed")}
-          </span>
-        ) : null}
-        <div className="flex justify-end gap-2.5">
-          <Button variant="secondary" onClick={onClose}>
-            {t("project.deleteDialog.cancel")}
-          </Button>
-          <Button
-            variant="destructive"
-            disabled={remove.isPending || project === undefined}
-            onClick={() => {
-              if (project) {
-                remove.mutate(project.id);
-              }
-            }}
-            data-testid="delete-project-confirm"
-          >
-            <Trash2 aria-hidden="true" />
-            {t("project.deleteDialog.confirm")}
-          </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
-}
-
 function IdeaCard({
   project,
   highlighted,
@@ -163,10 +104,11 @@ function IdeaCard({
     >
       <div
         className={cn(
-          "grid grid-cols-[96px_minmax(0,1fr)] overflow-hidden rounded-xl bg-card shadow-[var(--pp-shadow),inset_0_0_0_1px_var(--pp-line)] motion-safe:animate-rise min-[560px]:grid-cols-1 min-[560px]:grid-rows-[auto_1fr]",
+          "relative grid grid-cols-[96px_minmax(0,1fr)] overflow-hidden rounded-xl bg-card shadow-[var(--pp-shadow),inset_0_0_0_1px_var(--pp-line)] motion-safe:animate-rise min-[560px]:grid-cols-1 min-[560px]:grid-rows-[auto_1fr]",
           highlighted && "motion-safe:animate-rise-highlight",
         )}
         style={cardDelay(index)}
+        data-project-card=""
       >
         <div className="relative">
           <ProjectCover
@@ -183,7 +125,9 @@ function IdeaCard({
               className="m-0 line-clamp-2 font-[650] text-[15.5px] leading-snug"
               data-testid="idea-title"
             >
-              {project.title}
+              <ProjectLink projectId={project.id} className="after:rounded-xl">
+                {project.title}
+              </ProjectLink>
             </h2>
             <CardMenu project={project} onDelete={onDelete} />
           </div>
@@ -191,7 +135,7 @@ function IdeaCard({
           <Button
             variant="tint"
             size="sm"
-            className="mt-auto self-start"
+            className="relative z-[1] mt-auto self-start"
             onClick={onQueue}
             data-testid="idea-queue"
           >

@@ -18,6 +18,20 @@ export const jobSchema = z.object({
   project: projectSchema,
 });
 
+// A job as its project's page lists it.
+export const projectJobSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(jobStatuses),
+  // The job's place in the queue, counted from 1, while it waits or prints; a done job has none.
+  place: z.number().int().positive().nullable(),
+  completedAt: z.iso.datetime().nullable(),
+});
+
+// Waiting and printing jobs come in queue order, then done ones newest first.
+export const projectDetailSchema = projectSchema.extend({
+  jobs: z.array(projectJobSchema),
+});
+
 // Going back to queued is for a done job whose print failed, or a started job that was not
 // started after all.
 export const jobStatusChangeSchema = z.object({
@@ -33,3 +47,5 @@ export type QueueRequest = z.infer<typeof queueRequestSchema>;
 export type Job = z.infer<typeof jobSchema>;
 export type QueueOrder = z.infer<typeof queueOrderSchema>;
 export type JobStatusChange = z.infer<typeof jobStatusChangeSchema>;
+export type ProjectJob = z.infer<typeof projectJobSchema>;
+export type ProjectDetail = z.infer<typeof projectDetailSchema>;
