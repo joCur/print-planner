@@ -37,6 +37,7 @@ export async function findJobs(
     id: row.id,
     status: row.status,
     completedAt: row.completedAt?.toISOString() ?? null,
+    note: row.note,
     project: toProject(row.project),
   }));
 }
@@ -49,7 +50,7 @@ export async function findProjectJobs(
   projectId: string,
 ): Promise<ProjectJob[]> {
   const rows = await db.query.printJob.findMany({
-    columns: { id: true, projectId: true, status: true, completedAt: true },
+    columns: { id: true, projectId: true, status: true, completedAt: true, note: true },
     where: (row, { and, eq, inArray, or }) =>
       and(
         eq(row.userId, userId),
@@ -67,13 +68,13 @@ export async function findProjectJobs(
       }
       if (row.projectId === projectId) {
         const completedAt = row.completedAt.toISOString();
-        done.push({ id: row.id, status: row.status, place: null, completedAt });
+        done.push({ id: row.id, status: row.status, place: null, completedAt, note: row.note });
       }
       continue;
     }
     place += 1;
     if (row.projectId === projectId) {
-      open.push({ id: row.id, status: row.status, place, completedAt: null });
+      open.push({ id: row.id, status: row.status, place, completedAt: null, note: row.note });
     }
   }
   done.sort((first, second) => Date.parse(second.completedAt) - Date.parse(first.completedAt));
@@ -86,6 +87,7 @@ export async function appendJobs(
   userId: string,
   projectId: string,
   quantity: number,
+  note: string | null,
 ): Promise<string[]> {
   // Holding the user's row serialises concurrent queuing, so two requests never share positions.
   await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("update");
@@ -102,6 +104,7 @@ export async function appendJobs(
         projectId,
         status: "queued" as const,
         position: first + offset,
+        note,
       })),
     )
     .returning({ id: printJob.id });

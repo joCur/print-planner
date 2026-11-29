@@ -217,6 +217,7 @@
     "confirm_one": "{{count}} Auftrag einreihen",
     "confirm_other": "{{count}} Aufträge einreihen",
     "failed": "Das Projekt konnte nicht eingereiht werden. Bitte versuche es noch einmal.",
+    "noteForAll": "Gilt für jedes Exemplar. In der Warteschlange kannst du sie einzeln ändern.",
     "toast": {
       "queued_one": "{{count}} Auftrag eingereiht",
       "queued_other": "{{count}} Aufträge eingereiht"
@@ -255,6 +256,22 @@
     "toast": {
       "done": "Fertig und unter „Gedruckt“ abgelegt",
       "removed": "Auftrag entfernt"
+    }
+  },
+  "jobNote": {
+    "label": "Notiz",
+    "placeholder": "z. B. Geschenk für Anna",
+    "add": "Notiz hinzufügen",
+    "edit": "Notiz bearbeiten",
+    "editNamed": "Notiz bearbeiten: {{note}}",
+    "addTitle": "Notiz hinzufügen",
+    "editTitle": "Notiz bearbeiten",
+    "save": "Notiz speichern",
+    "remove": "Notiz entfernen",
+    "failed": "Die Notiz wurde nicht gespeichert. Versuch es noch einmal.",
+    "toast": {
+      "saved": "Notiz gespeichert",
+      "removed": "Notiz entfernt"
     }
   },
   "queueTiles": {

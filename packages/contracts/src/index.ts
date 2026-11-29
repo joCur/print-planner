@@ -26,6 +26,8 @@ export {
 export {
   type Job,
   type JobStatusChange,
+  jobNoteChangeSchema,
+  jobNoteMaxLength,
   jobSchema,
   jobStatusChangeSchema,
   jobStatuses,

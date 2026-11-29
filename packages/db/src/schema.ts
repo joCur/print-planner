@@ -183,6 +183,7 @@ export const printJob = pgTable(
     status: jobStatus("status").notNull(),
     position: integer("position").notNull(),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    note: text("note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [

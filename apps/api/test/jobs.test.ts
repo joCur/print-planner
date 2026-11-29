@@ -350,10 +350,10 @@ describe("a project's jobs", () => {
     const jobs = await projectJobs(cookie, project.id);
 
     expect(jobs).toEqual([
-      { id: printing, status: "in_progress", place: 2, completedAt: null },
-      { id: waiting, status: "queued", place: 3, completedAt: null },
-      { id: doneLast, status: "done", place: null, completedAt: expect.any(String) },
-      { id: doneFirst, status: "done", place: null, completedAt: expect.any(String) },
+      { id: printing, status: "in_progress", place: 2, completedAt: null, note: null },
+      { id: waiting, status: "queued", place: 3, completedAt: null, note: null },
+      { id: doneLast, status: "done", place: null, completedAt: expect.any(String), note: null },
+      { id: doneFirst, status: "done", place: null, completedAt: expect.any(String), note: null },
     ]);
   });
 });

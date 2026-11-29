@@ -205,7 +205,7 @@ export function createImportRoutes(
             }
             await insertPlatesAndFilaments(tx, row.id, profile);
             if (importDestination === "queue") {
-              await appendJobs(tx, userId, row.id, 1);
+              await appendJobs(tx, userId, row.id, 1, null);
             }
             created.push(row.id);
           }

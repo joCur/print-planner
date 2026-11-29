@@ -217,6 +217,7 @@
     "confirm_one": "Queue {{count}} job",
     "confirm_other": "Queue {{count}} jobs",
     "failed": "The project could not be queued. Please try again.",
+    "noteForAll": "Every copy gets this note. You can change each one in the queue.",
     "toast": {
       "queued_one": "{{count}} job queued",
       "queued_other": "{{count}} jobs queued"
@@ -255,6 +256,22 @@
     "toast": {
       "done": "Done and moved to Printed",
       "removed": "Job removed"
+    }
+  },
+  "jobNote": {
+    "label": "Note",
+    "placeholder": "For example: gift for Anna",
+    "add": "Add note",
+    "edit": "Edit note",
+    "editNamed": "Edit note: {{note}}",
+    "addTitle": "Add a note",
+    "editTitle": "Edit note",
+    "save": "Save note",
+    "remove": "Remove note",
+    "failed": "The note could not be saved. Please try again.",
+    "toast": {
+      "saved": "Note saved",
+      "removed": "Note removed"
     }
   },
   "queueTiles": {

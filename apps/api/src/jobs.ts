@@ -1,6 +1,7 @@
 import {
   type Job,
   type JobStatusChange,
+  jobNoteChangeSchema,
   jobStatusChangeSchema,
   type ValidationError,
 } from "@print-planner/contracts";
@@ -23,6 +24,14 @@ const allowedFrom = {
 
 const statusChange = validator("json", (value, c) => {
   const parsed = jobStatusChangeSchema.safeParse(value);
+  if (!parsed.success) {
+    return c.json({ error: "validation_failed" } satisfies ValidationError, 400);
+  }
+  return parsed.data;
+});
+
+const noteChange = validator("json", (value, c) => {
+  const parsed = jobNoteChangeSchema.safeParse(value);
   if (!parsed.success) {
     return c.json({ error: "validation_failed" } satisfies ValidationError, 400);
   }
@@ -98,6 +107,16 @@ async function removeJob(db: Database, userId: string, id: string): Promise<Outc
   return outcomeOf(db, userId, id, removed.length > 0);
 }
 
+// A note belongs to the job whatever its state, so changing it does not depend on the status.
+async function changeNote(db: Database, userId: string, id: string, note: string | null) {
+  const rows = await db
+    .update(printJob)
+    .set({ note })
+    .where(and(eq(printJob.id, id), eq(printJob.userId, userId)))
+    .returning({ id: printJob.id });
+  return rows.length > 0;
+}
+
 export function createJobRoutes(db: Database) {
   return new Hono<{ Variables: SessionVariables }>()
     .patch("/:id", statusChange, async (c) => {
@@ -116,6 +135,21 @@ export function createJobRoutes(db: Database) {
       const [job] = await findJobs(db, userId, { ids: [id.data] });
       if (!job) {
         throw new Error(`Job ${id.data} vanished right after its status changed`);
+      }
+      return c.json<Job>(job, 200);
+    })
+    .put("/:id/note", noteChange, async (c) => {
+      const id = jobId.safeParse(c.req.param("id"));
+      if (!id.success) {
+        return c.body(null, 404);
+      }
+      const userId = c.get("userId");
+      if (!(await changeNote(db, userId, id.data, c.req.valid("json").note))) {
+        return c.body(null, 404);
+      }
+      const [job] = await findJobs(db, userId, { ids: [id.data] });
+      if (!job) {
+        throw new Error(`Job ${id.data} vanished right after its note changed`);
       }
       return c.json<Job>(job, 200);
     })
