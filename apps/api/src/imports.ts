@@ -2,6 +2,7 @@ import {
   type ExistingProject,
   type ImportError,
   type ImportedModel,
+  type ImportedProfile,
   type ImportPreview,
   importPreviewRequestSchema,
   importRequestSchema,
@@ -91,7 +92,8 @@ async function findExisting(
 }
 
 // Each user may start 20 imports in 10 minutes. Loading a preview starts one and confirming it
-// finishes it, so both steps are limited, each on its own.
+// finishes it, so both steps are limited, each on its own. A confirmation counts once however many
+// profiles it adds: it costs MakerWorld one model and one cover request either way.
 const importLimit = { limit: 20, windowMs: 10 * 60 * 1000 };
 
 function rateLimited(retryAfterSeconds: number) {
@@ -143,8 +145,9 @@ export function createImportRoutes(
         return c.json({ error: fetched.error } satisfies ImportError, fetched.status);
       }
       const { model } = fetched;
-      const profile = model.profiles.find((candidate) => candidate.id === body.profileId);
-      if (!profile) {
+      // In the model's own order, so queued projects follow the order MakerWorld lists them in.
+      const chosen = model.profiles.filter((profile) => body.profileIds.includes(profile.id));
+      if (chosen.length !== body.profileIds.length) {
         return c.json({ error: "profile_not_found" } satisfies ImportError, 404);
       }
 
@@ -159,52 +162,69 @@ export function createImportRoutes(
         throw error;
       }
 
-      const fileId = crypto.randomUUID();
-      const key = coverKey(userId, fileId);
-      await storage.put(key, cover.bytes);
-      let id: string;
+      // Projects from one model must still be told apart once several of them sit in a list.
+      const titleOf = (profile: ImportedProfile) =>
+        chosen.length === 1 ? model.title : `${model.title} – ${profile.title}`;
+      // Each project owns its cover and deletes it with itself, so every one gets its own copy.
+      const stored: { profile: ImportedProfile; fileId: string; key: string }[] = [];
+      let ids: string[];
       try {
-        id = await db.transaction(async (tx) => {
-          await tx.insert(file).values({
-            id: fileId,
-            userId,
-            name: cover.name,
-            size: cover.bytes.byteLength,
-            mediaType: cover.mediaType,
-          });
-          const [created] = await tx
-            .insert(project)
-            .values({
-              userId,
-              title: model.title,
-              notes: null,
-              source: "makerworld",
-              estimateOrigin: "makerworld",
-              externalModelId: model.modelId,
-              externalProfileId: profile.id,
-              sourceUrl: body.url,
-              coverFileId: fileId,
-            })
-            .returning({ id: project.id });
-          if (!created) {
-            throw new Error("Inserting the imported project returned no row");
-          }
-          await insertPlatesAndFilaments(tx, created.id, profile);
+        for (const profile of chosen) {
+          const fileId = crypto.randomUUID();
+          const key = coverKey(userId, fileId);
+          await storage.put(key, cover.bytes);
+          stored.push({ profile, fileId, key });
+        }
+        ids = await db.transaction(async (tx) => {
           const { importDestination } = await findSettings(tx, userId);
-          if (importDestination === "queue") {
-            await appendJobs(tx, userId, created.id, 1);
+          const created: string[] = [];
+          for (const { profile, fileId } of stored) {
+            await tx.insert(file).values({
+              id: fileId,
+              userId,
+              name: cover.name,
+              size: cover.bytes.byteLength,
+              mediaType: cover.mediaType,
+            });
+            const [row] = await tx
+              .insert(project)
+              .values({
+                userId,
+                title: titleOf(profile),
+                notes: null,
+                source: "makerworld",
+                estimateOrigin: "makerworld",
+                externalModelId: model.modelId,
+                externalProfileId: profile.id,
+                sourceUrl: body.url,
+                coverFileId: fileId,
+              })
+              .returning({ id: project.id });
+            if (!row) {
+              throw new Error("Inserting the imported project returned no row");
+            }
+            await insertPlatesAndFilaments(tx, row.id, profile);
+            if (importDestination === "queue") {
+              await appendJobs(tx, userId, row.id, 1);
+            }
+            created.push(row.id);
           }
-          return created.id;
+          return created;
         });
       } catch (error) {
-        // Without its row the stored cover would be unreachable, so it goes too.
-        await storage.delete(key);
+        // Without their rows the stored covers would be unreachable, so they go too.
+        await Promise.all(stored.map(({ key }) => storage.delete(key)));
         throw error;
       }
-      const [row] = await findProjects(db, userId, { id });
-      if (!row) {
-        throw new Error(`Project ${id} vanished right after it was imported`);
-      }
-      return c.json(toProject(row), 201);
+      const projects = await Promise.all(
+        ids.map(async (id) => {
+          const [row] = await findProjects(db, userId, { id });
+          if (!row) {
+            throw new Error(`Project ${id} vanished right after it was imported`);
+          }
+          return toProject(row);
+        }),
+      );
+      return c.json(projects, 201);
     });
 }

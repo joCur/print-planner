@@ -5,6 +5,7 @@ import { createDatabase } from "@print-planner/db";
 import { runMigrations } from "@print-planner/db/migrate";
 import { recordedCover } from "@print-planner/importers/fixtures";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { z } from "zod";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
 import { testServices } from "./services.ts";
@@ -70,11 +71,12 @@ async function importedProject(cookie: string): Promise<string> {
     headers: { "content-type": "application/json", cookie },
     body: JSON.stringify({
       url: "https://makerworld.com/en/models/1000016-stormlight-archive-bookmark",
-      profileId: "977265",
+      profileIds: ["977265"],
     }),
   });
   expect(response.status).toBe(201);
-  return projectSchema.parse(await response.json()).id;
+  const [project] = z.tuple([projectSchema]).parse(await response.json());
+  return project.id;
 }
 
 const png = new Uint8Array(recordedCover);

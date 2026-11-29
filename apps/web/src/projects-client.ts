@@ -241,10 +241,10 @@ export async function previewImport(
 
 export async function importProject(
   request: ImportRequest,
-): Promise<{ project: Project } | { fallback: ImportFallback }> {
+): Promise<{ projects: Project[] } | { fallback: ImportFallback }> {
   const response = await apiClient.api.imports.$post({ json: request });
   if (response.status === 201) {
-    return { project: await response.json() };
+    return { projects: await response.json() };
   }
   if (response.status === 429 || response.status === 502) {
     const body = await response.json();

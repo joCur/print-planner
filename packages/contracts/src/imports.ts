@@ -11,14 +11,20 @@ export const importPreviewRequestSchema = z.object({
 });
 
 export const importRequestSchema = importPreviewRequestSchema.extend({
-  profileId: externalId,
+  // Each chosen profile becomes a project of its own.
+  profileIds: z
+    .array(externalId)
+    .min(1)
+    .refine((ids) => new Set(ids).size === ids.length, "Each profile can be chosen once"),
 });
 
 export const importedProfileSchema = z.object({
   id: externalId,
   title: z.string(),
-  // The printer the profile was sliced for, as the source names it.
+  // The printer the profile was sliced for, as the source names it. Its estimates are for this one.
   printer: z.string(),
+  // Further printers the source says the profile fits, sorted by name.
+  otherPrinters: z.array(z.string()),
   plates: z.array(plateInputSchema),
   filaments: z.array(filamentInputSchema),
   totalMinutes: z.number().int().nonnegative(),

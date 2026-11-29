@@ -150,7 +150,9 @@ function IdeaCard({
 
 export function IdeasPage() {
   const { data: projects } = useSuspenseQuery(ideasQuery);
-  const savedProjectId = useRouterState({ select: (state) => state.location.state.savedProjectId });
+  const savedProjectIds = useRouterState({
+    select: (state) => state.location.state.savedProjectIds,
+  });
   const [deleting, setDeleting] = useState<Project>();
   const [queuing, setQueuing] = useState<Project>();
 
@@ -167,7 +169,7 @@ export function IdeasPage() {
                 key={project.id}
                 project={project}
                 index={index}
-                highlighted={project.id === savedProjectId}
+                highlighted={savedProjectIds?.includes(project.id) === true}
                 onQueue={() => setQueuing(project)}
                 onDelete={() => setDeleting(project)}
               />

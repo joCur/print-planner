@@ -222,11 +222,11 @@ test("a project with a link offers it in a new tab, one without a link does not"
   const imported = await page.request.post("/api/imports", {
     data: {
       url: "https://makerworld.com/en/models/1000016-stormlight-archive-bookmark",
-      profileId: "977265",
+      profileIds: ["977265"],
     },
   });
   expect(imported.status()).toBe(201);
-  const { id: importedId } = (await imported.json()) as { id: string };
+  const [{ id: importedId }] = (await imported.json()) as [{ id: string }];
   const linked = await createByApi(page, {
     title: "Cable clip",
     link: "https://example.com/models/cable-clip",

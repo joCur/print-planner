@@ -7,7 +7,15 @@ import {
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, CircleAlert, Link2 } from "lucide-react";
-import { type CSSProperties, type FormEvent, useEffect, useId, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type FormEvent,
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./components/ui/button.tsx";
 import { Card } from "./components/ui/card.tsx";
@@ -50,18 +58,43 @@ function LoadingModel() {
   );
 }
 
+// The names and the separators between them come from one list formatter, so the separators
+// follow the language while each name stays its own element.
+function OtherPrinters({ printers }: { printers: string[] }) {
+  const { t, i18n } = useTranslation();
+  const parts = new Intl.ListFormat(i18n.language, { type: "conjunction" }).formatToParts(printers);
+  return (
+    <span className="text-[13px] text-ink-2 leading-snug">
+      {t("addProject.link.otherPrinters")}{" "}
+      {parts.map((part, index) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: the parts come from one profile's list and are never reordered.
+        <Fragment key={index}>
+          {part.type === "element" ? (
+            <span
+              className="whitespace-nowrap font-[650] text-foreground"
+              data-testid="import-profile-other-printer"
+            >
+              {part.value}
+            </span>
+          ) : (
+            part.value
+          )}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
 function ProfileCard({
   profile,
-  name,
   fromLink,
   selected,
-  onSelect,
+  onToggle,
 }: {
   profile: ImportedProfile;
-  name: string;
   fromLink: boolean;
   selected: boolean;
-  onSelect: () => void;
+  onToggle: () => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -75,13 +108,12 @@ function ProfileCard({
       data-profile-id={profile.id}
     >
       <input
-        type="radio"
-        name={name}
+        type="checkbox"
         value={profile.id}
         checked={selected}
-        onChange={onSelect}
+        onChange={onToggle}
         className="sr-only"
-        data-testid="import-profile-radio"
+        data-testid="import-profile-checkbox"
       />
       <span className="flex flex-wrap items-center gap-2">
         <span className="inline-flex h-6 items-center rounded-full bg-surface-3 px-2.5 font-[650] text-[12px] text-foreground">
@@ -98,6 +130,7 @@ function ProfileCard({
       </span>
       <span className="font-[650] text-[15px] leading-snug">{profile.title}</span>
       <ProjectMeta project={profile} timeTestId="import-profile-time" />
+      {profile.otherPrinters.length > 0 ? <OtherPrinters printers={profile.otherPrinters} /> : null}
       <span
         className={cn(
           "absolute top-4 right-4 grid size-7 place-items-center rounded-full shadow-[inset_0_0_0_1.5px_var(--pp-line-strong)] transition-colors duration-200",
@@ -163,7 +196,11 @@ function ModelPreview({
   const queryClient = useQueryClient();
   const headingId = useId();
   const onlyProfile = preview.profiles.length === 1 ? preview.profiles[0]?.id : undefined;
-  const [selectedId, setSelectedId] = useState(preview.selectedProfileId ?? onlyProfile);
+  const preselected = preview.selectedProfileId ?? onlyProfile;
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(
+    new Set(preselected === undefined ? [] : [preselected]),
+  );
+  const count = selectedIds.size;
   const { data: settings } = useSuspenseQuery(settingsQuery);
   const toQueue = settings.importDestination === "queue";
   const save = useMutation({
@@ -175,14 +212,32 @@ function ModelPreview({
       }
       await queryClient.invalidateQueries({ queryKey: projectsKey });
       await navigate(
-        toQueue ? { to: "/queue" } : { to: "/ideas", state: { savedProjectId: result.project.id } },
+        toQueue
+          ? { to: "/queue" }
+          : {
+              to: "/ideas",
+              state: { savedProjectIds: result.projects.map((project) => project.id) },
+            },
       );
     },
   });
 
+  function toggle(profileId: string) {
+    setSelectedIds((current) => {
+      const next = new Set(current);
+      if (!next.delete(profileId)) {
+        next.add(profileId);
+      }
+      return next;
+    });
+  }
+
   function addSelected() {
-    if (selectedId !== undefined) {
-      save.mutate({ url, profileId: selectedId });
+    const profileIds = preview.profiles
+      .map((profile) => profile.id)
+      .filter((id) => selectedIds.has(id));
+    if (profileIds.length > 0) {
+      save.mutate({ url, profileIds });
     }
   }
 
@@ -228,10 +283,9 @@ function ModelPreview({
               <ProfileCard
                 key={profile.id}
                 profile={profile}
-                name={headingId}
                 fromLink={profile.id === preview.selectedProfileId}
-                selected={profile.id === selectedId}
-                onSelect={() => setSelectedId(profile.id)}
+                selected={selectedIds.has(profile.id)}
+                onToggle={() => toggle(profile.id)}
               />
             ))}
           </fieldset>
@@ -269,26 +323,37 @@ function ModelPreview({
                 type="button"
                 variant="tint"
                 size="sm"
-                disabled={selectedId === undefined || save.isPending}
+                disabled={count === 0 || save.isPending}
                 onClick={addSelected}
                 data-testid="import-confirm"
               >
-                {t("addProject.link.existing.addAnyway")}
+                {count > 1
+                  ? t("addProject.link.existing.addAnywaySeveral", { count })
+                  : t("addProject.link.existing.addAnyway")}
               </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
             <span className="mr-auto text-[13px] text-ink-2">
-              {t(toQueue ? "addProject.link.destinationQueue" : "addProject.link.destination")}
+              {t(toQueue ? "addProject.link.destinationQueue" : "addProject.link.destination", {
+                count,
+              })}
             </span>
             <Button
               type="button"
-              disabled={selectedId === undefined || save.isPending}
+              disabled={count === 0 || save.isPending}
               onClick={addSelected}
               data-testid="import-confirm"
             >
-              {t(toQueue ? "addProject.link.confirmQueue" : "addProject.link.confirm")}
+              {count > 1
+                ? t(
+                    toQueue
+                      ? "addProject.link.confirmQueueSeveral"
+                      : "addProject.link.confirmSeveral",
+                    { count },
+                  )
+                : t(toQueue ? "addProject.link.confirmQueue" : "addProject.link.confirm")}
             </Button>
           </div>
         )}

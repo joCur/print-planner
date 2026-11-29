@@ -67,10 +67,15 @@ async function preview(cookie: string, url: string) {
   return importPreviewSchema.parse(await response.json());
 }
 
-async function imported(cookie: string, url: string, profileId: string) {
-  const response = await post(cookie, "/api/imports", { url, profileId });
+async function importedAll(cookie: string, url: string, profileIds: string[]) {
+  const response = await post(cookie, "/api/imports", { url, profileIds });
   expect(response.status).toBe(201);
-  return projectSchema.parse(await response.json());
+  return z.array(projectSchema).parse(await response.json());
+}
+
+async function imported(cookie: string, url: string, profileId: string) {
+  const [project] = z.tuple([projectSchema]).parse(await importedAll(cookie, url, [profileId]));
+  return project;
 }
 
 async function storedFiles(): Promise<Set<string>> {
@@ -81,6 +86,7 @@ async function storedFiles(): Promise<Set<string>> {
 }
 
 const bookmarkUrl = "https://makerworld.com/en/models/1000016-stormlight-archive-bookmark";
+const keychainUrl = "https://makerworld.com/en/models/1000010-i-love-malta-keychain";
 
 describe("previewing a MakerWorld import", () => {
   it("lists the model's print profiles, each with the printer it is for", async () => {
@@ -126,7 +132,7 @@ describe("refusing links that are not MakerWorld model links", () => {
     const cookie = await signedInUser();
 
     const previewed = await post(cookie, "/api/imports/preview", { url });
-    const importedResponse = await post(cookie, "/api/imports", { url, profileId: "977265" });
+    const importedResponse = await post(cookie, "/api/imports", { url, profileIds: ["977265"] });
 
     expect(previewed.status).toBe(400);
     expect(await previewed.json()).toEqual({ error: "invalid_url" });
@@ -170,6 +176,44 @@ describe("importing a MakerWorld model", () => {
     expect(ideaIds).toEqual([project.id]);
   });
 
+  it("creates a project for each chosen profile, with its own data and cover, named after it", async () => {
+    const cookie = await signedInUser();
+    const before = await storedFiles();
+
+    const projects = await importedAll(cookie, keychainUrl, ["977256", "977266"]);
+
+    expect(projects).toMatchObject([
+      {
+        title: "I Love Malta Keychain – AMS Version (Multicolor)",
+        external: { modelId: "1000010", profileId: "977256" },
+        plates: [{ estimatedMinutes: 40, filamentGrams: 11 }],
+        filaments: [
+          { type: "PLA", color: "#FFFFFF", grams: 9 },
+          { type: "PLA", color: "#000000", grams: 1 },
+          { type: "PLA", color: "#131313", grams: 1 },
+        ],
+        totalMinutes: 40,
+      },
+      {
+        title: "I Love Malta Keychain – Pause Version",
+        external: { modelId: "1000010", profileId: "977266" },
+        plates: [{ estimatedMinutes: 32, filamentGrams: 8 }],
+        filaments: [{ type: "PLA", color: "#FFFFFF", grams: 8 }],
+        totalMinutes: 32,
+      },
+    ]);
+    const [first, second] = projects;
+    expect(first?.coverId).not.toBe(second?.coverId);
+    const added = [...(await storedFiles())].filter((path) => !before.has(path));
+    expect(added).toHaveLength(2);
+    const ideas = await app.request("/api/ideas", { headers: { cookie } });
+    const ideaIds = z
+      .array(projectSchema)
+      .parse(await ideas.json())
+      .map(({ id }) => id);
+    expect(ideaIds.toSorted()).toEqual(projects.map(({ id }) => id).toSorted());
+  });
+
   it.each([
     { name: "another link", link: "https://www.printables.com/model/1-desk-organizer" },
     { name: "no link", link: null },
@@ -193,10 +237,40 @@ describe("importing a MakerWorld model", () => {
   it("refuses a profile the model does not have and creates nothing", async () => {
     const cookie = await signedInUser();
 
-    const response = await post(cookie, "/api/imports", { url: bookmarkUrl, profileId: "123" });
+    const response = await post(cookie, "/api/imports", { url: bookmarkUrl, profileIds: ["123"] });
 
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "profile_not_found" });
+    const projects = await app.request("/api/projects", { headers: { cookie } });
+    expect(await projects.json()).toEqual([]);
+  });
+
+  it("refuses a profile the model does not have next to one it has, and creates nothing", async () => {
+    const cookie = await signedInUser();
+    const before = await storedFiles();
+
+    const response = await post(cookie, "/api/imports", {
+      url: bookmarkUrl,
+      profileIds: ["977265", "123"],
+    });
+
+    expect(response.status).toBe(404);
+    expect(await response.json()).toEqual({ error: "profile_not_found" });
+    const projects = await app.request("/api/projects", { headers: { cookie } });
+    expect(await projects.json()).toEqual([]);
+    expect(await storedFiles()).toEqual(before);
+  });
+
+  it.each([
+    ["no profile", []],
+    ["the same profile twice", ["977265", "977265"]],
+  ])("refuses a request with %s and creates nothing", async (_name, profileIds) => {
+    const cookie = await signedInUser();
+
+    const response = await post(cookie, "/api/imports", { url: bookmarkUrl, profileIds });
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({ error: "validation_failed" });
     const projects = await app.request("/api/projects", { headers: { cookie } });
     expect(await projects.json()).toEqual([]);
   });
@@ -317,6 +391,17 @@ describe("the import destination", () => {
     expect(await ideas.json()).toEqual([]);
   });
 
+  it("queues each project of one import once, in the order the model lists the profiles", async () => {
+    const cookie = await signedInUser();
+    await chooseImportDestination(cookie, "queue");
+
+    const projects = await importedAll(cookie, keychainUrl, ["977394", "977256"]);
+
+    const queued = (await queueJobs(cookie)).map((job) => job.project.external?.profileId);
+    expect(queued).toEqual(["977256", "977394"]);
+    expect(projects.map((project) => project.external?.profileId)).toEqual(["977256", "977394"]);
+  });
+
   it("is one user's own: another user's imports still go to Ideas", async () => {
     const queuing = await signedInUser();
     const other = await signedInUser();
@@ -407,7 +492,7 @@ describe("a MakerWorld that fails", () => {
     const previewed = await postTo(failing, cookie, "/api/imports/preview", { url: bookmarkUrl });
     const importedResponse = await postTo(failing, cookie, "/api/imports", {
       url: bookmarkUrl,
-      profileId: "977265",
+      profileIds: ["977265"],
     });
 
     expect(previewed.status).toBe(502);
@@ -433,7 +518,7 @@ describe("a model fetched within the last hour", () => {
       200,
     );
     expect(
-      (await postTo(cached, first, "/api/imports", { url: bookmarkUrl, profileId: "977265" }))
+      (await postTo(cached, first, "/api/imports", { url: bookmarkUrl, profileIds: ["977265"] }))
         .status,
     ).toBe(201);
     expect(designRequests()).toBe(1);
@@ -442,7 +527,7 @@ describe("a model fetched within the last hour", () => {
     clock += 59 * 60 * 1000;
     const again = await postTo(cached, second, "/api/imports", {
       url: bookmarkUrl,
-      profileId: "977265",
+      profileIds: ["977265"],
     });
     expect(again.status).toBe(201);
     expect(standIn.requests).toHaveLength(afterFirstImport);
@@ -477,5 +562,21 @@ describe("the import rate limit", () => {
     clock += 10 * 60 * 1000 - 20 * 1000;
     const later = await postTo(limited, busy, "/api/imports/preview", { url: bookmarkUrl });
     expect(later.status).toBe(200);
+  });
+
+  it("counts an import of several profiles once", async () => {
+    const limited = appWith(makerWorldStandIn(config).fetch);
+    const cookie = await signedInUser();
+    const request = { url: bookmarkUrl, profileIds: ["977265", "2979908"] };
+
+    for (let confirmed = 0; confirmed < 20; confirmed += 1) {
+      const response = await postTo(limited, cookie, "/api/imports", request);
+      expect(response.status).toBe(201);
+    }
+    const refused = await postTo(limited, cookie, "/api/imports", request);
+
+    expect(refused.status).toBe(429);
+    expect(await refused.json()).toEqual({ error: "rate_limited" });
+    expect(await projectCount(cookie)).toBe(40);
   });
 });

@@ -143,6 +143,56 @@ describe("mapMakerWorldDesign", () => {
     ).toEqual(expected.profiles);
   });
 
+  it("lists every other printer a profile fits, sorted by name", () => {
+    const model = mapMakerWorldDesign(recordedDesign(recordedModels.severalPrinters));
+
+    // Read off the recorded response: otherCompatibility of each profile, in name order.
+    expect(
+      model?.profiles.map((profile) => [profile.id, profile.printer, profile.otherPrinters]),
+    ).toEqual([
+      [
+        "977265",
+        "A1",
+        [
+          "A2L",
+          "H2C",
+          "H2D",
+          "H2D Pro",
+          "H2S",
+          "H3C",
+          "P1P",
+          "P1S",
+          "P2S",
+          "P3C",
+          "X1",
+          "X1 Carbon",
+          "X1E",
+          "X2D",
+        ],
+      ],
+      [
+        "2979908",
+        "P1S",
+        [
+          "A1",
+          "A2L",
+          "H2C",
+          "H2D",
+          "H2D Pro",
+          "H2S",
+          "H3C",
+          "P1P",
+          "P2S",
+          "P3C",
+          "X1",
+          "X1 Carbon",
+          "X1E",
+          "X2D",
+        ],
+      ],
+    ]);
+  });
+
   it("reads the empty design MakerWorld returns for an unknown id as no model", () => {
     expect(mapMakerWorldDesign(recordedDesign(recordedModels.missing))).toBeUndefined();
   });
