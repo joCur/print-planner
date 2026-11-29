@@ -55,7 +55,7 @@ function delay(ms: number): CSSProperties {
 }
 
 // The page rises in reading order: back link, hero, then the sections one after another.
-const entranceDelay = { hero: 60, sections: 120, sectionStep: 60, plateStep: 90 };
+const entranceDelay = { hero: 60, sections: 120, sectionStep: 60, plateBars: 200, plateStep: 90 };
 
 const pageClass =
   "w-full max-w-[920px] px-4 pt-2 pb-[150px] lg:max-w-[1180px] lg:px-10 lg:pt-9 lg:pb-16";
@@ -329,7 +329,7 @@ function Plates({ project }: { project: ProjectDetail }) {
                     className="block h-full origin-left rounded-[3px] bg-primary motion-safe:animate-grow"
                     style={{
                       width: `${Math.max(4, Math.round((plate.estimatedMinutes / longest) * 100))}%`,
-                      ...delay(index * entranceDelay.plateStep),
+                      ...delay(entranceDelay.plateBars + index * entranceDelay.plateStep),
                     }}
                   />
                 </span>

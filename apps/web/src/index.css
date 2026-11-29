@@ -146,7 +146,8 @@
   --animate-pop: pop 320ms var(--pp-spring) both;
   --animate-toast-in: toast-in 340ms var(--pp-spring) both;
   --animate-drain: drain linear both;
-  --animate-grow: grow 760ms var(--pp-ease) calc(var(--delay, 0) * 1ms + 200ms) both;
+  --animate-bar-up: bar-up 620ms var(--pp-ease) calc(var(--delay, 0) * 1ms) both;
+  --animate-grow: grow 700ms var(--pp-ease) calc(var(--delay, 0) * 1ms) both;
 
   @keyframes rise {
     from {
@@ -191,6 +192,11 @@
   @keyframes drain {
     to {
       transform: scaleX(0);
+    }
+  }
+  @keyframes bar-up {
+    from {
+      transform: scaleY(0);
     }
   }
   @keyframes grow {
