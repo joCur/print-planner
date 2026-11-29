@@ -6,7 +6,12 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!packages/db/migrations/meta", "!CHANGELOG.md"]
+    "includes": [
+      "**",
+      "!packages/db/migrations/meta",
+      "!CHANGELOG.md",
+      "!.release-please-manifest.json"
+    ]
   },
   "formatter": {
     "indentStyle": "space",
