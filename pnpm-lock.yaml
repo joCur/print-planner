@@ -227,6 +227,9 @@ importers:
       hono:
         specifier: 4.13.23
         version: 4.13.23
+      nodemailer:
+        specifier: 10.6.1
+        version: 10.6.1
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -2552,6 +2555,10 @@ packages:
     cpu: [x64, arm64]
     os: [win32]
 
+  nodemailer@10.6.1:
+    resolution: {integrity: sha512-d7kfFfS/tR4Aca+SBvRaQ+MXKNv7d2JiRe5TxaRcFT/kYMh4GGPnW9aKksTIEvyEbA7d/7HYWE4YPDEHxzJj/g==}
+    engines: {node: '>=20.0.0'}
+
   obug@3.0.0:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
@@ -4532,6 +4539,8 @@ snapshots:
 
   napi-windows-process-start-time@0.1.0:
     optional: true
+
+  nodemailer@10.6.1: {}
 
   obug@3.0.0: {}
 
