@@ -23,3 +23,14 @@ export const threemfAttachmentSchema = z.object({
 });
 
 export type ThreemfAttachment = z.infer<typeof threemfAttachmentSchema>;
+
+// How long a link that hands the file to Bambu Studio works. Bambu Studio fetches the file as soon
+// as the link is opened; the page renews its link well before it runs out.
+export const threemfLinkLifetimeMinutes = 15;
+
+export const threemfLinkSchema = z.object({
+  // Relative to the app's address. It needs no session, so Bambu Studio can fetch it.
+  path: z.string(),
+});
+
+export type ThreemfLink = z.infer<typeof threemfLinkSchema>;

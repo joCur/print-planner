@@ -31,6 +31,7 @@ const sharedEnv = {
   DATABASE_URL: databaseUrl,
   WEB_DIST_DIR: `${repoRoot}apps/web/dist`,
   BETTER_AUTH_SECRET: "end-to-end-tests-secret-at-least-32-characters",
+  DOWNLOAD_LINK_SECRET: "end-to-end-tests-download-link-secret-of-32-chars",
   UPLOAD_DIR: mkdtempSync(join(tmpdir(), "print-planner-e2e-")),
   // Low enough that a file just over it still fits what Playwright hands to a file input (50 MB).
   UPLOAD_MAX_MB: "20",

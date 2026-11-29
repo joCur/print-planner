@@ -7,6 +7,8 @@ const configSchema = z
     WEB_DIST_DIR: z.string().min(1).optional(),
     BETTER_AUTH_SECRET: z.string().min(32),
     BETTER_AUTH_URL: z.url(),
+    // Signs the short-lived links that hand a 3MF to Bambu Studio without a session.
+    DOWNLOAD_LINK_SECRET: z.string().min(32),
     REGISTRATION_ENABLED: z.stringbool().default(true),
     UPLOAD_DIR: z.string().min(1),
     // The largest file a user may upload, in megabytes.

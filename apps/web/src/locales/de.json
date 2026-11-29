@@ -179,6 +179,8 @@
     "queue": "Einreihen",
     "queueAgain": "Nochmal einreihen",
     "onMakerWorld": "Auf MakerWorld",
+    "openInBambuStudio": "In Bambu Studio öffnen",
+    "bambuStudioViaMakerWorld": "Über MakerWorld in Bambu Studio",
     "plates": {
       "title": "Platten",
       "order": "in Druckreihenfolge",

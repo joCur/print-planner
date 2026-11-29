@@ -75,8 +75,11 @@ export {
 export {
   type ThreemfAttachment,
   type ThreemfError,
+  type ThreemfLink,
   type ThreemfRefusal,
   threemfAttachmentSchema,
+  threemfLinkLifetimeMinutes,
+  threemfLinkSchema,
   threemfMediaType,
   threemfRefusals,
 } from "./threemf.ts";

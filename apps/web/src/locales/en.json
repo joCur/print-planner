@@ -179,6 +179,8 @@
     "queue": "Queue",
     "queueAgain": "Queue again",
     "onMakerWorld": "On MakerWorld",
+    "openInBambuStudio": "Open in Bambu Studio",
+    "bambuStudioViaMakerWorld": "Bambu Studio via MakerWorld",
     "plates": {
       "title": "Plates",
       "order": "in print order",

@@ -13,7 +13,7 @@ Usable and in active development. Each release is published as an image on GitHu
 ## Quick start with Docker Compose
 
 1. Download `compose.yaml` and `.env.example` from this repository into an empty directory.
-2. Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD`.
+2. Copy `.env.example` to `.env` and set `POSTGRES_PASSWORD`, `BETTER_AUTH_SECRET` and `DOWNLOAD_LINK_SECRET`.
 3. Start the app:
 
    ```sh

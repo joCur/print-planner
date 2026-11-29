@@ -9,6 +9,8 @@ import type { ModelSource } from "@print-planner/importers";
 import type { Storage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { createAuth } from "./auth.ts";
+import { createDownloadLinks } from "./download-links.ts";
+import { createDownloadRoutes } from "./downloads.ts";
 import { createImportRoutes } from "./imports.ts";
 import { createJobRoutes, createPrintedRoutes } from "./jobs.ts";
 import type { Mailer } from "./mail.ts";
@@ -23,6 +25,7 @@ export function createApp({
   modelSource,
   storage,
   uploadMaxBytes,
+  downloadLinkSecret,
   mailer,
   now,
 }: {
@@ -31,12 +34,14 @@ export function createApp({
   modelSource: ModelSource;
   storage: Storage;
   uploadMaxBytes: number;
+  downloadLinkSecret: string;
   // Null when no SMTP server is configured; password reset by email is then unavailable.
   mailer: Mailer | null;
-  // The clock rate limits and caches read; tests move it instead of waiting.
+  // The clock rate limits, caches and download links read; tests move it instead of waiting.
   now: () => number;
 }) {
   const auth = createAuth(db, { registrationEnabled, mailer });
+  const downloadLinks = createDownloadLinks(downloadLinkSecret, now);
 
   return (
     new Hono<{ Variables: SessionVariables }>()
@@ -48,6 +53,7 @@ export function createApp({
       .get("/registration", (c) => c.json<RegistrationResponse>({ enabled: registrationEnabled }))
       .get("/password-reset", (c) => c.json<PasswordResetResponse>({ enabled: mailer !== null }))
       .on(["GET", "POST"], "/auth/*", (c) => auth.handler(c.req.raw))
+      .route("/downloads", createDownloadRoutes(db, storage, downloadLinks))
       // Registered after the public routes above, so every other API route requires a session.
       .use("*", async (c, next) => {
         const current = await auth.api.getSession({ headers: c.req.raw.headers });
@@ -58,7 +64,7 @@ export function createApp({
         await next();
       })
       .get("/upload-limit", (c) => c.json<UploadLimit>({ maxBytes: uploadMaxBytes }))
-      .route("/projects", createProjectRoutes(db, storage, uploadMaxBytes))
+      .route("/projects", createProjectRoutes(db, storage, uploadMaxBytes, downloadLinks))
       .route("/imports", createImportRoutes(db, modelSource, storage, now))
       .route("/ideas", createIdeaRoutes(db))
       .route("/queue", createQueueRoutes(db))
