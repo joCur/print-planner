@@ -29,6 +29,9 @@
   --pp-dot: rgb(255 255 255 / 0.075);
   --pp-shadow: 0 1px 0 rgb(255 255 255 / 0.035) inset, 0 10px 30px rgb(0 0 0 / 0.35);
   --pp-shadow-pop: 0 20px 60px rgb(0 0 0 / 0.55);
+  /* Toasts stay a dark pill in both themes. */
+  --pp-toast: #2c2d32;
+  --pp-toast-ink: #f3f2ed;
   --pp-glass: rgb(22 23 26 / 0.78);
   --pp-scrim: rgb(5 5 6 / 0.6);
   color-scheme: dark;
@@ -78,6 +81,7 @@
     --pp-dot: rgb(20 20 20 / 0.09);
     --pp-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 10px 30px rgb(0 0 0 / 0.06);
     --pp-shadow-pop: 0 24px 60px rgb(0 0 0 / 0.18);
+    --pp-toast: #1b1b1d;
     --pp-glass: rgb(255 255 255 / 0.8);
     --pp-scrim: rgb(20 20 20 / 0.32);
     color-scheme: light;
@@ -110,6 +114,8 @@
   --color-accent-soft: var(--pp-accent-soft);
   --color-accent-text: var(--pp-accent-text);
   --color-ok: var(--pp-ok);
+  --color-toast: var(--pp-toast);
+  --color-toast-ink: var(--pp-toast-ink);
   --color-ok-soft: var(--pp-ok-soft);
   --color-danger-soft: var(--pp-danger-soft);
   --color-surface-2: var(--pp-surface-2);
@@ -139,6 +145,8 @@
   --animate-flash: flash 900ms var(--pp-ease);
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-pop: pop 320ms var(--pp-spring) both;
+  --animate-toast-in: toast-in 340ms var(--pp-spring) both;
+  --animate-drain: drain linear both;
 
   @keyframes rise {
     from {
@@ -201,6 +209,17 @@
     from {
       opacity: 0;
       transform: scale(0.4);
+    }
+  }
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+    }
+  }
+  @keyframes drain {
+    to {
+      transform: scaleX(0);
     }
   }
   @keyframes glide {

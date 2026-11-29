@@ -127,6 +127,51 @@ export async function removeJob(id: string) {
   }
 }
 
+// Where a job stood in the queue before it left, so undoing can put it back there.
+export type QueuePlace = {
+  id: string;
+  projectId: string;
+  status: "queued" | "in_progress";
+  index: number;
+};
+
+// The queue may have changed since, so the job goes back to its old index among the jobs that are
+// there now.
+async function moveToIndex(id: string, index: number) {
+  const response = await apiClient.api.queue.$get();
+  if (!response.ok) {
+    throw new Error(`Loading the queue failed with status ${response.status}`);
+  }
+  const ids = (await response.json()).map((job) => job.id).filter((jobId) => jobId !== id);
+  ids.splice(index, 0, id);
+  await reorderQueue(ids);
+}
+
+// A done job going back to the queue lands at its end, so it is moved to its old place after.
+export async function undoMarkDone(place: QueuePlace) {
+  await changeJobStatus({ id: place.id, status: "queued" });
+  if (place.status === "in_progress") {
+    await changeJobStatus({ id: place.id, status: "in_progress" });
+  }
+  await moveToIndex(place.id, place.index);
+}
+
+// A removed job is gone, so a new job of the same project takes its place.
+export async function undoRemoveJob(place: QueuePlace) {
+  const [job] = await queueProject({ id: place.projectId, quantity: 1 });
+  if (job === undefined) {
+    throw new Error(`Queuing project ${place.projectId} again created no job`);
+  }
+  if (place.status === "in_progress") {
+    await changeJobStatus({ id: job.id, status: "in_progress" });
+  }
+  await moveToIndex(job.id, place.index);
+}
+
+export async function removeJobs(ids: string[]) {
+  await Promise.all(ids.map(removeJob));
+}
+
 export type ImportFailure = ImportError["error"];
 
 // Failures that are no fault of the link: MakerWorld did not deliver, or the user has to wait.

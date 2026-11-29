@@ -9,6 +9,7 @@ import { Button } from "./components/ui/button.tsx";
 import { cn } from "./lib/utils.ts";
 import { queueQuery } from "./projects-client.ts";
 import { SignOutFailed, useSignOut } from "./sign-out.tsx";
+import { Toasts } from "./toasts.tsx";
 
 const appRoute = getRouteApi("/app");
 
@@ -253,6 +254,7 @@ export function AppShell() {
           {onProjectForm ? null : <TabBar />}
         </div>
       </div>
+      <Toasts />
     </MotionConfig>
   );
 }
