@@ -1,18 +1,10 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "./lib/utils.ts";
 
-// The logo is three stacked print layers on an accent tile.
+// The logo is as small as a tab icon, where the full three-layer icon blurs, so it shares the
+// simplified tab icon.
 export function Logo() {
-  return (
-    <span
-      className="grid size-8 flex-none content-end justify-items-center gap-[2.5px] rounded-sm bg-primary pb-[7px] shadow-[0_6px_16px_-6px_color-mix(in_srgb,var(--pp-accent)_70%,transparent)]"
-      aria-hidden="true"
-    >
-      <i className="block h-[3.5px] w-2 rounded-[2px] bg-primary-foreground" />
-      <i className="block h-[3.5px] w-[13px] rounded-[2px] bg-primary-foreground" />
-      <i className="block h-[3.5px] w-[18px] rounded-[2px] bg-primary-foreground" />
-    </span>
-  );
+  return <img src="/favicon.svg" alt="" className="size-8 flex-none" data-testid="app-logo" />;
 }
 
 export function Wordmark({ className }: { className?: string }) {
