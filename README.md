@@ -24,6 +24,22 @@ Early development. No features are usable yet.
 
 Database migrations run automatically when the app starts. Data lives in the `db` and `uploads` volumes.
 
+## Import from the iPhone share sheet
+
+Safari on iOS cannot share to web apps directly, but an iOS Shortcut can hand a MakerWorld link to Print Planner. The app opens the import for any link of the form `https://<your server>/import?url=<MakerWorld URL>`. If the shared text contains more than the link, the first URL in it is used. If you are signed out, you sign in first and the import continues.
+
+To set up the Shortcut:
+
+1. Open the Shortcuts app and create a new shortcut named, for example, "Add to Print Planner".
+2. Open the shortcut's details and turn on **Show in Share Sheet**. Under **Receive**, keep only **URLs** and **Text**.
+3. Add the action **URL Encode** and set its input to **Shortcut Input**.
+4. Add the action **Text** with `https://<your server>/import?url=` followed by the **URL Encoded Text** variable.
+5. Add the action **Open URLs** with the **Text** from the previous step as its input.
+
+Now tap **Share** on a model in the MakerWorld app or in Safari and choose the shortcut. The import opens in Safari with the model loaded, ready to pick a print profile.
+
+The same link works as a bookmark or from any other app that can open URLs.
+
 ## Development
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for local setup, tests and the workflow, and [docs/architecture.md](docs/architecture.md) for how the app is built.
