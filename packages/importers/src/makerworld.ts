@@ -27,6 +27,7 @@ const instanceSchema = z.object({
   extention: z.object({
     modelInfo: z.object({
       compatibility: z.object({ devProductName: z.string() }),
+      otherCompatibility: z.array(z.object({ devProductName: z.string() })),
       plates: z.array(plateSchema),
     }),
   }),
@@ -55,6 +56,10 @@ function toProfile(instance: Instance): ImportedProfile {
     id: String(instance.id),
     title: instance.title,
     printer: modelInfo.compatibility.devProductName,
+    // MakerWorld lists them in no recognisable order; sorted, a printer is easy to look for.
+    otherPrinters: modelInfo.otherCompatibility
+      .map((printer) => printer.devProductName)
+      .toSorted((a, b) => a.localeCompare(b, "en", { numeric: true })),
     plates,
     filaments: instance.instanceFilaments.map((filament) => ({
       type: filament.type,

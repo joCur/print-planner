@@ -133,11 +133,11 @@ test("an imported project's form offers no image", async ({ page }) => {
   const imported = await page.request.post("/api/imports", {
     data: {
       url: "https://makerworld.com/en/models/1000016-stormlight-archive-bookmark",
-      profileId: "977265",
+      profileIds: ["977265"],
     },
   });
   expect(imported.status()).toBe(201);
-  const { id } = (await imported.json()) as { id: string };
+  const [{ id }] = (await imported.json()) as [{ id: string }];
 
   await page.goto(`/projects/${id}/edit`);
 

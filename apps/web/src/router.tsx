@@ -266,7 +266,7 @@ declare module "@tanstack/react-router" {
     router: ReturnType<typeof createAppRouter>;
   }
   interface HistoryState {
-    // Set after saving a project so Ideas can point out its card.
-    savedProjectId?: string;
+    // Set after saving projects so Ideas can point out their cards.
+    savedProjectIds?: string[];
   }
 }

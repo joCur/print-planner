@@ -117,7 +117,7 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
     },
     onSuccess: async (project) => {
       await queryClient.invalidateQueries({ queryKey: projectsKey });
-      await navigate({ to: "/ideas", state: { savedProjectId: project.id } });
+      await navigate({ to: "/ideas", state: { savedProjectIds: [project.id] } });
     },
   });
   const modeSwitch = (

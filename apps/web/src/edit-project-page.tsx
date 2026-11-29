@@ -31,7 +31,7 @@ export function EditProjectPage() {
       // Returning to the project replaces the form in the history, so going back skips the form.
       await (from === "project"
         ? navigate({ to: "/projects/$projectId", params: { projectId: saved.id }, replace: true })
-        : navigate({ to: "/ideas", state: { savedProjectId: saved.id } }));
+        : navigate({ to: "/ideas", state: { savedProjectIds: [saved.id] } }));
     },
   });
 

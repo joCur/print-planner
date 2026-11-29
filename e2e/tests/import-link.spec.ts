@@ -23,7 +23,7 @@ async function expectImportStartedWith(page: Page, expectedUrl: string) {
     .getByTestId("import-profile")
     .filter({ has: page.getByTestId("import-profile-from-link") });
   await expect(fromLink).toHaveAttribute("data-profile-id", "977265");
-  await expect(fromLink.getByTestId("import-profile-radio")).toBeChecked();
+  await expect(fromLink.getByTestId("import-profile-checkbox")).toBeChecked();
 }
 
 test("opening the import link while signed in starts the import with that URL", async ({
