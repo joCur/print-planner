@@ -1,0 +1,52 @@
+name: MakerWorld drift
+
+# Runs only on a schedule or by hand, never on pull requests, so it can never block a merge.
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: makerworld-drift
+
+jobs:
+  compare:
+    name: Compare live responses with fixtures
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      ISSUE_TITLE: MakerWorld responses differ from the recorded fixtures
+      REPORT: ${{ runner.temp }}/drift-report.md
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Compare
+        run: pnpm --filter @print-planner/importers check:drift "$REPORT"
+        env:
+          MAKERWORLD_API_URL: https://api.bambulab.com
+      - name: Open an issue on drift
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f "$REPORT" ]; then
+            echo "No drift"
+            exit 0
+          fi
+          open=$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" \
+            --json title --jq '[.[] | select(.title == env.ISSUE_TITLE)] | length')
+          if [ "$open" -gt 0 ]; then
+            echo "Drift found, an issue is already open"
+            exit 0
+          fi
+          printf '\n[Workflow run](%s/%s/actions/runs/%s)\n' \
+            "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> "$REPORT"
+          gh issue create --title "$ISSUE_TITLE" --body-file "$REPORT" --label "area: makerworld"
