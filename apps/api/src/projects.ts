@@ -1,49 +1,30 @@
 import {
+  type Job,
   type Project,
   type ProjectRequest,
   projectRequestSchema,
+  queueRequestSchema,
   type ValidationError,
 } from "@print-planner/contracts";
-import { and, type Database, eq, filament, plate, project } from "@print-planner/db";
+import {
+  and,
+  type Database,
+  eq,
+  filament,
+  max,
+  plate,
+  printJob,
+  project,
+  user,
+} from "@print-planner/db";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { z } from "zod";
+import { findProjects, toProject } from "./project-rows.ts";
+import { findJobs } from "./queue.ts";
 import type { SessionVariables } from "./session.ts";
 
 const projectId = z.uuid();
-
-type ProjectRow = Awaited<ReturnType<typeof findProjects>>[number];
-
-// Every read is scoped to one user; passing an id narrows it to that project.
-function findProjects(db: Database, userId: string, id?: string) {
-  return db.query.project.findMany({
-    where: (row, { and, eq }) =>
-      id === undefined ? eq(row.userId, userId) : and(eq(row.userId, userId), eq(row.id, id)),
-    orderBy: (row, { desc }) => [desc(row.createdAt)],
-    with: {
-      plates: { orderBy: (row, { asc }) => [asc(row.position)] },
-      filaments: { orderBy: (row, { asc }) => [asc(row.position)] },
-    },
-  });
-}
-
-function toProject(row: ProjectRow): Project {
-  const plates = row.plates.map(({ estimatedMinutes, filamentGrams }) => ({
-    estimatedMinutes,
-    filamentGrams,
-  }));
-  return {
-    id: row.id,
-    title: row.title,
-    notes: row.notes,
-    source: row.source,
-    estimateOrigin: row.estimateOrigin,
-    plates,
-    filaments: row.filaments.map(({ type, color, grams }) => ({ type, color, grams })),
-    totalMinutes: plates.reduce((sum, { estimatedMinutes }) => sum + estimatedMinutes, 0),
-    createdAt: row.createdAt.toISOString(),
-  };
-}
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -69,6 +50,53 @@ const projectRequest = validator("json", (value, c) => {
   return parsed.data;
 });
 
+const queueRequest = validator("json", (value, c) => {
+  const parsed = queueRequestSchema.safeParse(value);
+  if (!parsed.success) {
+    return c.json({ error: "validation_failed" } satisfies ValidationError, 400);
+  }
+  return parsed.data;
+});
+
+// Queuing appends: the jobs take the positions after the user's highest one, in one block.
+async function queueProject(db: Database, userId: string, id: string, quantity: number) {
+  return db.transaction(async (tx) => {
+    // Holding the user's row serialises concurrent queuing, so two requests never share positions.
+    await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("update");
+    const [owned] = await tx
+      .select({ id: project.id })
+      .from(project)
+      .where(and(eq(project.id, id), eq(project.userId, userId)));
+    if (!owned) {
+      return undefined;
+    }
+    const [highest] = await tx
+      .select({ position: max(printJob.position) })
+      .from(printJob)
+      .where(eq(printJob.userId, userId));
+    const first = (highest?.position ?? 0) + 1;
+    const created = await tx
+      .insert(printJob)
+      .values(
+        Array.from({ length: quantity }, (_, offset) => ({
+          userId,
+          projectId: owned.id,
+          status: "queued" as const,
+          position: first + offset,
+        })),
+      )
+      .returning({ id: printJob.id });
+    return created.map((row) => row.id);
+  });
+}
+
+export function createIdeaRoutes(db: Database) {
+  return new Hono<{ Variables: SessionVariables }>().get("/", async (c) => {
+    const rows = await findProjects(db, c.get("userId"), { ideas: true });
+    return c.json<Project[]>(rows.map(toProject));
+  });
+}
+
 export function createProjectRoutes(db: Database) {
   return (
     new Hono<{ Variables: SessionVariables }>()
@@ -81,7 +109,7 @@ export function createProjectRoutes(db: Database) {
         if (!id.success) {
           return c.body(null, 404);
         }
-        const [row] = await findProjects(db, c.get("userId"), id.data);
+        const [row] = await findProjects(db, c.get("userId"), { id: id.data });
         if (!row) {
           return c.body(null, 404);
         }
@@ -106,7 +134,7 @@ export function createProjectRoutes(db: Database) {
           await insertPlatesAndFilaments(tx, created.id, body);
           return created.id;
         });
-        const [row] = await findProjects(db, c.get("userId"), id);
+        const [row] = await findProjects(db, c.get("userId"), { id });
         if (!row) {
           throw new Error(`Project ${id} vanished right after it was created`);
         }
@@ -137,7 +165,7 @@ export function createProjectRoutes(db: Database) {
         if (!updated) {
           return c.body(null, 404);
         }
-        const [row] = await findProjects(db, userId, id.data);
+        const [row] = await findProjects(db, userId, { id: id.data });
         if (!row) {
           throw new Error(`Project ${id.data} vanished right after it was updated`);
         }
@@ -148,7 +176,7 @@ export function createProjectRoutes(db: Database) {
         if (!id.success) {
           return c.body(null, 404);
         }
-        // Plates and filaments go with the project through their foreign keys.
+        // Plates, filaments and print jobs go with the project through their foreign keys.
         const deleted = await db
           .delete(project)
           .where(and(eq(project.id, id.data), eq(project.userId, c.get("userId"))))
@@ -157,6 +185,18 @@ export function createProjectRoutes(db: Database) {
           return c.body(null, 404);
         }
         return c.body(null, 204);
+      })
+      .post("/:id/jobs", queueRequest, async (c) => {
+        const id = projectId.safeParse(c.req.param("id"));
+        if (!id.success) {
+          return c.body(null, 404);
+        }
+        const userId = c.get("userId");
+        const created = await queueProject(db, userId, id.data, c.req.valid("json").quantity);
+        if (!created) {
+          return c.body(null, 404);
+        }
+        return c.json<Job[]>(await findJobs(db, userId, { ids: created }), 201);
       })
   );
 }

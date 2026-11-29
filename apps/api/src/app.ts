@@ -2,7 +2,8 @@ import type { HealthResponse, RegistrationResponse } from "@print-planner/contra
 import { type Database, pingDatabase } from "@print-planner/db";
 import { Hono } from "hono";
 import { createAuth } from "./auth.ts";
-import { createProjectRoutes } from "./projects.ts";
+import { createIdeaRoutes, createProjectRoutes } from "./projects.ts";
+import { createQueueRoutes } from "./queue.ts";
 import type { SessionVariables } from "./session.ts";
 
 export function createApp({
@@ -33,6 +34,8 @@ export function createApp({
         await next();
       })
       .route("/projects", createProjectRoutes(db))
+      .route("/ideas", createIdeaRoutes(db))
+      .route("/queue", createQueueRoutes(db))
   );
 }
 
