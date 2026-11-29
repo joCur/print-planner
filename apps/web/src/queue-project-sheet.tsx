@@ -35,7 +35,7 @@ function QuantityForm({ project, onDone }: { project: Project; onDone: () => voi
   return (
     <>
       <div ref={heading} className="flex items-center gap-3">
-        <ProjectCover project={project} className="size-14 flex-none rounded-[14px] text-[24px]" />
+        <ProjectCover project={project} className="size-14 flex-none rounded-[14px]" />
         <div className="grid min-w-0 gap-0.5">
           <SheetTitle className="truncate">{t("queueSheet.title")}</SheetTitle>
           <SheetDescription className="mt-0">{project.title}</SheetDescription>

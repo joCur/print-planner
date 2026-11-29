@@ -183,7 +183,7 @@ function PrintedRow({
         data-project-card=""
       >
         <span className="relative">
-          <ProjectCover project={project} className="size-[42px] rounded-[11px] text-[17px]" />
+          <ProjectCover project={project} className="size-[42px] rounded-[11px]" />
           <span
             className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-ok text-white shadow-[0_0_0_2px_var(--pp-surface)]"
             aria-hidden="true"

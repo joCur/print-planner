@@ -35,6 +35,11 @@
   --pp-glass: rgb(39 46 51 / 0.8);
   /* The outline of each printed layer in the print loop. */
   --pp-layer-edge: rgb(255 255 255 / 0.12);
+  /* A placeholder cover's plate, tinted with the project's filament, and the shadow its piece casts. */
+  --pp-cover-plate: var(--pp-surface-2);
+  --pp-cover-shadow: rgb(0 0 0 / 0.3);
+  /* A soft light behind the piece, so dark filaments stand out on a dark plate. */
+  --pp-cover-glow: rgb(211 198 170 / 0.16);
   --pp-scrim: rgb(5 5 6 / 0.6);
   color-scheme: dark;
 
@@ -87,6 +92,9 @@
     --pp-toast-ink: #fdf6e3;
     --pp-glass: rgb(253 246 227 / 0.82);
     --pp-layer-edge: rgb(0 0 0 / 0.14);
+    --pp-cover-plate: var(--pp-surface-3);
+    --pp-cover-shadow: rgb(0 0 0 / 0.12);
+    --pp-cover-glow: rgb(255 255 255 / 0.45);
     --pp-scrim: rgb(20 20 20 / 0.32);
     color-scheme: light;
   }
@@ -289,6 +297,22 @@
   }
   .pp-loop-tip-bare {
     fill: var(--pp-ink);
+  }
+  /* The placeholder cover's printed piece; the layers carry their own filament colours. */
+  .pp-cover-layer {
+    stroke: var(--pp-layer-edge);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+  .pp-cover-lines {
+    fill: rgb(0 0 0 / 0.1);
+  }
+  .pp-cover-highlight {
+    fill: #fff;
+    opacity: 0.35;
+  }
+  .pp-cover-shadow {
+    fill: var(--pp-cover-shadow);
   }
 }
 
