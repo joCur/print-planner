@@ -21,7 +21,7 @@ const sliceInfoEntry = "Metadata/slice_info.config";
 
 // Slice data is the only entry unpacked, so it is the only one capped; models and G-code are never
 // unpacked. A real file's slice data is a few kilobytes per plate.
-export const maxSliceInfoBytes = 8 * 1024 * 1024;
+const maxSliceInfoBytes = 8 * 1024 * 1024;
 
 type Archive = { model: boolean; sliceInfo: Uint8Array | undefined; oversized: boolean };
 
