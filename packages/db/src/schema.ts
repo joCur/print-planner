@@ -1,4 +1,10 @@
-import { estimateOrigins, jobStatuses, projectSources } from "@print-planner/contracts";
+import {
+  estimateOrigins,
+  importDestinations,
+  jobStatuses,
+  languages,
+  projectSources,
+} from "@print-planner/contracts";
 import { relations } from "drizzle-orm";
 import {
   boolean,
@@ -77,6 +83,19 @@ export const verification = pgTable(
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
+
+export const language = pgEnum("language", languages);
+export const importDestination = pgEnum("import_destination", importDestinations);
+
+// One row per user, written on the first change; a user without one has the defaults.
+export const userSettings = pgTable("user_settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => user.id, { onDelete: "cascade" }),
+  language: language("language"),
+  importDestination: importDestination("import_destination").notNull().default("ideas"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
 
 export const projectSource = pgEnum("project_source", projectSources);
 export const estimateOrigin = pgEnum("estimate_origin", estimateOrigins);

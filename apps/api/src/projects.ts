@@ -5,24 +5,13 @@ import {
   queueRequestSchema,
   type ValidationError,
 } from "@print-planner/contracts";
-import {
-  and,
-  type Database,
-  eq,
-  filament,
-  file,
-  max,
-  plate,
-  printJob,
-  project,
-  user,
-} from "@print-planner/db";
+import { and, type Database, eq, filament, file, plate, project } from "@print-planner/db";
 import type { Storage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
 import { z } from "zod";
 import { coverKey, findProjects, insertPlatesAndFilaments, toProject } from "./project-rows.ts";
-import { findJobs } from "./queue.ts";
+import { appendJobs, findJobs } from "./queue.ts";
 import type { SessionVariables } from "./session.ts";
 
 const projectId = z.uuid();
@@ -43,11 +32,8 @@ const queueRequest = validator("json", (value, c) => {
   return parsed.data;
 });
 
-// Queuing appends: the jobs take the positions after the user's highest one, in one block.
 async function queueProject(db: Database, userId: string, id: string, quantity: number) {
   return db.transaction(async (tx) => {
-    // Holding the user's row serialises concurrent queuing, so two requests never share positions.
-    await tx.select({ id: user.id }).from(user).where(eq(user.id, userId)).for("update");
     const [owned] = await tx
       .select({ id: project.id })
       .from(project)
@@ -55,23 +41,7 @@ async function queueProject(db: Database, userId: string, id: string, quantity: 
     if (!owned) {
       return undefined;
     }
-    const [highest] = await tx
-      .select({ position: max(printJob.position) })
-      .from(printJob)
-      .where(eq(printJob.userId, userId));
-    const first = (highest?.position ?? 0) + 1;
-    const created = await tx
-      .insert(printJob)
-      .values(
-        Array.from({ length: quantity }, (_, offset) => ({
-          userId,
-          projectId: owned.id,
-          status: "queued" as const,
-          position: first + offset,
-        })),
-      )
-      .returning({ id: printJob.id });
-    return created.map((row) => row.id);
+    return appendJobs(tx, userId, owned.id, quantity);
   });
 }
 

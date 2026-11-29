@@ -15,6 +15,7 @@ export {
   project,
   session,
   user,
+  userSettings,
   verification,
 } from "./schema.ts";
 

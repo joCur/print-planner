@@ -11,10 +11,13 @@ import { AppShell } from "./app-shell.tsx";
 import { registrationQuery, sessionQuery } from "./auth-client.ts";
 import { AuthPage } from "./auth-page.tsx";
 import { EditProjectPage } from "./edit-project-page.tsx";
+import { applyLanguage } from "./i18n.ts";
 import { IdeasPage } from "./ideas-page.tsx";
 import { PrintedPage } from "./printed-page.tsx";
 import { ideasQuery, printedQuery, projectQuery, queueQuery } from "./projects-client.ts";
 import { QueuePage } from "./queue-page.tsx";
+import { settingsQuery } from "./settings-client.ts";
+import { SettingsPage } from "./settings-page.tsx";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -58,6 +61,8 @@ const appRoute = createRoute({
     if (!session) {
       throw redirect({ to: "/sign-in" });
     }
+    const settings = await context.queryClient.ensureQueryData(settingsQuery);
+    await applyLanguage(settings.language);
     return { session };
   },
   component: AppShell,
@@ -106,6 +111,12 @@ const editProjectRoute = createRoute({
   component: EditProjectPage,
 });
 
+const settingsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/settings",
+  component: SettingsPage,
+});
+
 const routeTree = rootRoute.addChildren([
   signInRoute,
   signUpRoute,
@@ -116,6 +127,7 @@ const routeTree = rootRoute.addChildren([
     printedRoute,
     addProjectRoute,
     editProjectRoute,
+    settingsRoute,
   ]),
 ]);
 
