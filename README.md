@@ -8,7 +8,7 @@ It is a small, self-hostable web app for hobbyists with one printer.
 
 ## Status
 
-Early development. No features are usable yet.
+Usable and in active development. Each release is published as an image on GitHub Container Registry, `ghcr.io/jocur/print-planner`, tagged with its version and `latest`.
 
 ## Quick start with Docker Compose
 
