@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/joCur/print-planner/compare/v1.0.0...v1.1.0) (2026-11-29)
+
+
+### Features
+
+* give a manual project an image ([#73](https://github.com/joCur/print-planner/issues/73)) ([c7bbf50](https://github.com/joCur/print-planner/commit/c7bbf5088bc382a694ee3110094df3c11699c50c)), closes [#70](https://github.com/joCur/print-planner/issues/70)
+* **web:** show printed layers as the cover of a project without an image ([#71](https://github.com/joCur/print-planner/issues/71)) ([c111fdc](https://github.com/joCur/print-planner/commit/c111fdc3902a02a151977e1bacfbccff034be4da)), closes [#69](https://github.com/joCur/print-planner/issues/69)
+
+
+### Bug Fixes
+
+* **web:** keep the project form working over plain HTTP ([#76](https://github.com/joCur/print-planner/issues/76)) ([3da5f8b](https://github.com/joCur/print-planner/commit/3da5f8b4860417c00ec08e8362f883a35bed39e9)), closes [#74](https://github.com/joCur/print-planner/issues/74)
+
 ## 1.0.0 (2026-11-29)
 
 
