@@ -1,0 +1,1 @@
+-- Initial migration. The schema has no tables yet.
