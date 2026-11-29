@@ -14,7 +14,7 @@ import {
   DropdownMenuTrigger,
 } from "./components/ui/dropdown-menu.tsx";
 import { formatDuration } from "./format.ts";
-import { PlaceholderCover } from "./project-cover.tsx";
+import { ProjectCover } from "./project-cover.tsx";
 import { changeJobStatus, printedQuery, projectsKey, queueProject } from "./projects-client.ts";
 
 const rowEase = [0.2, 0.8, 0.2, 1] as const;
@@ -158,11 +158,7 @@ function PrintedRow({
         style={rowDelay(index)}
       >
         <span className="relative">
-          <PlaceholderCover
-            title={project.title}
-            color={project.filaments[0]?.color}
-            className="size-[42px] rounded-[11px] text-[17px]"
-          />
+          <ProjectCover project={project} className="size-[42px] rounded-[11px] text-[17px]" />
           <span
             className="absolute -right-1 -bottom-1 grid size-[18px] place-items-center rounded-full bg-ok text-white shadow-[0_0_0_2px_var(--pp-surface)]"
             aria-hidden="true"

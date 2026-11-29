@@ -1,13 +1,65 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { Link2, PenLine } from "lucide-react";
+import { motion } from "motion/react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MakerWorldImport } from "./makerworld-import.tsx";
 import { ProjectForm } from "./project-form.tsx";
 import { createProject, projectsKey } from "./projects-client.ts";
 
+type Mode = "link" | "manual";
+
+const modes = [
+  { mode: "link", icon: Link2, labelKey: "addProject.modes.link" },
+  { mode: "manual", icon: PenLine, labelKey: "addProject.modes.manual" },
+] as const;
+
+const thumbTransition = { duration: 0.28, ease: [0.2, 0.8, 0.2, 1] } as const;
+
+function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => void }) {
+  const { t } = useTranslation();
+  return (
+    <div
+      role="tablist"
+      aria-label={t("addProject.modes.label")}
+      className="mb-[18px] grid w-full auto-cols-fr grid-flow-col rounded-md bg-surface-2 p-[3px] shadow-[inset_0_0_0_1px_var(--pp-line)] motion-safe:animate-rise"
+    >
+      {modes.map((option) => {
+        const active = option.mode === mode;
+        return (
+          <button
+            key={option.mode}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(option.mode)}
+            className="relative inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-[9px] px-3.5 font-semibold text-[14px] text-ink-2 transition-colors duration-200 aria-selected:text-foreground focus-visible:outline-2 focus-visible:outline-[var(--pp-accent)]"
+            data-testid={`add-mode-${option.mode}`}
+          >
+            {active ? (
+              <motion.span
+                layoutId="add-mode-thumb"
+                transition={thumbTransition}
+                className="absolute inset-0 rounded-[9px] bg-surface-3 shadow-[0_1px_2px_rgb(0_0_0/0.2)]"
+                aria-hidden="true"
+              />
+            ) : null}
+            <option.icon className="relative size-[18px] stroke-2" aria-hidden="true" />
+            <span className="relative">{t(option.labelKey)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// One page for both ways of adding a project; neither is a fallback for the other.
 export function AddProjectPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [mode, setMode] = useState<Mode>("manual");
   const save = useMutation({
     mutationFn: createProject,
     onSuccess: async (project) => {
@@ -15,10 +67,24 @@ export function AddProjectPage() {
       await navigate({ to: "/ideas", state: { savedProjectId: project.id } });
     },
   });
+  const modeSwitch = <ModeSwitch mode={mode} onChange={setMode} />;
+
+  if (mode === "link") {
+    return (
+      <main className="w-full max-w-[920px] px-4 pt-2 lg:px-10 lg:pt-9">
+        <h1 className="m-0 mb-[22px] font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em] motion-safe:animate-rise lg:text-[42px]">
+          {t("projectForm.addTitle")}
+        </h1>
+        {modeSwitch}
+        <MakerWorldImport />
+      </main>
+    );
+  }
 
   return (
     <ProjectForm
       heading={t("projectForm.addTitle")}
+      intro={modeSwitch}
       submitLabel={t("projectForm.save")}
       onSave={(request) => save.mutate(request)}
       isSaving={save.isPending}

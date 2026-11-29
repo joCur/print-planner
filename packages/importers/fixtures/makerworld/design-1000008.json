@@ -1,0 +1,434 @@
+{
+  "id": 1000008,
+  "designType": 0,
+  "title": "sweetheart 1",
+  "slug": "sweetheart-1",
+  "titleTranslated": "",
+  "coverUrl": "https://makerworld.bblmw.com/makerworld/model/USda3db3d55c019b/design/2025-01-16_3e21814da4111.jpg",
+  "summary": "<p>cute</p>",
+  "summaryTranslated": "",
+  "likeCount": 8,
+  "collectionCount": 28,
+  "shareCount": 0,
+  "printCount": 4,
+  "commentCount": 1,
+  "downloadCount": 12,
+  "rawModelFileDownloadCount": 1,
+  "readCount": 0,
+  "tags": ["sign", "signs", "cupid", "valentine", "valentines"],
+  "tagsTranslated": ["sign", "signs", "cupid", "valentine", "valentines"],
+  "designCreator": {
+    "uid": 2506497855,
+    "name": "c.c.c.",
+    "avatar": "https://public-cdn.bblmw.com/avatar/2506497855/2024-09-07_6f41c0e5673.jpg",
+    "fanCount": 1032,
+    "followCount": 67,
+    "isFollowed": false,
+    "isBlacklist": false,
+    "certificated": false,
+    "handle": "user_2506497855",
+    "level": 30,
+    "gradeType": 4,
+    "canBeSubscribed": false,
+    "availableCreatorMembershipLevelCnt": 0,
+    "gotoPersonalHomepage": true,
+    "socialPreferenceMainSwitch": 1,
+    "blockUserChat": 1,
+    "blockUserCommentOrRatingOnModelOrProfile": 0,
+    "blockUserCommentOnPost": 0,
+    "blockUserMentionMe": 0
+  },
+  "designCreatorCustomization": {
+    "designHeader": "",
+    "designHeaderTranslated": "",
+    "designFooter": "",
+    "designFooterTranslated": ""
+  },
+  "categories": [
+    {
+      "id": 2002,
+      "name": "Make My Sign",
+      "slug": "",
+      "picUrl": "",
+      "desc": "",
+      "descPic": "",
+      "bannerName": ""
+    },
+    {
+      "id": 2000,
+      "name": "Generative 3D Model",
+      "slug": "",
+      "picUrl": "https://public-cdn.bambulab.com/category/generative_3d_model.svg",
+      "desc": "",
+      "descPic": "",
+      "bannerName": ""
+    }
+  ],
+  "modelId": "USda3db3d55c019b",
+  "hasLike": false,
+  "hasDislike": false,
+  "hasCollect": false,
+  "instances": [
+    {
+      "id": 977254,
+      "profileId": 203660289,
+      "profile2dId": "",
+      "status": 1,
+      "title": "0.2mm layer, 2 walls, 15% infill",
+      "titleTranslated": "",
+      "summary": "",
+      "summaryTranslated": "",
+      "createTime": "2025-01-16T15:37:43Z",
+      "updateTime": "2026-11-21T07:34:03Z",
+      "extention": {
+        "modelInfo": {
+          "f3mf": {
+            "name": "",
+            "url": "",
+            "isRealLifePhoto": 0,
+            "isCompression": 0,
+            "size": 1650408
+          },
+          "auxiliaryPictures": [],
+          "auxiliaryBom": [],
+          "auxiliaryGuide": [],
+          "auxiliaryOther": [],
+          "compatibility": {
+            "devModelName": "N1",
+            "devProductName": "A1 mini",
+            "nozzleDiameter": 0.4
+          },
+          "otherCompatibility": [
+            { "devModelName": "C12", "devProductName": "P1S", "nozzleDiameter": 0.4 },
+            { "devModelName": "C11", "devProductName": "P1P", "nozzleDiameter": 0.4 },
+            { "devModelName": "BL-P002", "devProductName": "X1", "nozzleDiameter": 0.4 },
+            { "devModelName": "BL-P001", "devProductName": "X1 Carbon", "nozzleDiameter": 0.4 },
+            { "devModelName": "C13", "devProductName": "X1E", "nozzleDiameter": 0.4 },
+            { "devModelName": "N2S", "devProductName": "A1", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1D", "devProductName": "H2D", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1E", "devProductName": "H2D Pro", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1S", "devProductName": "H2S", "nozzleDiameter": 0.4 },
+            { "devModelName": "N7", "devProductName": "P2S", "nozzleDiameter": 0.4 },
+            { "devModelName": "O1C2", "devProductName": "H2C", "nozzleDiameter": 0.4 },
+            { "devModelName": "N6", "devProductName": "X2D", "nozzleDiameter": 0.4 },
+            { "devModelName": "N9", "devProductName": "A2L", "nozzleDiameter": 0.4 },
+            { "devModelName": "N10", "devProductName": "H3C", "nozzleDiameter": 0.4 },
+            { "devModelName": "N11", "devProductName": "P3C", "nozzleDiameter": 0.4 }
+          ],
+          "plates": [
+            {
+              "index": 1,
+              "name": "",
+              "thumbnail": {
+                "name": "plate_1.png",
+                "url": "https://makerworld.bblmw.com/makerworld/model/USda3db3d55c019b/203660289/instance/plate_1.png"
+              },
+              "top_picture": {
+                "name": "plate_1.png",
+                "dir": "",
+                "url": "https://makerworld.bblmw.com/makerworld/model/USda3db3d55c019b/203660289/instance/plate_1.png"
+              },
+              "pick_picture": {
+                "name": "plate_1.png",
+                "dir": "",
+                "url": "https://makerworld.bblmw.com/makerworld/model/USda3db3d55c019b/203660289/instance/plate_1.png"
+              },
+              "objects": [],
+              "skipped_objects": [],
+              "label_object_enabled": false,
+              "prediction": 4837,
+              "weight": 18,
+              "filaments": [
+                { "id": "1", "type": "PLA", "color": "#FFFFFF", "usedM": "4.42", "usedG": "14" },
+                { "id": "2", "type": "PLA", "color": "#353535", "usedM": "0.31", "usedG": "1" },
+                { "id": "3", "type": "PLA", "color": "#000000", "usedM": "0.27", "usedG": "1" },
+                { "id": "4", "type": "PLA", "color": "#B70F33", "usedM": "0.46", "usedG": "2" }
+              ],
+              "warning": []
+            }
+          ],
+          "projectSettings": { "layerHeight": "", "wallLoops": "", "sparseInfillDensity": "" },
+          "hasAssemblyPic": false,
+          "qualifiedAssembly": false,
+          "hasFilamentMixed": false,
+          "nozzleTypeList": [{ "nozzleDiameter": "0.4", "volumeType": "" }]
+        },
+        "instanceSetting": {
+          "submitAsPrivate": false,
+          "isPrinterPresetChanged": false,
+          "isPrinterTested": true,
+          "isDonateToAuthor": false,
+          "instanceCustomizedByMakerLab": true,
+          "authorsChoice": false,
+          "makerLab": "Make My Sign",
+          "makerLabVersion": "NamePlate V1.1"
+        },
+        "otherCompatibilityModelInfo": [],
+        "extensionModelFileList": [
+          {
+            "compressType": "low_compression_glb",
+            "modelFile": "https://makerworld.bblmw.com/makerworld/model/USda3db3d55c019b/203660289/instance/low_compression_glb/72ad7e16-9036-449c-8743-2fba8017ce8c.zip?at=1795922096&exp=1795925696&key=36fd202c75c32b33d57d81068bf234a3&uid=2506497855&version=v1"
+          }
+        ],
+        "autoArrangeInfo": null,
+        "supportAutoArrange": false,
+        "supportShowModelTimeCompare": false
+      },
+      "prediction": 4837,
+      "weight": 18,
+      "instanceCreator": {
+        "uid": 2506497855,
+        "name": "c.c.c.",
+        "avatar": "https://public-cdn.bblmw.com/avatar/2506497855/2024-09-07_6f41c0e5673.jpg",
+        "fanCount": 1032,
+        "followCount": 67,
+        "isFollowed": false,
+        "isBlacklist": false,
+        "certificated": false,
+        "handle": "user_2506497855",
+        "level": 30,
+        "gradeType": 4,
+        "canBeSubscribed": false,
+        "availableCreatorMembershipLevelCnt": 0,
+        "gotoPersonalHomepage": true,
+        "socialPreferenceMainSwitch": 1,
+        "blockUserChat": 1,
+        "blockUserCommentOrRatingOnModelOrProfile": 0,
+        "blockUserCommentOnPost": 0,
+        "blockUserMentionMe": 0
+      },
+      "cover": "https://makerworld.bblmw.com/makerworld/model/USda3db3d55c019b/203660289/instance/2025-01-16_3e21814da4111.jpg",
+      "materialCnt": 4,
+      "isDefault": false,
+      "materialColorCnt": 4,
+      "needAms": true,
+      "instanceFilaments": [
+        { "type": "PLA", "color": "#FFFFFF", "usedM": "4.42", "usedG": "14" },
+        { "type": "PLA", "color": "#353535", "usedM": "0.31", "usedG": "1" },
+        { "type": "PLA", "color": "#000000", "usedM": "0.27", "usedG": "1" },
+        { "type": "PLA", "color": "#B70F33", "usedM": "0.46", "usedG": "2" }
+      ],
+      "ratingScoreTotal": 5,
+      "ratingCount": 1,
+      "score": 0.42647560559535996,
+      "publishTime": "2025-01-16T15:37:41Z",
+      "downloadCount": 11,
+      "printCount": 4,
+      "isOfficial": false,
+      "appCanPrint": true,
+      "hasZipStl": true,
+      "pictures": [
+        {
+          "name": "2025-01-16_3e21814da4111.jpg",
+          "url": "https://makerworld.bblmw.com/makerworld/model/USda3db3d55c019b/203660289/instance/2025-01-16_3e21814da4111.jpg",
+          "isRealLifePhoto": 0,
+          "isCompression": 0
+        }
+      ],
+      "lacInfo": {
+        "machineName": "",
+        "processTypes": null,
+        "processModes": null,
+        "materialIds": null,
+        "plates": [],
+        "customMaterials": []
+      },
+      "lacCustomInfo": { "otherTools": "", "compatibleDevicesSelected": null },
+      "model2DInfo": {
+        "processGroup": [],
+        "processType": [],
+        "processModes": [],
+        "deviceType": { "id": "", "image": "", "display": "" },
+        "compatibleDevices": [],
+        "laserModules": [],
+        "cuttingModules": [],
+        "materials": [],
+        "customMaterials": []
+      },
+      "labelList": ["download_count"]
+    }
+  ],
+  "license": "Standard Digital File License",
+  "allowReCreation": false,
+  "nsfw": false,
+  "originals": [],
+  "createTime": "2025-01-16T15:37:40Z",
+  "updateTime": "2026-11-27T22:10:55Z",
+  "modelSource": 1,
+  "designExtension": {
+    "design_setting": {
+      "allowOthersProfile": false,
+      "submitAsPrivate": false,
+      "designUpdateMsg": {
+        "noticeInstanceAuthor": false,
+        "noticeDownloadUser": false,
+        "content": "",
+        "images": null
+      },
+      "makerLab": "",
+      "makerLabVersion": ""
+    },
+    "design_video": [],
+    "real_pictures": [],
+    "design_pictures": [
+      {
+        "name": "473095798_584218931078661_7607203628652494496_n.jpg",
+        "url": "https://makerworld.bblmw.com/makerworld/model/USda3db3d55c019b/design/2025-01-16_592d19a884192.jpg",
+        "isRealLifePhoto": 0,
+        "isCompression": 0,
+        "size": 0
+      }
+    ],
+    "design_bom": [],
+    "design_guide": [],
+    "design_other": [],
+    "model_files": [
+      {
+        "thumbnailName": "sweetheart 1.jpeg",
+        "thumbnailSize": 0,
+        "thumbnailUrl": "",
+        "modelName": "sweetheart 1.3mf",
+        "modelSize": 1201689,
+        "modelUrl": "",
+        "modelType": "3mf",
+        "modelUpdateTime": "2025-01-16T15:35:56.105Z",
+        "modelFileName": "",
+        "scadStatus": 0,
+        "scadConfig": "",
+        "fusionF3D": {
+          "status": "",
+          "parameters": "",
+          "parametersUrl": "",
+          "f3DUrn": "",
+          "fusionId": ""
+        },
+        "note": "",
+        "isDir": false,
+        "dirName": "",
+        "isAutoGenerated": false,
+        "protected": false,
+        "unikey": "b58be51e-fdcc-4268-bb69-c92e58fa912f",
+        "children": [],
+        "projectSettings": { "layerHeight": "", "wallLoops": "", "sparseInfillDensity": "" },
+        "hasAssemblyPic": false
+      }
+    ],
+    "instances_order": null,
+    "boms_needed": false,
+    "boms": [],
+    "boms_of_filaments": [],
+    "boms_of_materials": [],
+    "boms_v2": [],
+    "boms_of_filaments_v2": [],
+    "boms_of_materials_v2": [],
+    "boms_of_other_parts": "",
+    "boms_of_other_part_list": [],
+    "boms_links": [],
+    "preset": {
+      "type": "",
+      "filamentConfig": null,
+      "printerConfig": null,
+      "processConfig": null,
+      "printerSettings": [],
+      "file": { "name": "", "size": 0, "url": "" }
+    },
+    "bomsRegion": {
+      "name": "USA",
+      "icon": "https://makerworld.bblmw.com/makerworld/product/public/us.png",
+      "link": "https://us.store.bambulab.com/?skr=yes",
+      "countries": ["United States"]
+    }
+  },
+  "status": 1,
+  "defaultInstanceId": 977254,
+  "isStaffPicked": false,
+  "pickReason": "",
+  "isPrintable": true,
+  "isOfficial": false,
+  "isPointRedeemable": false,
+  "pointRedeemDetail": { "price": 0, "sku": "", "status": 0 },
+  "isAlreadyRedeemed": false,
+  "isExclusive": false,
+  "designCustomizeCount": 12,
+  "customizedByMakerLab": true,
+  "contest": {
+    "contestId": 0,
+    "rank": 0,
+    "status": 0,
+    "contestName": "",
+    "contestStatus": 0,
+    "comment": "",
+    "modelPrintIcon": null,
+    "allowedLicense": null
+  },
+  "categoryByMakerLab": "Make My Sign",
+  "boostInfo": {
+    "total": 0,
+    "boostDesignCnt": 0,
+    "boostDesignUserCnt": 0,
+    "canBoost": false,
+    "availableTotal": 0
+  },
+  "preset": {
+    "type": "",
+    "filamentConfig": null,
+    "printerConfig": null,
+    "processConfig": null,
+    "printerSettings": [],
+    "file": { "name": "", "size": 0, "url": "" }
+  },
+  "coverLandscape": "",
+  "coverPortrait": "https://makerworld.bblmw.com/makerworld/model/USda3db3d55c019b/design/2025-01-16_b34ed2c8ec76c.jpg",
+  "steps": [],
+  "cyberBrick": {
+    "cyberBrickNeeded": false,
+    "mainControlConfig": {
+      "name": "",
+      "size": 0,
+      "url": "",
+      "uniKey": "",
+      "configName": "",
+      "note": "",
+      "encodeKey": "",
+      "encodeHash": "",
+      "fileCover": "",
+      "fileCoverTitle": "",
+      "checkSumFile": "",
+      "checkSum0": "",
+      "isPushrod": false
+    },
+    "controlConfig": null,
+    "motionConfig": null,
+    "microPython": null,
+    "microPythonType": "",
+    "isOfficialController": false,
+    "controllerCover": { "isRealLifePhoto": 0, "isCompression": 0 },
+    "switchCovers": null,
+    "cyberBrickFramework": "",
+    "firmwareVersion": "",
+    "creationProtection": "",
+    "originMicroPython": null,
+    "updateVersionTips": ""
+  },
+  "cyberBrickNeeded": false,
+  "isFeaturedBoms": false,
+  "isFeaturedCyberBrick": false,
+  "paidSetting": { "isPaid": false, "crowdfunding": 0 },
+  "hasBacked": false,
+  "isAIGC": false,
+  "crowdfundingInfo": {
+    "projectId": 0,
+    "rewardItemId": 0,
+    "title": "",
+    "subtitle": "",
+    "image": "",
+    "slug": ""
+  },
+  "abTestVariations": { "bomPositionAndPrice": 0 },
+  "relateDesignDetail": null,
+  "relateDesignInfo": null,
+  "licenseDescriptionInfo": {
+    "title": "This user content is licensed under a Standard Digital File License.",
+    "content": "You shall not share, sub-license, sell, rent, host, transfer, or distribute in any way the digital or 3D printed versions of this object, nor any other derivative work of this object in its digital or physical format (including - but not limited to - remixes of this object, and hosting on other digital platforms). The objects may not be used without permission in any way whatsoever in which you charge money, or collect fees."
+  }
+}

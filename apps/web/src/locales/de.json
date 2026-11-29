@@ -166,5 +166,32 @@
     "menu": "Aktionen für {{title}}",
     "sendBack": "Fehldruck: zurück in die Warteschlange",
     "actionFailed": "Die Änderung wurde nicht gespeichert. Versuch es noch einmal."
+  },
+  "addProject": {
+    "modes": {
+      "label": "Wie das Projekt hinzukommt",
+      "link": "MakerWorld-Link",
+      "manual": "Von Hand"
+    },
+    "link": {
+      "url": "Link zum Modell",
+      "urlPlaceholder": "https://makerworld.com/de/models/…",
+      "load": "Laden",
+      "byAuthor": "von {{author}} · MakerWorld",
+      "profiles": "Druckprofil wählen",
+      "profilesHint": "Jedes Profil ist für einen Drucker gesliced. Seine Platten, Filamente und Druckzeit werden übernommen.",
+      "printer": "Für {{printer}}",
+      "fromLink": "Aus deinem Link",
+      "noProfiles": "Dieses Modell hat auf MakerWorld keine Druckprofile. Lege es stattdessen von Hand an.",
+      "destination": "Landet in Ideen",
+      "confirm": "Zu Ideen hinzufügen",
+      "errors": {
+        "invalidUrl": "Das ist kein MakerWorld-Modelllink. Ein Modelllink sieht so aus: https://makerworld.com/de/models/12345-name.",
+        "modelNotFound": "Hinter diesem Link gibt es auf MakerWorld kein öffentliches Modell.",
+        "importFailed": "MakerWorld hat nicht wie erwartet geantwortet. Versuch es später noch einmal oder lege das Projekt von Hand an.",
+        "loadFailed": "Das Modell konnte nicht geladen werden. Bitte versuch es noch einmal.",
+        "saveFailed": "Das Projekt konnte nicht hinzugefügt werden. Bitte versuch es noch einmal."
+      }
+    }
   }
 }

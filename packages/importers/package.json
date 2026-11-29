@@ -4,12 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./fixtures": "./fixtures/makerworld/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@print-planner/contracts": "workspace:*"
+    "@print-planner/contracts": "workspace:*",
+    "zod": "4.6.7"
   }
 }

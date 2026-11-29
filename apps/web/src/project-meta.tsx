@@ -18,8 +18,15 @@ function Swatches({ colors }: { colors: string[] }) {
   );
 }
 
-// Time, plates, grams and filament colours of a project, as one line of card meta.
-export function ProjectMeta({ project, timeTestId }: { project: Project; timeTestId: string }) {
+// Time, plates, grams and filament colours of a project or an import profile, as one line of
+// card meta.
+export function ProjectMeta({
+  project,
+  timeTestId,
+}: {
+  project: Pick<Project, "plates" | "filaments" | "totalMinutes">;
+  timeTestId: string;
+}) {
   const { t, i18n } = useTranslation();
   const grams = project.plates.reduce((sum, plate) => sum + plate.filamentGrams, 0);
   return (

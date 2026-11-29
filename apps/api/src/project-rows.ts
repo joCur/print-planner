@@ -1,5 +1,29 @@
-import type { Project } from "@print-planner/contracts";
-import { type Database, notExists, printJob } from "@print-planner/db";
+import type { FilamentInput, PlateInput, Project } from "@print-planner/contracts";
+import { type Database, filament, notExists, plate, printJob } from "@print-planner/db";
+
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+// Plates and filaments are stored in the order given; their position is the index in the list.
+export async function insertPlatesAndFilaments(
+  tx: Transaction,
+  projectId: string,
+  rows: { plates: PlateInput[]; filaments: FilamentInput[] },
+) {
+  if (rows.plates.length > 0) {
+    await tx
+      .insert(plate)
+      .values(rows.plates.map((row, position) => ({ ...row, projectId, position })));
+  }
+  if (rows.filaments.length > 0) {
+    await tx
+      .insert(filament)
+      .values(rows.filaments.map((row, position) => ({ ...row, projectId, position })));
+  }
+}
+
+export function coverKey(userId: string, fileId: string): string {
+  return `${userId}/${fileId}`;
+}
 
 export const projectDetails = {
   plates: { orderBy: (row, { asc }) => [asc(row.position)] },
@@ -47,6 +71,11 @@ export function toProject(row: ProjectRow): Project {
     plates,
     filaments: row.filaments.map(({ type, color, grams }) => ({ type, color, grams })),
     totalMinutes: plates.reduce((sum, { estimatedMinutes }) => sum + estimatedMinutes, 0),
+    external:
+      row.externalModelId !== null && row.externalProfileId !== null && row.sourceUrl !== null
+        ? { modelId: row.externalModelId, profileId: row.externalProfileId, url: row.sourceUrl }
+        : null,
+    hasCover: row.coverFileId !== null,
     createdAt: row.createdAt.toISOString(),
   };
 }

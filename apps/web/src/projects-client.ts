@@ -1,4 +1,10 @@
-import type { JobStatusChange, ProjectRequest } from "@print-planner/contracts";
+import type {
+  ImportError,
+  ImportPreview,
+  ImportRequest,
+  JobStatusChange,
+  ProjectRequest,
+} from "@print-planner/contracts";
 import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { apiClient } from "./api-client.ts";
@@ -118,4 +124,32 @@ export async function removeJob(id: string) {
   if (response.status !== 204) {
     throw new Error(`Removing the job failed with status ${response.status}`);
   }
+}
+
+export type ImportFailure = ImportError["error"];
+
+// A refused or failed import is an expected answer the page explains, so it is returned rather
+// than thrown; anything else is a fault.
+export async function previewImport(
+  url: string,
+): Promise<{ preview: ImportPreview } | { failure: ImportFailure }> {
+  const response = await apiClient.api.imports.preview.$post({ json: { url } });
+  if (response.status === 200) {
+    return { preview: await response.json() };
+  }
+  if (response.status === 400 || response.status === 404 || response.status === 502) {
+    const body = await response.json();
+    if ("error" in body && body.error !== "validation_failed") {
+      return { failure: body.error };
+    }
+  }
+  throw new Error(`Loading the model failed with status ${response.status}`);
+}
+
+export async function importProject(request: ImportRequest) {
+  const response = await apiClient.api.imports.$post({ json: request });
+  if (response.status === 201) {
+    return response.json();
+  }
+  throw new Error(`Importing the model failed with status ${response.status}`);
 }

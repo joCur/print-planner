@@ -22,7 +22,8 @@ COPY --from=build /app/apps/web/dist ./apps/web/dist
 RUN mkdir -p /data/uploads && chown node:node /data/uploads
 
 ENV PORT=3000 \
-    WEB_DIST_DIR=/app/apps/web/dist
+    WEB_DIST_DIR=/app/apps/web/dist \
+    UPLOAD_DIR=/data/uploads
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s \

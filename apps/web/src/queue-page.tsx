@@ -23,7 +23,7 @@ import {
 } from "./components/ui/dropdown-menu.tsx";
 import { formatDuration } from "./format.ts";
 import { cn } from "./lib/utils.ts";
-import { PlaceholderCover } from "./project-cover.tsx";
+import { ProjectCover } from "./project-cover.tsx";
 import { ProjectMeta } from "./project-meta.tsx";
 import {
   changeJobStatus,
@@ -367,11 +367,7 @@ function JobCard({
         >
           {position}
         </span>
-        <PlaceholderCover
-          title={project.title}
-          color={project.filaments[0]?.color}
-          className="size-16 flex-none rounded-[14px] text-[26px]"
-        />
+        <ProjectCover project={project} className="size-16 flex-none rounded-[14px] text-[26px]" />
         <div className="grid min-w-0 flex-1 gap-1.5">
           <h2 className="m-0 flex min-w-0 items-baseline gap-2 font-[650] text-[15.5px] leading-snug">
             <span className="truncate" data-testid="queue-job-title">

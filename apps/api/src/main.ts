@@ -4,6 +4,8 @@ import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { createDatabase } from "@print-planner/db";
 import { runMigrations } from "@print-planner/db/migrate";
+import { createMakerWorldSource } from "@print-planner/importers";
+import { createFileSystemStorage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { createApp } from "./app.ts";
 import { loadConfig } from "./config.ts";
@@ -15,7 +17,16 @@ await runMigrations(db);
 
 const server = new Hono().route(
   "/",
-  createApp({ db, registrationEnabled: config.REGISTRATION_ENABLED }),
+  createApp({
+    db,
+    registrationEnabled: config.REGISTRATION_ENABLED,
+    modelSource: createMakerWorldSource({
+      apiUrl: config.MAKERWORLD_API_URL,
+      imageUrl: config.MAKERWORLD_IMAGE_URL,
+      fetch: globalThis.fetch,
+    }),
+    storage: createFileSystemStorage(config.UPLOAD_DIR),
+  }),
 );
 
 // The API serves the built web app in production; in development Vite serves it.

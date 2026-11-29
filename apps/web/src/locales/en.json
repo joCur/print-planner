@@ -166,5 +166,32 @@
     "menu": "Actions for {{title}}",
     "sendBack": "Misprint: back to the queue",
     "actionFailed": "The change could not be saved. Please try again."
+  },
+  "addProject": {
+    "modes": {
+      "label": "How to add the project",
+      "link": "MakerWorld link",
+      "manual": "By hand"
+    },
+    "link": {
+      "url": "Link to the model",
+      "urlPlaceholder": "https://makerworld.com/en/models/…",
+      "load": "Load",
+      "byAuthor": "by {{author}} · MakerWorld",
+      "profiles": "Choose a print profile",
+      "profilesHint": "Each profile was sliced for one printer. Its plates, filaments and print time are taken over.",
+      "printer": "For {{printer}}",
+      "fromLink": "From your link",
+      "noProfiles": "This model has no print profiles on MakerWorld. Add it by hand instead.",
+      "destination": "Lands in Ideas",
+      "confirm": "Add to Ideas",
+      "errors": {
+        "invalidUrl": "That is not a MakerWorld model link. A model link looks like https://makerworld.com/en/models/12345-name.",
+        "modelNotFound": "MakerWorld has no public model behind this link.",
+        "importFailed": "MakerWorld did not answer as expected. Try again later or add the project by hand.",
+        "loadFailed": "The model could not be loaded. Please try again.",
+        "saveFailed": "The project could not be added. Please try again."
+      }
+    }
   }
 }

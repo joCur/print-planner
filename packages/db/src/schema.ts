@@ -81,6 +81,23 @@ export const verification = pgTable(
 export const projectSource = pgEnum("project_source", projectSources);
 export const estimateOrigin = pgEnum("estimate_origin", estimateOrigins);
 
+// A stored file's bytes live in the storage volume under its owner and id; this row holds what
+// the bytes alone do not tell.
+export const file = pgTable(
+  "file",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    size: integer("size").notNull(),
+    mediaType: text("media_type").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("file_user_id_idx").on(table.userId)],
+);
+
 export const project = pgTable(
   "project",
   {
@@ -92,6 +109,11 @@ export const project = pgTable(
     notes: text("notes"),
     source: projectSource("source").notNull(),
     estimateOrigin: estimateOrigin("estimate_origin").notNull(),
+    // Set for imported projects only.
+    externalModelId: text("external_model_id"),
+    externalProfileId: text("external_profile_id"),
+    sourceUrl: text("source_url"),
+    coverFileId: uuid("cover_file_id").references(() => file.id),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

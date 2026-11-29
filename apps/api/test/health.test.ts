@@ -3,6 +3,7 @@ import { runMigrations } from "@print-planner/db/migrate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
+import { testServices } from "./services.ts";
 
 const config = loadConfig(process.env);
 const { db, close } = createDatabase(config.DATABASE_URL);
@@ -17,7 +18,11 @@ afterAll(async () => {
 
 describe("GET /api/health", () => {
   it("reports ok when the migrated database is reachable", async () => {
-    const app = createApp({ db, registrationEnabled: config.REGISTRATION_ENABLED });
+    const app = createApp({
+      db,
+      registrationEnabled: config.REGISTRATION_ENABLED,
+      ...testServices(config),
+    });
 
     const response = await app.request("/api/health");
 

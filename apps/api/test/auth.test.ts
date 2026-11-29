@@ -5,10 +5,15 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
+import { testServices } from "./services.ts";
 
 const config = loadConfig(process.env);
 const { db, close } = createDatabase(config.DATABASE_URL);
-const app = createApp({ db, registrationEnabled: config.REGISTRATION_ENABLED });
+const app = createApp({
+  db,
+  registrationEnabled: config.REGISTRATION_ENABLED,
+  ...testServices(config),
+});
 
 const password = "correct horse battery";
 

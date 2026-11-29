@@ -6,10 +6,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { z } from "zod";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
+import { testServices } from "./services.ts";
 
 const config = loadConfig(process.env);
 const { db, close } = createDatabase(config.DATABASE_URL);
-const app = createApp({ db, registrationEnabled: true });
+const app = createApp({ db, registrationEnabled: true, ...testServices(config) });
 
 beforeAll(async () => {
   await runMigrations(db);
