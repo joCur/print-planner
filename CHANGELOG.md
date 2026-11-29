@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.3.0](https://github.com/joCur/print-planner/compare/v1.2.0...v1.3.0) (2026-11-29)
+
+
+### Features
+
+* import several MakerWorld models in one go ([#85](https://github.com/joCur/print-planner/issues/85)) ([d16dbcf](https://github.com/joCur/print-planner/commit/d16dbcf79d0dfba0ebe4b4849297f32ec69fcd20)), closes [#81](https://github.com/joCur/print-planner/issues/81)
+
+
+### Bug Fixes
+
+* **web:** centre the page loader on the screen ([#83](https://github.com/joCur/print-planner/issues/83)) ([1224244](https://github.com/joCur/print-planner/commit/122424451878fd95a66443396b64dbf4bfb62706)), closes [#82](https://github.com/joCur/print-planner/issues/82)
+
 ## [1.2.0](https://github.com/joCur/print-planner/compare/v1.1.0...v1.2.0) (2026-11-29)
 
 
