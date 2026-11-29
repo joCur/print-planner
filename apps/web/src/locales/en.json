@@ -167,6 +167,11 @@
     "stats_one": "{{count}} job · {{duration}} print time",
     "stats_other": "{{count}} jobs · {{duration}} print time",
     "copy": "{{number}} of {{count}}",
+    "columns": {
+      "position": "#",
+      "project": "Project",
+      "actions": "Actions"
+    },
     "drag": {
       "handle": "Drag {{title}} to reorder",
       "instructions": "To move a job, press Space or Enter on its handle, move it with the arrow keys, then press Space or Enter again to drop it or Escape to cancel.",
@@ -182,6 +187,8 @@
     "finish": "Done",
     "menu": "Actions for {{title}}",
     "moveToTop": "Move to top",
+    "moveUp": "Move {{title}} up",
+    "moveDown": "Move {{title}} down",
     "markDone": "Mark as done",
     "notStarted": "Not started yet",
     "statusFailed": "The job could not be updated. Please try again.",

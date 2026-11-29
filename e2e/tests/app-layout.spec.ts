@@ -76,3 +76,38 @@ test("the desktop sidebar stays in place while the content scrolls", async ({ pa
 
   expect(await top()).toBe(before);
 });
+
+test("on a wide screen the queue is one table whose rows line up", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signUp(page);
+  await queueByApi(page, "Cable clip", 1);
+  await queueByApi(page, longTitle, 2);
+  await page.goto("/queue");
+  await expect(page.getByTestId("queue-job")).toHaveCount(3);
+  await expect(page.getByTestId("queue-header")).toBeVisible();
+
+  const columnStarts = async (testId: string) =>
+    Promise.all(
+      (await page.getByTestId("queue-job").getByTestId(testId).all()).map(
+        async (cell) => (await cell.boundingBox())?.x,
+      ),
+    );
+  for (const testId of ["queue-job-handle", "queue-job-title", "queue-job-menu"]) {
+    const starts = await columnStarts(testId);
+    expect(new Set(starts).size, testId).toBe(1);
+  }
+});
+
+test("on a phone the queue jobs are cards with their arrows showing", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await signUp(page);
+  await queueByApi(page, longTitle, 3);
+  await page.goto("/queue");
+  await expect(page.getByTestId("queue-job")).toHaveCount(3);
+
+  await expect(page.getByTestId("queue-header")).toBeHidden();
+  const middle = page.getByTestId("queue-job").nth(1);
+  await expect(middle.getByTestId("queue-job-move-up")).toHaveCSS("opacity", "1");
+  await expect(middle.getByTestId("queue-job-move-down")).toHaveCSS("opacity", "1");
+  await expectNoHorizontalScroll(page);
+});
