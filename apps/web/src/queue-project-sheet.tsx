@@ -8,18 +8,23 @@ import { Button } from "./components/ui/button.tsx";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "./components/ui/sheet.tsx";
 import { formatDuration } from "./format.ts";
 import { ProjectCover } from "./project-cover.tsx";
-import { projectsKey, queueProject } from "./projects-client.ts";
+import { projectsKey, queueProject, removeJobs } from "./projects-client.ts";
+import { useUndoToast } from "./toasts.tsx";
 
 const numberPop = { duration: 0.3, ease: [0.34, 1.56, 0.64, 1] } as const;
 
 function QuantityForm({ project, onDone }: { project: Project; onDone: () => void }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const showUndo = useUndoToast();
   const [quantity, setQuantity] = useState(1);
   const queue = useMutation({
     mutationFn: queueProject,
-    onSuccess: async () => {
+    onSuccess: async (jobs) => {
       onDone();
+      showUndo(t("queueSheet.toast.queued", { count: jobs.length }), () =>
+        removeJobs(jobs.map((job) => job.id)),
+      );
       await queryClient.invalidateQueries({ queryKey: projectsKey });
     },
   });

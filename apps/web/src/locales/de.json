@@ -158,7 +158,11 @@
     "sum": "{{quantity}} × {{each}} = {{total}}",
     "confirm_one": "{{count}} Auftrag einreihen",
     "confirm_other": "{{count}} Aufträge einreihen",
-    "failed": "Das Projekt konnte nicht eingereiht werden. Bitte versuche es noch einmal."
+    "failed": "Das Projekt konnte nicht eingereiht werden. Bitte versuche es noch einmal.",
+    "toast": {
+      "queued_one": "{{count}} Auftrag eingereiht",
+      "queued_other": "{{count}} Aufträge eingereiht"
+    }
   },
   "queue": {
     "stats_one": "{{count}} Auftrag · {{duration}} Druckzeit",
@@ -182,7 +186,11 @@
     "markDone": "Als fertig markieren",
     "notStarted": "Doch noch nicht gestartet",
     "statusFailed": "Der Auftrag wurde nicht aktualisiert. Versuch es noch einmal.",
-    "remove": "Aus der Warteschlange entfernen"
+    "remove": "Aus der Warteschlange entfernen",
+    "toast": {
+      "done": "Fertig und unter „Gedruckt“ abgelegt",
+      "removed": "Auftrag entfernt"
+    }
   },
   "printed": {
     "stats_one": "{{count}} fertiger Druck",
@@ -195,7 +203,11 @@
     "queuedAgain": "Eingereiht",
     "menu": "Aktionen für {{title}}",
     "sendBack": "Fehldruck: zurück in die Warteschlange",
-    "actionFailed": "Die Änderung wurde nicht gespeichert. Versuch es noch einmal."
+    "actionFailed": "Die Änderung wurde nicht gespeichert. Versuch es noch einmal.",
+    "toast": {
+      "sentBack": "Wieder in der Warteschlange",
+      "queuedAgain": "Neuer Auftrag am Ende der Warteschlange"
+    }
   },
   "addProject": {
     "modes": {
@@ -256,5 +268,9 @@
     "account": {
       "title": "Konto"
     }
+  },
+  "toast": {
+    "undo": "Rückgängig",
+    "undoFailed": "Rückgängig machen hat nicht geklappt. Die Listen zeigen den gespeicherten Stand."
   }
 }

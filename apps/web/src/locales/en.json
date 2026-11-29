@@ -158,7 +158,11 @@
     "sum": "{{quantity}} × {{each}} = {{total}}",
     "confirm_one": "Queue {{count}} job",
     "confirm_other": "Queue {{count}} jobs",
-    "failed": "The project could not be queued. Please try again."
+    "failed": "The project could not be queued. Please try again.",
+    "toast": {
+      "queued_one": "{{count}} job queued",
+      "queued_other": "{{count}} jobs queued"
+    }
   },
   "queue": {
     "stats_one": "{{count}} job · {{duration}} print time",
@@ -182,7 +186,11 @@
     "markDone": "Mark as done",
     "notStarted": "Not started yet",
     "statusFailed": "The job could not be updated. Please try again.",
-    "remove": "Remove from queue"
+    "remove": "Remove from queue",
+    "toast": {
+      "done": "Done and moved to Printed",
+      "removed": "Job removed"
+    }
   },
   "printed": {
     "stats_one": "{{count}} finished print",
@@ -195,7 +203,11 @@
     "queuedAgain": "Queued",
     "menu": "Actions for {{title}}",
     "sendBack": "Misprint: back to the queue",
-    "actionFailed": "The change could not be saved. Please try again."
+    "actionFailed": "The change could not be saved. Please try again.",
+    "toast": {
+      "sentBack": "Back in the queue",
+      "queuedAgain": "New job at the end of the queue"
+    }
   },
   "addProject": {
     "modes": {
@@ -256,5 +268,9 @@
     "account": {
       "title": "Account"
     }
+  },
+  "toast": {
+    "undo": "Undo",
+    "undoFailed": "Undoing did not work. The lists show what is saved."
   }
 }

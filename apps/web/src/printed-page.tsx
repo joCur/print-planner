@@ -15,7 +15,14 @@ import {
 } from "./components/ui/dropdown-menu.tsx";
 import { formatDuration } from "./format.ts";
 import { ProjectCover } from "./project-cover.tsx";
-import { changeJobStatus, printedQuery, projectsKey, queueProject } from "./projects-client.ts";
+import {
+  changeJobStatus,
+  printedQuery,
+  projectsKey,
+  queueProject,
+  removeJobs,
+} from "./projects-client.ts";
+import { useUndoToast } from "./toasts.tsx";
 
 const rowEase = [0.2, 0.8, 0.2, 1] as const;
 const rowExit = { opacity: 0, scale: 0.95, transition: { duration: 0.24, ease: rowEase } };
@@ -98,14 +105,20 @@ function CompletionTime({ job, now }: { job: Job; now: Date }) {
 // A misprint leaves Printed at once; the server's answer then refreshes Printed and the queue.
 // Printing again leaves the row where it is, so only the queue and its count change.
 function usePrintedActions() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const showUndo = useUndoToast();
   const refresh = () => queryClient.invalidateQueries({ queryKey: projectsKey });
   const sendBack = useMutation({
     mutationFn: (id: string) => changeJobStatus({ id, status: "queued" }),
+    onSuccess: (_job, id) =>
+      showUndo(t("printed.toast.sentBack"), () => changeJobStatus({ id, status: "done" })),
     onSettled: refresh,
   });
   const printAgain = useMutation({
     mutationFn: (job: Job) => queueProject({ id: job.project.id, quantity: 1 }),
+    onSuccess: (jobs) =>
+      showUndo(t("printed.toast.queuedAgain"), () => removeJobs(jobs.map((job) => job.id))),
     onSettled: refresh,
   });
   return {

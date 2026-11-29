@@ -40,10 +40,14 @@ import { ProjectMeta } from "./project-meta.tsx";
 import {
   changeJobStatus,
   projectsKey,
+  type QueuePlace,
   queueQuery,
   removeJob,
   reorderQueue,
+  undoMarkDone,
+  undoRemoveJob,
 } from "./projects-client.ts";
+import { useUndoToast } from "./toasts.tsx";
 
 const cardEase = [0.2, 0.8, 0.2, 1] as const;
 const cardExit = { opacity: 0, scale: 0.95, transition: { duration: 0.24, ease: cardEase } };
@@ -142,34 +146,61 @@ function useMoveJob() {
 // A started job changes in place and a done or removed one leaves at once; the server's answer
 // then refreshes the queue, Ideas and Printed.
 function useChangeJob() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const showUndo = useUndoToast();
   const refresh = () => queryClient.invalidateQueries({ queryKey: projectsKey });
   const change = useMutation({
     scope: queueScope,
     mutationFn: changeJobStatus,
     onSettled: refresh,
   });
-  const remove = useMutation({ scope: queueScope, mutationFn: removeJob, onSettled: refresh });
+  // Finishing and removing take a job out of the queue, so both remember its place for undo.
+  const finish = useMutation({
+    scope: queueScope,
+    mutationFn: (place: QueuePlace) => changeJobStatus({ id: place.id, status: "done" }),
+    onSuccess: (_job, place) => showUndo(t("queue.toast.done"), () => undoMarkDone(place)),
+    onSettled: refresh,
+  });
+  const remove = useMutation({
+    scope: queueScope,
+    mutationFn: (place: QueuePlace) => removeJob(place.id),
+    onSuccess: (_result, place) => showUndo(t("queue.toast.removed"), () => undoRemoveJob(place)),
+    onSettled: refresh,
+  });
+  const placeOf = (id: string): QueuePlace => {
+    const jobs = queryClient.getQueryData(queueQuery.queryKey) ?? [];
+    const index = jobs.findIndex((job) => job.id === id);
+    const job = jobs[index];
+    if (job === undefined || job.status === "done") {
+      throw new Error(`Job ${id} is not waiting or printing in the queue`);
+    }
+    return { id, projectId: job.project.id, status: job.status, index };
+  };
   const show = (update: (jobs: Job[]) => Job[]) => {
     void queryClient.cancelQueries({ queryKey: queueQuery.queryKey });
     queryClient.setQueryData(queueQuery.queryKey, (jobs) =>
       jobs === undefined ? jobs : update(jobs),
     );
   };
+  const leave = (id: string) => show((jobs) => jobs.filter((job) => job.id !== id));
   return {
     change: (id: string, status: JobStatusChange["status"]) => {
-      show((jobs) =>
-        status === "done"
-          ? jobs.filter((job) => job.id !== id)
-          : jobs.map((job) => (job.id === id ? { ...job, status } : job)),
-      );
+      if (status === "done") {
+        const place = placeOf(id);
+        leave(id);
+        finish.mutate(place);
+        return;
+      }
+      show((jobs) => jobs.map((job) => (job.id === id ? { ...job, status } : job)));
       change.mutate({ id, status });
     },
     remove: (id: string) => {
-      show((jobs) => jobs.filter((job) => job.id !== id));
-      remove.mutate(id);
+      const place = placeOf(id);
+      leave(id);
+      remove.mutate(place);
     },
-    failed: change.isError || remove.isError,
+    failed: change.isError || finish.isError || remove.isError,
   };
 }
 
