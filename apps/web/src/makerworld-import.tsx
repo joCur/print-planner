@@ -16,7 +16,9 @@ import { cn } from "./lib/utils.ts";
 import { ProjectMeta } from "./project-meta.tsx";
 import {
   type ImportFailure,
+  type ImportFallback,
   importProject,
+  needsFallback,
   previewImport,
   projectsKey,
 } from "./projects-client.ts";
@@ -114,7 +116,17 @@ function ProfileCard({
   );
 }
 
-function ModelPreview({ preview, url }: { preview: ImportPreview; url: string }) {
+type OnFallback = (url: string, reason: ImportFallback) => void;
+
+function ModelPreview({
+  preview,
+  url,
+  onFallback,
+}: {
+  preview: ImportPreview;
+  url: string;
+  onFallback: OnFallback;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -123,9 +135,13 @@ function ModelPreview({ preview, url }: { preview: ImportPreview; url: string })
   const [selectedId, setSelectedId] = useState(preview.selectedProfileId ?? onlyProfile);
   const save = useMutation({
     mutationFn: importProject,
-    onSuccess: async (project) => {
+    onSuccess: async (result) => {
+      if ("fallback" in result) {
+        onFallback(url, result.fallback);
+        return;
+      }
       await queryClient.invalidateQueries({ queryKey: projectsKey });
-      await navigate({ to: "/ideas", state: { savedProjectId: project.id } });
+      await navigate({ to: "/ideas", state: { savedProjectId: result.project.id } });
     },
   });
 
@@ -215,14 +231,14 @@ function ModelPreview({ preview, url }: { preview: ImportPreview; url: string })
   );
 }
 
+// Only failures the link is to blame for are explained here; the others lead to the manual form.
 const failureMessages = {
   invalid_url: "addProject.link.errors.invalidUrl",
   model_not_found: "addProject.link.errors.modelNotFound",
   profile_not_found: "addProject.link.errors.modelNotFound",
-  import_failed: "addProject.link.errors.importFailed",
-} as const satisfies Record<ImportFailure, string>;
+} as const satisfies Record<Exclude<ImportFailure, ImportFallback>, string>;
 
-export function MakerWorldImport() {
+export function MakerWorldImport({ onFallback }: { onFallback: OnFallback }) {
   const { t } = useTranslation();
   const urlId = useId();
   const errorId = useId();
@@ -230,8 +246,13 @@ export function MakerWorldImport() {
   const [url, setUrl] = useState("");
   const load = useMutation({
     mutationFn: previewImport,
-    onSuccess: (result) => {
-      if ("failure" in result && urlRef.current) {
+    onSuccess: (result, submittedUrl) => {
+      if (!("failure" in result)) {
+        return;
+      }
+      if (needsFallback(result.failure)) {
+        onFallback(submittedUrl, result.failure);
+      } else if (urlRef.current) {
         shake(urlRef.current);
       }
     },
@@ -250,7 +271,9 @@ export function MakerWorldImport() {
   const preview = load.data && "preview" in load.data ? load.data.preview : undefined;
   const message = load.isError
     ? "addProject.link.errors.loadFailed"
-    : failure && failureMessages[failure];
+    : failure && !needsFallback(failure)
+      ? failureMessages[failure]
+      : undefined;
 
   return (
     <div className="grid gap-4">
@@ -309,6 +332,7 @@ export function MakerWorldImport() {
           key={`${preview.modelId}:${load.submittedAt}`}
           preview={preview}
           url={load.variables ?? url}
+          onFallback={onFallback}
         />
       ) : null}
     </div>

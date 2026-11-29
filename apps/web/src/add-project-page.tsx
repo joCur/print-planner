@@ -1,12 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Link2, PenLine } from "lucide-react";
+import { CircleAlert, Link2, PenLine } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MakerWorldImport } from "./makerworld-import.tsx";
 import { ProjectForm } from "./project-form.tsx";
-import { createProject, projectsKey } from "./projects-client.ts";
+import { createProject, type ImportFallback, projectsKey } from "./projects-client.ts";
 
 type Mode = "link" | "manual";
 
@@ -54,12 +54,39 @@ function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (mode: Mode) => 
   );
 }
 
+const fallbackMessages = {
+  import_failed: "addProject.fallback.importFailed",
+  rate_limited: "addProject.fallback.rateLimited",
+} as const satisfies Record<ImportFallback, string>;
+
+function FallbackNotice({ reason }: { reason: ImportFallback }) {
+  const { t } = useTranslation();
+  return (
+    <div
+      role="alert"
+      className="mb-[18px] flex items-start gap-3 rounded-[16px] bg-accent-soft px-4 py-3.5 text-[14px] text-foreground leading-snug shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--pp-accent)_35%,transparent)] motion-safe:animate-rise"
+      data-testid="import-fallback-notice"
+      data-reason={reason}
+    >
+      <CircleAlert className="mt-px size-5 shrink-0 text-accent-text" aria-hidden="true" />
+      <span>{t(fallbackMessages[reason])}</span>
+    </div>
+  );
+}
+
+interface Fallback {
+  url: string;
+  reason: ImportFallback;
+}
+
 // One page for both ways of adding a project; neither is a fallback for the other.
 export function AddProjectPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<Mode>("manual");
+  // Set when an import could not be finished; the manual form then starts with the link.
+  const [fallback, setFallback] = useState<Fallback>();
   const save = useMutation({
     mutationFn: createProject,
     onSuccess: async (project) => {
@@ -67,7 +94,15 @@ export function AddProjectPage() {
       await navigate({ to: "/ideas", state: { savedProjectId: project.id } });
     },
   });
-  const modeSwitch = <ModeSwitch mode={mode} onChange={setMode} />;
+  const modeSwitch = (
+    <ModeSwitch
+      mode={mode}
+      onChange={(next) => {
+        setFallback(undefined);
+        setMode(next);
+      }}
+    />
+  );
 
   if (mode === "link") {
     return (
@@ -76,15 +111,26 @@ export function AddProjectPage() {
           {t("projectForm.addTitle")}
         </h1>
         {modeSwitch}
-        <MakerWorldImport />
+        <MakerWorldImport
+          onFallback={(url, reason) => {
+            setFallback({ url, reason });
+            setMode("manual");
+          }}
+        />
       </main>
     );
   }
 
   return (
     <ProjectForm
+      initialNotes={fallback?.url}
       heading={t("projectForm.addTitle")}
-      intro={modeSwitch}
+      intro={
+        <>
+          {modeSwitch}
+          {fallback ? <FallbackNotice reason={fallback.reason} /> : null}
+        </>
+      }
       submitLabel={t("projectForm.save")}
       onSave={(request) => save.mutate(request)}
       isSaving={save.isPending}

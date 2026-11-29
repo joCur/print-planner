@@ -42,6 +42,7 @@ export const importErrors = [
   "model_not_found",
   "profile_not_found",
   "import_failed",
+  "rate_limited",
 ] as const;
 
 export interface ImportError {

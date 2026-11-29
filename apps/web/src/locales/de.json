@@ -188,10 +188,13 @@
       "errors": {
         "invalidUrl": "Das ist kein MakerWorld-Modelllink. Ein Modelllink sieht so aus: https://makerworld.com/de/models/12345-name.",
         "modelNotFound": "Hinter diesem Link gibt es auf MakerWorld kein öffentliches Modell.",
-        "importFailed": "MakerWorld hat nicht wie erwartet geantwortet. Versuch es später noch einmal oder lege das Projekt von Hand an.",
         "loadFailed": "Das Modell konnte nicht geladen werden. Bitte versuch es noch einmal.",
         "saveFailed": "Das Projekt konnte nicht hinzugefügt werden. Bitte versuch es noch einmal."
       }
+    },
+    "fallback": {
+      "importFailed": "MakerWorld hat nicht wie erwartet geantwortet, deshalb klappte der Import nicht. Leg das Modell von Hand an; dein Link steht schon in den Notizen.",
+      "rateLimited": "Du hast in den letzten Minuten viele Importe gestartet. Leg dieses Modell von Hand an oder versuch den Link in ein paar Minuten noch einmal. Dein Link steht schon in den Notizen."
     }
   }
 }

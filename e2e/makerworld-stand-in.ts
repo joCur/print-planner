@@ -7,6 +7,8 @@ const port = Number(process.argv[2]);
 const origin = `http://localhost:${port}`;
 const designPath = /^\/v1\/design-service\/design\/([0-9]+)$/;
 const recordedImageOrigin = "https://makerworld.bblmw.com";
+// A model id this stand-in answers with a server error, the way a failing MakerWorld would.
+const failingModelId = "1000500";
 
 createServer((request, response) => {
   const path = new URL(request.url ?? "/", origin).pathname;
@@ -16,6 +18,11 @@ createServer((request, response) => {
   }
   const modelId = designPath.exec(path)?.[1];
   if (modelId !== undefined) {
+    if (modelId === failingModelId) {
+      response.writeHead(500, { "content-type": "application/json" });
+      response.end(JSON.stringify({ code: 500, error: "internal error" }));
+      return;
+    }
     if (!isRecorded(modelId)) {
       response.writeHead(404, { "content-type": "application/json" });
       response.end(JSON.stringify({ code: 404, error: "not found" }));

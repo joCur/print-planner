@@ -40,3 +40,32 @@ test("a MakerWorld link becomes a project in Ideas with the chosen profile and i
   // The stand-in's cover is a 2 by 2 pixel image; a broken image would have no width.
   await expect(cover).toHaveJSProperty("naturalWidth", 2);
 });
+
+test("when MakerWorld fails, the link lands in the manual form and the project is still added", async ({
+  page,
+}) => {
+  const url = "https://makerworld.com/en/models/1000500-desk-organizer";
+  await page.goto("/sign-up");
+  await page.getByTestId("email-input").fill(`user-${randomUUID()}@example.com`);
+  await page.getByTestId("password-input").fill("correct horse battery");
+  await page.getByTestId("auth-submit").click();
+  await expect(page.getByTestId("app-shell")).toBeVisible();
+
+  await page.getByTestId("add-project").click();
+  await page.getByTestId("add-mode-link").click();
+  await page.getByTestId("import-url-input").fill(url);
+  await page.getByTestId("import-load").click();
+
+  await expect(page.getByTestId("add-mode-manual")).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByTestId("import-fallback-notice")).toHaveAttribute(
+    "data-reason",
+    "import_failed",
+  );
+  await expect(page.getByTestId("project-notes-input")).toHaveValue(url);
+
+  await page.getByTestId("project-title-input").fill("Desk organizer");
+  await page.getByTestId("project-save").click();
+
+  await expect(page).toHaveURL(/\/ideas$/);
+  await expect(page.getByTestId("idea-title")).toHaveText("Desk organizer");
+});
