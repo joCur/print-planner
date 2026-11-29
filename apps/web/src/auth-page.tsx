@@ -1,8 +1,8 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { authClient, sessionQuery } from "./auth-client.ts";
+import { authClient, registrationQuery, sessionQuery } from "./auth-client.ts";
 import { Button } from "./components/ui/button.tsx";
 import { Card } from "./components/ui/card.tsx";
 import { Input } from "./components/ui/input.tsx";
@@ -40,6 +40,7 @@ export function AuthPage({ mode }: { mode: Mode }) {
   const errorId = useId();
   const [errorKey, setErrorKey] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const { data: registration } = useSuspenseQuery(registrationQuery);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -134,16 +135,18 @@ export function AuthPage({ mode }: { mode: Mode }) {
               <Button type="submit" disabled={submitting} data-testid="auth-submit">
                 {t(isSignIn ? "auth.signIn.submit" : "auth.signUp.submit")}
               </Button>
-              <p className="m-0 text-muted-foreground text-sm">
-                {t(isSignIn ? "auth.signIn.switchPrompt" : "auth.signUp.switchPrompt")}{" "}
-                <Link
-                  to={isSignIn ? "/sign-up" : "/sign-in"}
-                  className="font-semibold text-gold-strong underline-offset-4 hover:underline"
-                  data-testid="auth-switch"
-                >
-                  {t(isSignIn ? "auth.signIn.switchLink" : "auth.signUp.switchLink")}
-                </Link>
-              </p>
+              {isSignIn && !registration.enabled ? null : (
+                <p className="m-0 text-muted-foreground text-sm">
+                  {t(isSignIn ? "auth.signIn.switchPrompt" : "auth.signUp.switchPrompt")}{" "}
+                  <Link
+                    to={isSignIn ? "/sign-up" : "/sign-in"}
+                    className="font-semibold text-gold-strong underline-offset-4 hover:underline"
+                    data-testid="auth-switch"
+                  >
+                    {t(isSignIn ? "auth.signIn.switchLink" : "auth.signUp.switchLink")}
+                  </Link>
+                </p>
+              )}
             </form>
           </Card>
         </div>

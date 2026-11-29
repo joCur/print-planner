@@ -13,7 +13,10 @@ const { db } = createDatabase(config.DATABASE_URL);
 
 await runMigrations(db);
 
-const server = new Hono().route("/", createApp({ db }));
+const server = new Hono().route(
+  "/",
+  createApp({ db, registrationEnabled: config.REGISTRATION_ENABLED }),
+);
 
 // The API serves the built web app in production; in development Vite serves it.
 if (config.WEB_DIST_DIR) {

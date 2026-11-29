@@ -4,7 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
 
-const { db, close } = createDatabase(loadConfig(process.env).DATABASE_URL);
+const config = loadConfig(process.env);
+const { db, close } = createDatabase(config.DATABASE_URL);
 
 beforeAll(async () => {
   await runMigrations(db);
@@ -16,7 +17,7 @@ afterAll(async () => {
 
 describe("GET /api/health", () => {
   it("reports ok when the migrated database is reachable", async () => {
-    const app = createApp({ db });
+    const app = createApp({ db, registrationEnabled: config.REGISTRATION_ENABLED });
 
     const response = await app.request("/api/health");
 
