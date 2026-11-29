@@ -1,4 +1,9 @@
-import { type Job, queueOrderSchema, type ValidationError } from "@print-planner/contracts";
+import {
+  type Job,
+  type ProjectJob,
+  queueOrderSchema,
+  type ValidationError,
+} from "@print-planner/contracts";
 import { reassignPositions } from "@print-planner/core";
 import { and, type Database, eq, inArray, max, printJob, user } from "@print-planner/db";
 import { Hono } from "hono";
@@ -34,6 +39,45 @@ export async function findJobs(
     completedAt: row.completedAt?.toISOString() ?? null,
     project: toProject(row.project),
   }));
+}
+
+// A waiting or printing job's place counts the user's whole queue from the front, so the gaps that
+// removed jobs leave between positions never show. One read keeps places and statuses consistent.
+export async function findProjectJobs(
+  db: Database,
+  userId: string,
+  projectId: string,
+): Promise<ProjectJob[]> {
+  const rows = await db.query.printJob.findMany({
+    columns: { id: true, projectId: true, status: true, completedAt: true },
+    where: (row, { and, eq, inArray, or }) =>
+      and(
+        eq(row.userId, userId),
+        or(inArray(row.status, queueStatuses), eq(row.projectId, projectId)),
+      ),
+    orderBy: (row, { asc }) => [asc(row.position)],
+  });
+  const open: ProjectJob[] = [];
+  const done: (ProjectJob & { completedAt: string })[] = [];
+  let place = 0;
+  for (const row of rows) {
+    if (row.status === "done") {
+      if (row.completedAt === null) {
+        throw new Error(`Done job ${row.id} has no completion date`);
+      }
+      if (row.projectId === projectId) {
+        const completedAt = row.completedAt.toISOString();
+        done.push({ id: row.id, status: row.status, place: null, completedAt });
+      }
+      continue;
+    }
+    place += 1;
+    if (row.projectId === projectId) {
+      open.push({ id: row.id, status: row.status, place, completedAt: null });
+    }
+  }
+  done.sort((first, second) => Date.parse(second.completedAt) - Date.parse(first.completedAt));
+  return [...open, ...done];
 }
 
 // Queuing appends: the jobs take the positions after the user's highest one, in one block.

@@ -148,6 +148,51 @@
       "failed": "The project could not be deleted. Please try again."
     }
   },
+  "projectPage": {
+    "back": {
+      "ideas": "Back to Ideas",
+      "queue": "Back to the queue",
+      "printed": "Back to Printed"
+    },
+    "chips": {
+      "waiting": "{{count}}× in the queue",
+      "printed": "{{count}}× printed",
+      "idea": "Idea"
+    },
+    "queue": "Queue",
+    "queueAgain": "Queue again",
+    "onMakerWorld": "On MakerWorld",
+    "plates": {
+      "title": "Plates",
+      "order": "in print order",
+      "plate": "Plate {{number}}",
+      "empty": "No plates entered yet.",
+      "total": "Total",
+      "totalValue": "{{duration}} · {{grams}}"
+    },
+    "notes": {
+      "title": "Notes",
+      "empty": "No notes yet.",
+      "add": "Add a note"
+    },
+    "filaments": {
+      "title": "Filaments",
+      "empty": "No filaments entered yet."
+    },
+    "jobs": {
+      "title": "Print jobs",
+      "empty": "Not queued yet.",
+      "place": "Place <b>{{place}}</b> in the queue",
+      "waiting": "Waiting",
+      "printedOn": "Printed · <time>{{date}}</time>",
+      "done": "Done"
+    },
+    "notFound": {
+      "title": "This project is not here",
+      "text": "It may have been deleted, or the link is not right.",
+      "toIdeas": "Go to Ideas"
+    }
+  },
   "queueSheet": {
     "open": "Queue",
     "title": "Queue project",

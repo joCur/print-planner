@@ -16,6 +16,7 @@ import { IdeasPage } from "./ideas-page.tsx";
 import { PageLoading } from "./page-loading.tsx";
 import { ForgotPasswordPage, ResetPasswordPage } from "./password-reset-pages.tsx";
 import { PrintedPage } from "./printed-page.tsx";
+import { ProjectNotFound, ProjectPage } from "./project-page.tsx";
 import { ideasQuery, printedQuery, projectQuery, queueQuery } from "./projects-client.ts";
 import { QueuePage } from "./queue-page.tsx";
 import { settingsQuery } from "./settings-client.ts";
@@ -182,9 +183,26 @@ const importRoute = createRoute({
   },
 });
 
+// A project that is not there, deleted or someone else's, shows as not found on its own page.
+const projectRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/projects/$projectId",
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData(projectQuery(params.projectId)),
+  component: ProjectPage,
+  notFoundComponent: ProjectNotFound,
+});
+
+interface EditProjectSearch {
+  // Set when editing was opened from the project's page, which saving and cancelling return to.
+  from?: "project";
+}
+
 const editProjectRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/projects/$projectId/edit",
+  validateSearch: (search: Record<string, unknown>): EditProjectSearch =>
+    search.from === "project" ? { from: "project" } : {},
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(projectQuery(params.projectId)),
   component: EditProjectPage,
@@ -208,6 +226,7 @@ const routeTree = rootRoute.addChildren([
     printedRoute,
     addProjectRoute,
     importRoute,
+    projectRoute,
     editProjectRoute,
     settingsRoute,
   ]),

@@ -9,6 +9,7 @@ const editRoute = getRouteApi("/app/projects/$projectId/edit");
 export function EditProjectPage() {
   const { t } = useTranslation();
   const { projectId } = editRoute.useParams();
+  const { from } = editRoute.useSearch();
   const { data: project } = useSuspenseQuery(projectQuery(projectId));
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -16,7 +17,10 @@ export function EditProjectPage() {
     mutationFn: updateProject,
     onSuccess: async (saved) => {
       await queryClient.invalidateQueries({ queryKey: projectsKey });
-      await navigate({ to: "/ideas", state: { savedProjectId: saved.id } });
+      // Returning to the project replaces the form in the history, so going back skips the form.
+      await (from === "project"
+        ? navigate({ to: "/projects/$projectId", params: { projectId: saved.id }, replace: true })
+        : navigate({ to: "/ideas", state: { savedProjectId: saved.id } }));
     },
   });
 
@@ -28,6 +32,7 @@ export function EditProjectPage() {
       onSave={(request) => save.mutate({ id: project.id, project: request })}
       isSaving={save.isPending}
       saveFailed={save.isError}
+      returnToProject={from === "project" ? project.id : undefined}
     />
   );
 }

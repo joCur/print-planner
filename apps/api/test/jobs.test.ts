@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { jobSchema, projectSchema } from "@print-planner/contracts";
+import { jobSchema, projectDetailSchema, projectSchema } from "@print-planner/contracts";
 import { createDatabase } from "@print-planner/db";
 import { runMigrations } from "@print-planner/db/migrate";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -107,6 +107,22 @@ function printAgain(cookie: string, projectId: string): Promise<Response> {
       body: JSON.stringify({ quantity: 1 }),
     }),
   );
+}
+
+async function queuedAgainId(cookie: string, projectId: string): Promise<string> {
+  const response = await printAgain(cookie, projectId);
+  expect(response.status).toBe(201);
+  const [job] = z.array(jobSchema).parse(await response.json());
+  if (job === undefined) {
+    throw new Error("Queuing the project again created no job");
+  }
+  return job.id;
+}
+
+async function projectJobs(cookie: string, projectId: string) {
+  const response = await app.request(`/api/projects/${projectId}`, { headers: { cookie } });
+  expect(response.status).toBe(200);
+  return projectDetailSchema.parse(await response.json()).jobs;
 }
 
 const titles = (jobs: { project: { title: string } }[]) => jobs.map((job) => job.project.title);
@@ -312,6 +328,33 @@ describe("removing a job from the queue", () => {
     expect((await removeJob(cookie, job)).status).toBe(409);
 
     expect((await list(cookie, "printed")).map((done) => done.id)).toEqual([job]);
+  });
+});
+
+describe("a project's jobs", () => {
+  it("come with their place in the user's own queue while open and their completion once done", async () => {
+    const other = await signedInUser();
+    await queuedJobIds(other, "Someone else's", 3);
+    const cookie = await signedInUser();
+    await queuedJobIds(cookie, "Cable clip");
+    const [printing] = await queuedJobIds(cookie, "Desk organiser");
+    const { project } = await changedStatus(cookie, printing, "in_progress");
+    const [removed] = await queuedJobIds(cookie, "Lamp shade");
+    const waiting = await queuedAgainId(cookie, project.id);
+    const doneFirst = await queuedAgainId(cookie, project.id);
+    const doneLast = await queuedAgainId(cookie, project.id);
+    expect((await removeJob(cookie, removed)).status).toBe(204);
+    await changedStatus(cookie, doneFirst, "done");
+    await changedStatus(cookie, doneLast, "done");
+
+    const jobs = await projectJobs(cookie, project.id);
+
+    expect(jobs).toEqual([
+      { id: printing, status: "in_progress", place: 2, completedAt: null },
+      { id: waiting, status: "queued", place: 3, completedAt: null },
+      { id: doneLast, status: "done", place: null, completedAt: expect.any(String) },
+      { id: doneFirst, status: "done", place: null, completedAt: expect.any(String) },
+    ]);
   });
 });
 

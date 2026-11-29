@@ -148,6 +148,51 @@
       "failed": "Das Projekt konnte nicht gelöscht werden. Bitte versuche es noch einmal."
     }
   },
+  "projectPage": {
+    "back": {
+      "ideas": "Zurück zu den Ideen",
+      "queue": "Zurück zur Warteschlange",
+      "printed": "Zurück zu Gedruckt"
+    },
+    "chips": {
+      "waiting": "{{count}}× in der Warteschlange",
+      "printed": "{{count}}× gedruckt",
+      "idea": "Idee"
+    },
+    "queue": "Einreihen",
+    "queueAgain": "Nochmal einreihen",
+    "onMakerWorld": "Auf MakerWorld",
+    "plates": {
+      "title": "Platten",
+      "order": "in Druckreihenfolge",
+      "plate": "Platte {{number}}",
+      "empty": "Noch keine Platten eingetragen.",
+      "total": "Gesamt",
+      "totalValue": "{{duration}} · {{grams}}"
+    },
+    "notes": {
+      "title": "Notizen",
+      "empty": "Keine Notizen.",
+      "add": "Notiz hinzufügen"
+    },
+    "filaments": {
+      "title": "Filamente",
+      "empty": "Keine Filamente eingetragen."
+    },
+    "jobs": {
+      "title": "Aufträge",
+      "empty": "Noch nicht eingereiht.",
+      "place": "Platz <b>{{place}}</b> in der Warteschlange",
+      "waiting": "Wartet",
+      "printedOn": "Gedruckt · <time>{{date}}</time>",
+      "done": "Fertig"
+    },
+    "notFound": {
+      "title": "Dieses Projekt gibt es hier nicht",
+      "text": "Vielleicht wurde es gelöscht, oder der Link stimmt nicht.",
+      "toIdeas": "Zu den Ideen"
+    }
+  },
   "queueSheet": {
     "open": "Einreihen",
     "title": "Projekt einreihen",

@@ -49,6 +49,7 @@ import { formatDuration } from "./format.ts";
 import { cn } from "./lib/utils.ts";
 import { PrintLoop, restartPrintLoop } from "./print-loop.tsx";
 import { ProjectCover } from "./project-cover.tsx";
+import { ProjectLink } from "./project-link.tsx";
 import { ProjectMeta } from "./project-meta.tsx";
 import {
   changeJobStatus,
@@ -288,7 +289,7 @@ function JobActions({
 }) {
   const { t } = useTranslation();
   return (
-    <div className="flex items-center gap-1">
+    <div className="relative z-[1] flex items-center gap-1">
       {job.status === "in_progress" ? (
         <>
           <span
@@ -521,10 +522,10 @@ function JobCard({
       <div
         ref={drag.setNodeRef}
         className={cn(
-          "group relative grid items-center gap-x-3 gap-y-2.5 rounded-xl bg-card py-3 pr-3 shadow-[var(--pp-shadow),inset_0_0_0_1px_var(--pp-line)] transition-[background-color,box-shadow] duration-200 motion-safe:animate-rise min-[720px]:min-h-[76px] min-[720px]:gap-x-3.5 min-[720px]:rounded-none min-[720px]:py-2.5 min-[720px]:pr-4 min-[720px]:shadow-none",
+          "group relative grid items-center gap-x-3 gap-y-2.5 rounded-xl bg-card py-3 pr-3 shadow-[var(--pp-shadow),inset_0_0_0_1px_var(--pp-line)] transition-[background-color,box-shadow] duration-200 hover:bg-surface-2 motion-safe:animate-rise min-[720px]:min-h-[76px] min-[720px]:gap-x-3.5 min-[720px]:rounded-none min-[720px]:py-2.5 min-[720px]:pr-4 min-[720px]:shadow-none",
           sortable ? columns.sortable : cn(columns.fixed, "pl-3"),
           printing &&
-            "bg-[linear-gradient(120deg,color-mix(in_srgb,var(--pp-accent)_13%,var(--pp-surface))_0%,var(--pp-surface)_55%)] shadow-[0_14px_34px_-18px_color-mix(in_srgb,var(--pp-accent)_70%,transparent),var(--pp-shadow),inset_0_0_0_1.5px_color-mix(in_srgb,var(--pp-accent)_50%,transparent)] min-[720px]:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--pp-accent)_14%,var(--pp-surface)),var(--pp-surface)_60%)] min-[720px]:shadow-[inset_3px_0_0_var(--pp-accent)]",
+            "bg-[linear-gradient(120deg,color-mix(in_srgb,var(--pp-accent)_13%,var(--pp-surface))_0%,var(--pp-surface)_55%)] shadow-[0_14px_34px_-18px_color-mix(in_srgb,var(--pp-accent)_70%,transparent),var(--pp-shadow),inset_0_0_0_1.5px_color-mix(in_srgb,var(--pp-accent)_50%,transparent)] min-[720px]:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--pp-accent)_14%,var(--pp-surface)),var(--pp-surface)_60%)] min-[720px]:shadow-[inset_3px_0_0_var(--pp-accent)] hover:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--pp-accent)_16%,var(--pp-surface-2)),var(--pp-surface-2)_60%)]",
           drag.isDragging &&
             "z-10 shadow-[var(--pp-shadow-pop),inset_0_0_0_1px_var(--pp-line)] min-[720px]:rounded-xl min-[720px]:bg-surface-2 min-[720px]:shadow-[var(--pp-shadow-pop)]",
         )}
@@ -533,6 +534,7 @@ function JobCard({
           transform: CSS.Translate.toString(drag.transform),
           transition: drag.transition,
         }}
+        data-project-card=""
       >
         {printing && justStarted ? (
           <span
@@ -564,9 +566,12 @@ function JobCard({
         />
         <div className="grid min-w-0 gap-1.5 [grid-area:bd]">
           <h2 className="m-0 flex min-w-0 items-baseline gap-2 font-[650] text-[15.5px] leading-snug">
-            <span className="truncate" data-testid="queue-job-title">
-              {project.title}
-            </span>
+            <ProjectLink
+              projectId={project.id}
+              className="truncate after:rounded-xl min-[720px]:after:rounded-none"
+            >
+              <span data-testid="queue-job-title">{project.title}</span>
+            </ProjectLink>
             {copy && copy.count > 1 ? (
               <span className="flex-none font-semibold text-[12.5px] text-ink-3">
                 {t("queue.copy", copy)}
