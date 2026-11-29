@@ -129,6 +129,9 @@
 
   --animate-rise: rise 460ms var(--pp-ease) calc(var(--delay, 0) * 1ms) both;
   --animate-slide-in: slide-in 420ms var(--pp-ease) calc(var(--delay, 0) * 1ms) both;
+  --animate-rise-highlight:
+    rise 460ms var(--pp-ease) calc(var(--delay, 0) * 1ms) both,
+    highlight 1800ms var(--pp-ease) calc(var(--delay, 0) * 1ms + 300ms) both;
   --animate-lay: lay 420ms var(--pp-spring) calc(var(--delay, 0) * 1ms) both;
   --animate-glide: glide 2.4s var(--pp-ease) 1.2s infinite alternate;
 
@@ -136,6 +139,15 @@
     from {
       opacity: 0;
       transform: translateY(12px);
+    }
+  }
+  /* A just-saved card is outlined in yellow, then settles into the normal card shadow. */
+  @keyframes highlight {
+    from {
+      box-shadow:
+        var(--pp-shadow),
+        inset 0 0 0 2px var(--pp-accent),
+        0 0 0 5px var(--pp-accent-soft);
     }
   }
   @keyframes slide-in {

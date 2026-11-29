@@ -1,4 +1,17 @@
-import { boolean, index, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { estimateOrigins, projectSources } from "@print-planner/contracts";
+import { relations } from "drizzle-orm";
+import {
+  boolean,
+  doublePrecision,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uuid,
+} from "drizzle-orm/pg-core";
 
 // The four tables below are the ones Better Auth's core requires; their keys and columns follow
 // its field names so the Drizzle adapter can map them without per-field configuration.
@@ -64,3 +77,63 @@ export const verification = pgTable(
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
 );
+
+export const projectSource = pgEnum("project_source", projectSources);
+export const estimateOrigin = pgEnum("estimate_origin", estimateOrigins);
+
+export const project = pgTable(
+  "project",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    notes: text("notes"),
+    source: projectSource("source").notNull(),
+    estimateOrigin: estimateOrigin("estimate_origin").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("project_user_id_idx").on(table.userId)],
+);
+
+export const plate = pgTable(
+  "plate",
+  {
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => project.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    estimatedMinutes: integer("estimated_minutes").notNull(),
+    filamentGrams: doublePrecision("filament_grams").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.projectId, table.position] })],
+);
+
+export const filament = pgTable(
+  "filament",
+  {
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => project.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    type: text("type").notNull(),
+    color: text("color").notNull(),
+    grams: doublePrecision("grams").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.projectId, table.position] })],
+);
+
+export const projectRelations = relations(project, ({ many }) => ({
+  plates: many(plate),
+  filaments: many(filament),
+}));
+
+export const plateRelations = relations(plate, ({ one }) => ({
+  project: one(project, { fields: [plate.projectId], references: [project.id] }),
+}));
+
+export const filamentRelations = relations(filament, ({ one }) => ({
+  project: one(project, { fields: [filament.projectId], references: [project.id] }),
+}));

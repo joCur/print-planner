@@ -1,5 +1,5 @@
 import { CircleCheck, Layers, Lightbulb, type LucideIcon } from "lucide-react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 type Area = "ideas" | "queue" | "printed";
@@ -13,7 +13,8 @@ const emptyIcons: Record<Area, LucideIcon> = {
 // The content rises on every area switch; only the first view also staggers the sidebar.
 const emptyStateDelay = { "--delay": 90 } as CSSProperties;
 
-export function AreaPage({ area }: { area: Area }) {
+// Without children the area shows its empty state.
+export function AreaPage({ area, children }: { area: Area; children?: ReactNode }) {
   const { t } = useTranslation();
   const EmptyIcon = emptyIcons[area];
 
@@ -25,19 +26,23 @@ export function AreaPage({ area }: { area: Area }) {
       <h1 className="m-0 mb-[22px] font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em] motion-safe:animate-rise lg:text-[42px]">
         {t(`areas.${area}.title`)}
       </h1>
-      <div
-        className="grid justify-items-center gap-2.5 rounded-xl border-[1.5px] border-line-strong border-dashed px-5 py-12 text-center motion-safe:animate-rise"
-        style={emptyStateDelay}
-        data-testid="empty-state"
-      >
-        <span className="grid size-14 place-items-center rounded-[18px] bg-accent-soft text-accent-text">
-          <EmptyIcon className="size-[26px] stroke-2" aria-hidden="true" />
-        </span>
-        <h2 className="m-0 mt-1 font-bold font-display text-xl leading-tight">
-          {t(`areas.${area}.emptyTitle`)}
-        </h2>
-        <p className="m-0 max-w-[36ch] text-ink-2">{t(`areas.${area}.empty`)}</p>
-      </div>
+      {children === undefined ? (
+        <div
+          className="grid justify-items-center gap-2.5 rounded-xl border-[1.5px] border-line-strong border-dashed px-5 py-12 text-center motion-safe:animate-rise"
+          style={emptyStateDelay}
+          data-testid="empty-state"
+        >
+          <span className="grid size-14 place-items-center rounded-[18px] bg-accent-soft text-accent-text">
+            <EmptyIcon className="size-[26px] stroke-2" aria-hidden="true" />
+          </span>
+          <h2 className="m-0 mt-1 font-bold font-display text-xl leading-tight">
+            {t(`areas.${area}.emptyTitle`)}
+          </h2>
+          <p className="m-0 max-w-[36ch] text-ink-2">{t(`areas.${area}.empty`)}</p>
+        </div>
+      ) : (
+        children
+      )}
     </main>
   );
 }

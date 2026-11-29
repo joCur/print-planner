@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { getRouteApi, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { CircleCheck, Layers, Lightbulb, LogOut, type LucideIcon } from "lucide-react";
+import { getRouteApi, Link, Outlet, useMatchRoute, useNavigate } from "@tanstack/react-router";
+import { CircleCheck, Layers, Lightbulb, LogOut, type LucideIcon, Plus } from "lucide-react";
 import { MotionConfig, motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
@@ -27,7 +27,7 @@ const areas: { to: "/ideas" | "/queue" | "/printed"; labelKey: string; icon: Luc
 const pillTransition = { duration: 0.32, ease: [0.34, 1.56, 0.64, 1] } as const;
 
 // The sidebar's part of the orchestrated first view after sign-in, in milliseconds.
-const entranceDelay = { brand: 0, nav: 120, navStep: 50, account: 360 };
+const entranceDelay = { brand: 0, add: 60, nav: 120, navStep: 50, account: 360 };
 
 function delay(ms: number): CSSProperties {
   return { "--delay": ms } as CSSProperties;
@@ -86,6 +86,17 @@ function Sidebar({ email }: { email: string }) {
       >
         <Wordmark />
       </Link>
+      <Button
+        asChild
+        className="motion-safe:animate-slide-in"
+        style={delay(entranceDelay.add)}
+        data-testid="add-project"
+      >
+        <Link to="/add">
+          <Plus aria-hidden="true" />
+          {t("nav.addProject")}
+        </Link>
+      </Button>
       <nav aria-label={t("nav.label")} className="grid gap-0.5">
         {areas.map((area, index) => (
           <Link
@@ -176,42 +187,55 @@ function PhoneHeader({ email }: { email: string }) {
 function TabBar() {
   const { t } = useTranslation();
   return (
-    <nav
-      aria-label={t("nav.label")}
-      className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-[360px] grid-cols-3 rounded-[22px] bg-[var(--pp-glass)] p-[5px] shadow-[inset_0_0_0_1px_var(--pp-line-strong),var(--pp-shadow-pop)] backdrop-blur-[18px] backdrop-saturate-140 lg:hidden"
-    >
-      {areas.map((area) => (
-        <Link
-          key={area.to}
-          to={area.to}
-          className="group relative grid justify-items-center gap-px rounded-[17px] px-1 pt-[7px] pb-1.5 font-[650] text-[11.5px] text-ink-2 transition-colors duration-200 aria-[current=page]:text-foreground"
-        >
-          {({ isActive }) => (
-            <>
-              {isActive ? (
-                <motion.span
-                  layoutId="tab-pill"
-                  transition={pillTransition}
-                  className="absolute inset-0 rounded-[17px] bg-surface-3"
+    <div className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[440px] gap-2.5 lg:hidden">
+      <nav
+        aria-label={t("nav.label")}
+        className="grid flex-1 grid-cols-3 rounded-[22px] bg-[var(--pp-glass)] p-[5px] shadow-[inset_0_0_0_1px_var(--pp-line-strong),var(--pp-shadow-pop)] backdrop-blur-[18px] backdrop-saturate-140"
+      >
+        {areas.map((area) => (
+          <Link
+            key={area.to}
+            to={area.to}
+            className="group relative grid justify-items-center gap-px rounded-[17px] px-1 pt-[7px] pb-1.5 font-[650] text-[11.5px] text-ink-2 transition-colors duration-200 aria-[current=page]:text-foreground"
+          >
+            {({ isActive }) => (
+              <>
+                {isActive ? (
+                  <motion.span
+                    layoutId="tab-pill"
+                    transition={pillTransition}
+                    className="absolute inset-0 rounded-[17px] bg-surface-3"
+                    aria-hidden="true"
+                  />
+                ) : null}
+                <area.icon
+                  className="relative size-[21px] stroke-2 group-aria-[current=page]:text-accent-text"
                   aria-hidden="true"
                 />
-              ) : null}
-              <area.icon
-                className="relative size-[21px] stroke-2 group-aria-[current=page]:text-accent-text"
-                aria-hidden="true"
-              />
-              <span className="relative">{t(area.labelKey)}</span>
-            </>
-          )}
-        </Link>
-      ))}
-    </nav>
+                <span className="relative">{t(area.labelKey)}</span>
+              </>
+            )}
+          </Link>
+        ))}
+      </nav>
+      <Link
+        to="/add"
+        className="grid size-[60px] flex-none place-items-center self-center rounded-[22px] bg-primary text-primary-foreground shadow-[0_10px_28px_-8px_color-mix(in_srgb,var(--pp-accent)_70%,transparent),var(--pp-shadow-pop)] transition-transform duration-[140ms] ease-pp active:scale-94"
+        aria-label={t("nav.addProject")}
+        title={t("nav.addProject")}
+        data-testid="add-project-phone"
+      >
+        <Plus className="size-[26px] stroke-[2.4]" aria-hidden="true" />
+      </Link>
+    </div>
   );
 }
 
 export function AppShell() {
   const { session } = appRoute.useRouteContext();
   const email = session.user.email;
+  // The add page's own save bar takes the bottom of the screen on phones.
+  const onAddPage = Boolean(useMatchRoute()({ to: "/add" }));
 
   return (
     <MotionConfig reducedMotion="user">
@@ -220,7 +244,7 @@ export function AppShell() {
         <div className="min-w-0">
           <PhoneHeader email={email} />
           <Outlet />
-          <TabBar />
+          {onAddPage ? null : <TabBar />}
         </div>
       </div>
     </MotionConfig>
