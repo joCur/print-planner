@@ -113,7 +113,7 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
 
   if (mode === "link") {
     return (
-      <main className="w-full max-w-[920px] px-4 pt-2 lg:px-10 lg:pt-9">
+      <main className="w-full max-w-[920px] px-4 lg:max-w-[1180px] pt-2 lg:px-10 lg:pt-9">
         <h1 className="m-0 mb-[22px] font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em] motion-safe:animate-rise lg:text-[42px]">
           {t("projectForm.addTitle")}
         </h1>

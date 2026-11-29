@@ -13,6 +13,7 @@ import { AuthPage } from "./auth-page.tsx";
 import { EditProjectPage } from "./edit-project-page.tsx";
 import { applyLanguage } from "./i18n.ts";
 import { IdeasPage } from "./ideas-page.tsx";
+import { PageLoading } from "./page-loading.tsx";
 import { ForgotPasswordPage, ResetPasswordPage } from "./password-reset-pages.tsx";
 import { PrintedPage } from "./printed-page.tsx";
 import { ideasQuery, printedQuery, projectQuery, queueQuery } from "./projects-client.ts";
@@ -212,8 +213,16 @@ const routeTree = rootRoute.addChildren([
   ]),
 ]);
 
+// Quick loads show nothing; only a load that takes longer than this shows the print loop.
+const pendingAfterMs = 300;
+
 export function createAppRouter(queryClient: QueryClient) {
-  return createRouter({ routeTree, context: { queryClient } });
+  return createRouter({
+    routeTree,
+    context: { queryClient },
+    defaultPendingComponent: PageLoading,
+    defaultPendingMs: pendingAfterMs,
+  });
 }
 
 declare module "@tanstack/react-router" {

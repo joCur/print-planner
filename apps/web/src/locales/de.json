@@ -48,8 +48,7 @@
       "doneText": "Melde dich mit deinem neuen Passwort an. Andere Geräte sind abgemeldet.",
       "invalidLink": "Dieser Link ist abgelaufen oder wurde schon benutzt.",
       "requestNew": "Neuen Link anfordern"
-    },
-    "heroTape": "DRUCKT GERADE"
+    }
   },
   "nav": {
     "label": "Bereiche",
@@ -242,6 +241,10 @@
         "modelNotFound": "Hinter diesem Link gibt es auf MakerWorld kein öffentliches Modell.",
         "loadFailed": "Das Modell konnte nicht geladen werden. Bitte versuch es noch einmal.",
         "saveFailed": "Das Projekt konnte nicht hinzugefügt werden. Bitte versuch es noch einmal."
+      },
+      "loading": {
+        "title": "Hole das Modell von MakerWorld …",
+        "text": "Titel, Bild und alle Druckprofile."
       }
     },
     "fallback": {
@@ -272,5 +275,16 @@
   "toast": {
     "undo": "Rückgängig",
     "undoFailed": "Rückgängig machen hat nicht geklappt. Die Listen zeigen den gespeicherten Stand."
+  },
+  "summary": {
+    "title": "Geplante Druckzeit",
+    "jobs_one": "{{count}} Auftrag",
+    "jobs_other": "{{count}} Aufträge",
+    "printing_one": "1 Druck läuft",
+    "printing_other": "{{count}} Drucke laufen"
+  },
+  "loading": {
+    "title": "Lade …",
+    "text": "Einen Moment, die Düse ist schon warm."
   }
 }

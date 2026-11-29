@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { cn } from "./lib/utils.ts";
 
-// The logo is three stacked print layers on a yellow tile.
+// The logo is three stacked print layers on an accent tile.
 export function Logo() {
   return (
     <span

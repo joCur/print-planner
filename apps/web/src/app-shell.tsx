@@ -5,24 +5,33 @@ import { MotionConfig, motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { Wordmark } from "./brand.tsx";
+import type { Area } from "./celebrate.ts";
 import { Button } from "./components/ui/button.tsx";
+import { useCountUp } from "./count-up.ts";
+import { formatDuration } from "./format.ts";
 import { cn } from "./lib/utils.ts";
+import { PrintLoop } from "./print-loop.tsx";
 import { queueQuery } from "./projects-client.ts";
 import { SignOutFailed, useSignOut } from "./sign-out.tsx";
 import { Toasts } from "./toasts.tsx";
 
 const appRoute = getRouteApi("/app");
 
-const areas: { to: "/ideas" | "/queue" | "/printed"; labelKey: string; icon: LucideIcon }[] = [
-  { to: "/ideas", labelKey: "nav.ideas", icon: Lightbulb },
-  { to: "/queue", labelKey: "nav.queue", icon: Layers },
-  { to: "/printed", labelKey: "nav.printed", icon: CircleCheck },
+const areas: {
+  to: "/ideas" | "/queue" | "/printed";
+  area: Area;
+  labelKey: string;
+  icon: LucideIcon;
+}[] = [
+  { to: "/ideas", area: "ideas", labelKey: "nav.ideas", icon: Lightbulb },
+  { to: "/queue", area: "queue", labelKey: "nav.queue", icon: Layers },
+  { to: "/printed", area: "printed", labelKey: "nav.printed", icon: CircleCheck },
 ];
 
 const pillTransition = { duration: 0.32, ease: [0.34, 1.56, 0.64, 1] } as const;
 
 // The sidebar's part of the orchestrated first view after sign-in, in milliseconds.
-const entranceDelay = { brand: 0, add: 60, nav: 120, navStep: 50, account: 360 };
+const entranceDelay = { brand: 0, add: 60, nav: 120, navStep: 50, summary: 300, account: 360 };
 
 function delay(ms: number): CSSProperties {
   return { "--delay": ms } as CSSProperties;
@@ -66,12 +75,42 @@ function Avatar({ email, className }: { email: string; className?: string }) {
   );
 }
 
+// The whole queue's print time, counting to each new value, and how many prints run right now.
+function PlannedTime() {
+  const { t } = useTranslation();
+  const { data: jobs } = useQuery(queueQuery);
+  const totalMinutes = (jobs ?? []).reduce((sum, job) => sum + job.project.totalMinutes, 0);
+  const shownMinutes = useCountUp(totalMinutes);
+  const printing = (jobs ?? []).filter((job) => job.status === "in_progress").length;
+  return (
+    <div
+      className="grid gap-2.5 rounded-xl bg-card p-4 shadow-[inset_0_0_0_1px_var(--pp-line)] motion-safe:animate-slide-in"
+      style={delay(entranceDelay.summary)}
+      data-testid="planned-time"
+    >
+      <span className="font-[650] text-[13px] text-ink-2">{t("summary.title")}</span>
+      <span className="font-bold font-display text-[28px] leading-none tracking-[-0.02em]">
+        {formatDuration(t, shownMinutes)}
+      </span>
+      <span className="text-[12.5px] text-ink-3">
+        {t("summary.jobs", { count: jobs?.length ?? 0 })}
+      </span>
+      {printing > 0 ? (
+        <span className="inline-flex h-6 items-center gap-1.5 justify-self-start rounded-full bg-accent-soft px-2.5 font-[650] text-[12px] text-accent-text">
+          <PrintLoop kind="chip" colors={["currentColor"]} loopKey="summary" className="w-[17px]" />
+          {t("summary.printing", { count: printing })}
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
 function Sidebar({ email }: { email: string }) {
   const { t } = useTranslation();
   const signOut = useSignOut();
   const queueCount = useQueueCount();
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col gap-[22px] px-[18px] py-6 lg:flex">
+    <aside className="sticky top-0 hidden h-dvh flex-col gap-[22px] self-start overflow-y-auto px-[18px] py-6 lg:flex [&>*]:flex-none">
       <Link
         to="/queue"
         className="self-start rounded-md motion-safe:animate-slide-in"
@@ -95,6 +134,7 @@ function Sidebar({ email }: { email: string }) {
           <Link
             key={area.to}
             to={area.to}
+            data-nav-area={area.area}
             className="group relative flex h-[42px] items-center gap-3 rounded-md px-3 font-semibold text-ink-2 transition-colors duration-200 hover:text-foreground aria-[current=page]:text-foreground motion-safe:animate-slide-in"
             style={delay(entranceDelay.nav + index * entranceDelay.navStep)}
           >
@@ -124,6 +164,7 @@ function Sidebar({ email }: { email: string }) {
           </Link>
         ))}
       </nav>
+      <PlannedTime />
       <div
         className="mt-auto grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 motion-safe:animate-slide-in"
         style={delay(entranceDelay.account)}
@@ -190,6 +231,7 @@ function TabBar() {
           <Link
             key={area.to}
             to={area.to}
+            data-nav-area={area.area}
             className="group relative grid justify-items-center gap-px rounded-[17px] px-1 pt-[7px] pb-1.5 font-[650] text-[11.5px] text-ink-2 transition-colors duration-200 aria-[current=page]:text-foreground"
           >
             {({ isActive }) => (

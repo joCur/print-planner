@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { AreaPage } from "./area-page.tsx";
+import { coverIn, flyToArea, projectColor } from "./celebrate.ts";
 import { Button } from "./components/ui/button.tsx";
 import {
   DropdownMenu,
@@ -102,6 +103,10 @@ function CompletionTime({ job, now }: { job: Job; now: Date }) {
   );
 }
 
+function coverOf(jobId: string): Element | null {
+  return coverIn(document.querySelector(`[data-job-id="${jobId}"]`));
+}
+
 // A misprint leaves Printed at once; the server's answer then refreshes Printed and the queue.
 // Printing again leaves the row where it is, so only the queue and its count change.
 function usePrintedActions() {
@@ -122,14 +127,19 @@ function usePrintedActions() {
     onSettled: refresh,
   });
   return {
-    sendBack: (id: string) => {
+    sendBack: (job: Job) => {
+      const { id } = job;
+      flyToArea(coverOf(id), "queue", projectColor(job.project.filaments));
       void queryClient.cancelQueries({ queryKey: printedQuery.queryKey });
       queryClient.setQueryData(printedQuery.queryKey, (jobs) =>
         jobs?.filter((job) => job.id !== id),
       );
       sendBack.mutate(id);
     },
-    printAgain: (job: Job) => printAgain.mutate(job),
+    printAgain: (job: Job) =>
+      printAgain.mutate(job, {
+        onSuccess: () => flyToArea(coverOf(job.id), "queue", projectColor(job.project.filaments)),
+      }),
     // The button of the row printed again last confirms it until another row is printed again.
     queuedAgainId: printAgain.isSuccess ? printAgain.variables.id : undefined,
     pendingId: printAgain.isPending ? printAgain.variables.id : undefined,
@@ -282,7 +292,7 @@ export function PrintedPage() {
                             queuedAgain: actions.queuedAgainId === job.id,
                             pending: actions.pendingId === job.id,
                             onPrintAgain: () => actions.printAgain(job),
-                            onSendBack: () => actions.sendBack(job.id),
+                            onSendBack: () => actions.sendBack(job),
                           }}
                         />
                       );

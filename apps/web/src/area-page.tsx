@@ -1,6 +1,7 @@
 import { CircleCheck, Layers, Lightbulb, type LucideIcon } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { PrintLoop } from "./print-loop.tsx";
 
 type Area = "ideas" | "queue" | "printed";
 
@@ -20,7 +21,7 @@ export function AreaPage({ area, children }: { area: Area; children?: ReactNode 
 
   return (
     <main
-      className="w-full max-w-[920px] px-4 pt-2 pb-[150px] lg:px-10 lg:pt-9 lg:pb-16"
+      className="w-full max-w-[920px] px-4 lg:max-w-[1180px] pt-2 pb-[150px] lg:px-10 lg:pt-9 lg:pb-16"
       data-area={area}
     >
       <h1 className="m-0 mb-[22px] font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em] motion-safe:animate-rise lg:text-[42px]">
@@ -32,9 +33,14 @@ export function AreaPage({ area, children }: { area: Area; children?: ReactNode 
           style={emptyStateDelay}
           data-testid="empty-state"
         >
-          <span className="grid size-14 place-items-center rounded-[18px] bg-accent-soft text-accent-text">
-            <EmptyIcon className="size-[26px] stroke-2" aria-hidden="true" />
-          </span>
+          {/* The empty queue shows the printer idling over an empty bed. */}
+          {area === "queue" ? (
+            <PrintLoop kind="idle" className="mb-1 w-[170px]" />
+          ) : (
+            <span className="grid size-14 place-items-center rounded-[18px] bg-accent-soft text-accent-text">
+              <EmptyIcon className="size-[26px] stroke-2" aria-hidden="true" />
+            </span>
+          )}
           <h2 className="m-0 mt-1 font-bold font-display text-xl leading-tight">
             {t(`areas.${area}.emptyTitle`)}
           </h2>

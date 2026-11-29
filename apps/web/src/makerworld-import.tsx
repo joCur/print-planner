@@ -14,6 +14,7 @@ import { Card } from "./components/ui/card.tsx";
 import { Input } from "./components/ui/input.tsx";
 import { Label } from "./components/ui/label.tsx";
 import { cn } from "./lib/utils.ts";
+import { PrintLoop } from "./print-loop.tsx";
 import { ProjectMeta } from "./project-meta.tsx";
 import {
   type ImportFailure,
@@ -30,29 +31,21 @@ function delay(ms: number): CSSProperties {
   return { "--delay": ms } as CSSProperties;
 }
 
-function Skeleton({ className }: { className: string }) {
-  return (
-    <span
-      className={cn(
-        "block rounded-md bg-[linear-gradient(90deg,var(--pp-surface-2)_0%,var(--pp-surface-3)_50%,var(--pp-surface-2)_100%)] bg-[length:200%_100%] motion-safe:animate-shimmer",
-        className,
-      )}
-    />
-  );
-}
-
 function LoadingModel() {
+  const { t } = useTranslation();
   return (
-    <Card className="grid gap-4 p-[18px] lg:p-[22px]" data-testid="import-loading">
-      <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-4">
-        <Skeleton className="size-[88px] rounded-[18px]" />
-        <div className="grid gap-2.5">
-          <Skeleton className="h-5 w-[70%]" />
-          <Skeleton className="h-3.5 w-[40%]" />
-        </div>
+    <Card
+      className="grid grid-cols-[150px_minmax(0,1fr)] items-center gap-[18px] p-[18px] motion-safe:animate-rise lg:p-[22px]"
+      role="status"
+      data-testid="import-loading"
+    >
+      <PrintLoop kind="large" className="w-full" />
+      <div>
+        <p className="m-0 font-bold font-display text-[18px] leading-tight">
+          {t("addProject.link.loading.title")}
+        </p>
+        <p className="m-0 mt-1 text-[14px] text-ink-2">{t("addProject.link.loading.text")}</p>
       </div>
-      <Skeleton className="h-[86px] rounded-[16px]" />
-      <Skeleton className="h-[86px] rounded-[16px]" />
     </Card>
   );
 }
