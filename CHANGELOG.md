@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/joCur/print-planner/compare/v1.5.0...v1.5.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **web:** keep a dragged queue job inside the list and drop it in place ([#96](https://github.com/joCur/print-planner/issues/96)) ([9b6c46c](https://github.com/joCur/print-planner/commit/9b6c46c0dd51718b1293dffae5424d01ccad436f)), closes [#95](https://github.com/joCur/print-planner/issues/95)
+
 ## [1.5.0](https://github.com/joCur/print-planner/compare/v1.4.0...v1.5.0) (2026-11-29)
 
 
