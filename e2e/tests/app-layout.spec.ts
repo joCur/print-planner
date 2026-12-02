@@ -87,6 +87,7 @@ test("on a wide screen the content stands in the middle beside the sidebar, at m
     expect(idea.status()).toBe(201);
   }
 
+  const contentWidths: number[] = [];
   for (const screen of [
     { name: "16:9", width: 1920, height: 1080 },
     { name: "21:9", width: 3440, height: 1440 },
@@ -105,6 +106,7 @@ test("on a wide screen the content stands in the middle beside the sidebar, at m
     const freeRight = screen.width - (content.x + content.width);
     expect(freeLeft, screen.name).toBeGreaterThan(0);
     expect(Math.abs(freeLeft - freeRight), screen.name).toBeLessThanOrEqual(1);
+    contentWidths.push(content.width);
 
     const cardStarts = await Promise.all(
       (await page.getByTestId("idea-card").all()).map(
@@ -113,6 +115,25 @@ test("on a wide screen the content stands in the middle beside the sidebar, at m
     );
     expect(new Set(cardStarts).size, screen.name).toBe(5);
   }
+  // The wider screen gets wider content, so the gap to the sidebar does not take all the room.
+  expect(contentWidths[1]).toBeGreaterThan(contentWidths[0] ?? 0);
+});
+
+test("on an ultrawide screen the project form keeps to a readable width below the title", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 3440, height: 1440 });
+  await signUp(page);
+  await page.goto("/add");
+  await page.getByTestId("add-mode-manual").click();
+
+  const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+  const form = await page.getByTestId("project-form").boundingBox();
+  if (title === null || form === null) {
+    throw new Error("The title or the form has no size");
+  }
+  expect(form.width).toBeLessThanOrEqual(1100);
+  expect(form.x).toBe(title.x);
 });
 
 test("on a wide screen the queue is one table whose rows line up", async ({ page }) => {
