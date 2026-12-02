@@ -39,18 +39,71 @@ function queueSaved(page: Page) {
   );
 }
 
-// Moves the pointer in steps, as a hand would, so the drag starts and passes over the target.
-async function drag(page: Page, handle: Locator, target: Locator) {
+// Picks a job up by its handle and moves the pointer in steps, as a hand would, to the given height.
+async function pickUpAndMove(page: Page, handle: Locator, y: number) {
   const from = await handle.boundingBox();
-  const to = await target.boundingBox();
-  if (from === null || to === null) {
-    throw new Error("The handle or the target is not on screen");
+  if (from === null) {
+    throw new Error("The handle is not on screen");
   }
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
-  await page.mouse.move(from.x + from.width / 2, to.y + to.height / 4, { steps: 12 });
+  await page.mouse.move(from.x + from.width / 2, y, { steps: 12 });
+}
+
+// Moves the pointer so the drag starts and passes over the target, then drops.
+async function drag(page: Page, handle: Locator, target: Locator) {
+  const to = await target.boundingBox();
+  if (to === null) {
+    throw new Error("The target is not on screen");
+  }
+  await pickUpAndMove(page, handle, to.y + to.height / 4);
   await page.mouse.up();
 }
+
+async function topOf(locator: Locator): Promise<number> {
+  const box = await locator.boundingBox();
+  if (box === null) {
+    throw new Error("The element is not on screen");
+  }
+  return box.y;
+}
+
+// Where each job's title is drawn, in list order, and how visible it is.
+type Drawn = { title: string; top: number; opacity: number }[];
+
+// A string, because the end-to-end project has no DOM types.
+const drawnTitles = `[...document.querySelectorAll('[data-testid="queue-job-title"]')].map((title) => {
+  let opacity = 1;
+  for (let node = title; node !== null; node = node.parentElement) {
+    opacity *= Number(getComputedStyle(node).opacity);
+  }
+  return { title: title.textContent, top: Math.round(title.getBoundingClientRect().top), opacity };
+})`;
+
+// The cards rise in one after the other when the page opens; places are only final after that.
+async function waitForEntrance(page: Page) {
+  await expect
+    .poll(async () => (await page.evaluate<Drawn>(drawnTitles)).every((row) => row.opacity === 1))
+    .toBe(true);
+}
+
+// From the moment the pointer is let go, notes every frame for longer than the cards' entrance
+// takes, the way a person watches the list settle.
+const recordFramesAfterDrop = `
+  window.dropFrames = { frames: [], done: false };
+  window.addEventListener("pointerup", () => {
+    const start = performance.now();
+    const record = () => {
+      window.dropFrames.frames.push(${drawnTitles});
+      if (performance.now() - start < 1000) {
+        requestAnimationFrame(record);
+      } else {
+        window.dropFrames.done = true;
+      }
+    };
+    requestAnimationFrame(record);
+  }, { capture: true, once: true });
+`;
 
 test("dragging a job by its handle keeps the new order after reloading", async ({ page }) => {
   const titles = await openQueue(page, ["A", "B", "C"]);
@@ -62,6 +115,61 @@ test("dragging a job by its handle keeps the new order after reloading", async (
 
   await page.reload();
   await expect(titles).toHaveText(["C", "A", "B"]);
+});
+
+test("a dragged job stays inside the list and dropping it past an end moves it there", async ({
+  page,
+}) => {
+  // Tall enough to drag above and below the list without the page scrolling.
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  const titles = await openQueue(page, ["A", "B", "C"]);
+  await waitForEntrance(page);
+  const c = job(page, "C").getByTestId("queue-job-handle");
+
+  const firstPlace = await topOf(job(page, "A").getByTestId("queue-job-handle"));
+  await pickUpAndMove(page, c, 0);
+  await expect.poll(() => topOf(c)).toBeCloseTo(firstPlace, 0);
+  await page.mouse.up();
+  await expect(titles).toHaveText(["C", "A", "B"]);
+
+  const lastPlace = await topOf(job(page, "B").getByTestId("queue-job-handle"));
+  await pickUpAndMove(page, c, 999);
+  await expect.poll(() => topOf(c)).toBeCloseTo(lastPlace, 0);
+  await page.mouse.up();
+  await expect(titles).toHaveText(["A", "B", "C"]);
+});
+
+test("a dropped job and the jobs it passed show at their new places at once", async ({ page }) => {
+  const titles = await openQueue(page, ["A", "B", "C"]);
+  await waitForEntrance(page);
+  await page.evaluate(recordFramesAfterDrop);
+
+  await drag(page, job(page, "C").getByTestId("queue-job-handle"), job(page, "A"));
+  await expect(titles).toHaveText(["C", "A", "B"]);
+  await expect.poll(() => page.evaluate<boolean>("window.dropFrames.done")).toBe(true);
+
+  const frames = await page.evaluate<Drawn[]>("window.dropFrames.frames");
+  const settled = frames.at(-1);
+  if (settled === undefined) {
+    throw new Error("No frame was recorded after the drop");
+  }
+  expect(settled.toSorted((a, b) => a.top - b.top).map((row) => row.title)).toEqual([
+    "C",
+    "A",
+    "B",
+  ]);
+  const unsettled = frames.filter((frame) =>
+    frame.some((row, index) => {
+      const place = settled[index];
+      return (
+        place === undefined ||
+        row.title !== place.title ||
+        Math.abs(row.top - place.top) > 1 ||
+        row.opacity !== 1
+      );
+    }),
+  );
+  expect(unsettled).toEqual([]);
 });
 
 test("moving a job with the keyboard keeps the new order after reloading", async ({ page }) => {

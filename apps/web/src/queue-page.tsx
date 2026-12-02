@@ -34,7 +34,7 @@ import {
   Undo2,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type CSSProperties, useState } from "react";
+import { type CSSProperties, type RefObject, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AreaPage } from "./area-page.tsx";
 import { burstFrom, coverIn, flyToArea, projectColor, projectColors } from "./celebrate.ts";
@@ -357,8 +357,25 @@ type JobCardActions = {
   onRemove: () => void;
 };
 
-// Dragging only ever changes the order, so the card follows the pointer up and down only.
-const verticalOnly: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+// Dragging only ever changes the order, so the card follows the pointer up and down only, and
+// no further than the list reaches. The list is measured on every move because dragging near the
+// edge of the window scrolls it along.
+function withinList(list: RefObject<HTMLOListElement | null>): Modifier {
+  return ({ transform, draggingNodeRect }) => {
+    const vertical = { ...transform, x: 0 };
+    // Before a card is picked up there is nothing to keep in place.
+    if (draggingNodeRect === null) {
+      return vertical;
+    }
+    if (list.current === null) {
+      throw new Error("A job is dragged while the queue list is not on screen");
+    }
+    const bounds = list.current.getBoundingClientRect();
+    const highest = bounds.top - draggingNodeRect.top;
+    const lowest = bounds.bottom - draggingNodeRect.bottom;
+    return { ...vertical, y: Math.min(Math.max(transform.y, highest), lowest) };
+  };
+}
 
 function screenReaderMessages(t: TFunction, jobs: Job[]): Announcements {
   const title = (id: UniqueIdentifier) => jobs.find((job) => job.id === id)?.project.title;
@@ -593,6 +610,9 @@ function JobCard({
   const late = hint.due?.fits === false;
   const layout = sortable ? columns.sortable : columns.fixed;
   const drag = useSortable({ id: job.id, disabled: !sortable });
+  // Moving a row takes it out of the list and puts it back, and the browser then plays its entrance
+  // again, so the card drops the entrance once it has risen.
+  const [risen, setRisen] = useState(false);
   return (
     <motion.li
       layout={animateLayout}
@@ -606,10 +626,11 @@ function JobCard({
       <div
         ref={drag.setNodeRef}
         className={cn(
-          "group relative grid items-center gap-x-3 gap-y-2.5 rounded-xl bg-card py-3 pr-3 shadow-[var(--pp-shadow),inset_0_0_0_1px_var(--pp-line)] transition-[background-color,box-shadow] duration-200 hover:bg-surface-2 motion-safe:animate-rise min-[720px]:min-h-[76px] min-[720px]:gap-x-3.5 min-[720px]:rounded-none min-[720px]:py-2.5 min-[720px]:pr-4 min-[720px]:shadow-none",
+          "group relative grid items-center gap-x-3 gap-y-2.5 rounded-xl bg-card py-3 pr-3 shadow-[var(--pp-shadow),inset_0_0_0_1px_var(--pp-line)] transition-[background-color,box-shadow] duration-200 hover:bg-surface-2 min-[720px]:min-h-[76px] min-[720px]:gap-x-3.5 min-[720px]:rounded-none min-[720px]:py-2.5 min-[720px]:pr-4 min-[720px]:shadow-none",
           layout.phone,
           printing ? layout.printing : layout.waiting,
           layout.table,
+          !risen && "motion-safe:animate-rise",
           !sortable && "pl-3",
           printing &&
             "bg-[linear-gradient(120deg,color-mix(in_srgb,var(--pp-accent)_13%,var(--pp-surface))_0%,var(--pp-surface)_55%)] shadow-[0_14px_34px_-18px_color-mix(in_srgb,var(--pp-accent)_70%,transparent),var(--pp-shadow),inset_0_0_0_1.5px_color-mix(in_srgb,var(--pp-accent)_50%,transparent)] min-[720px]:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--pp-accent)_14%,var(--pp-surface)),var(--pp-surface)_60%)] min-[720px]:shadow-[inset_3px_0_0_var(--pp-accent)] hover:bg-[linear-gradient(90deg,color-mix(in_srgb,var(--pp-accent)_16%,var(--pp-surface-2)),var(--pp-surface-2)_60%)]",
@@ -620,6 +641,11 @@ function JobCard({
           ...cardDelay(position - 1),
           transform: CSS.Translate.toString(drag.transform),
           transition: drag.transition,
+        }}
+        onAnimationEnd={(event) => {
+          if (event.target === event.currentTarget) {
+            setRisen(true);
+          }
         }}
         data-project-card=""
       >
@@ -717,14 +743,21 @@ export function QueuePage() {
   const [editingNote, setEditingNote] = useState<Job>();
   // A single job has nowhere to go, so dragging only exists for two or more.
   const sortable = jobs.length > 1;
-  // Moving the cards apart while dragging is dnd-kit's job. Layout animation stays off until the
-  // frame after the drop, so the dropped order is not animated a second time from the old places.
-  const [dragging, setDragging] = useState(false);
+  // Moving the cards apart while dragging is dnd-kit's job; on drop it clears their offsets in one
+  // render. The query only reports the new order a task later, so the page renders itself along
+  // with the drop and reads the new order there; otherwise the cards would jump back to the old
+  // order for a frame. Layout animation stays off until the frame after the drop, so the dropped
+  // order is not animated a second time from the old places.
+  const [drag, setDrag] = useState<"idle" | "dragging" | "dropped">("idle");
+  const list = useRef<HTMLOListElement>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
-  const endDrag = () => requestAnimationFrame(() => setDragging(false));
+  const endDrag = () => {
+    setDrag("dropped");
+    requestAnimationFrame(() => setDrag("idle"));
+  };
   const drop = ({ active, over }: DragEndEvent) => {
     if (over && active.id !== over.id) {
       moveJob.moveOnto(active.id, over.id);
@@ -758,12 +791,12 @@ export function QueuePage() {
           <DndContext
             sensors={sensors}
             collisionDetection={closestCenter}
-            modifiers={[verticalOnly]}
+            modifiers={[withinList(list)]}
             accessibility={{
               announcements: screenReaderMessages(t, jobs),
               screenReaderInstructions: { draggable: t("queue.drag.instructions") },
             }}
-            onDragStart={() => setDragging(true)}
+            onDragStart={() => setDrag("dragging")}
             onDragEnd={drop}
             onDragCancel={endDrag}
           >
@@ -771,6 +804,7 @@ export function QueuePage() {
               <div className="min-[720px]:overflow-clip min-[720px]:rounded-xl min-[720px]:border min-[720px]:border-line min-[720px]:bg-card min-[720px]:shadow-[var(--pp-shadow)]">
                 <QueueHeader sortable={sortable} />
                 <ol
+                  ref={list}
                   className="m-0 grid list-none gap-2.5 p-0 min-[720px]:gap-0 min-[720px]:divide-y min-[720px]:divide-line"
                   data-testid="queue-list"
                 >
@@ -807,7 +841,7 @@ export function QueuePage() {
                           onRemove: () => changeJob.remove(job.id),
                         }}
                         sortable={sortable}
-                        animateLayout={!dragging}
+                        animateLayout={drag === "idle"}
                       />
                     ))}
                   </AnimatePresence>
