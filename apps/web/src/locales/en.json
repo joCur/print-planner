@@ -148,6 +148,7 @@
     "optional": "(optional)",
     "cancel": "Cancel",
     "save": "Save project",
+    "saveAndAddAnother": "Save and add another",
     "basics": {
       "title": "Basics",
       "projectTitle": "Title",
@@ -453,8 +454,13 @@
       "confirmSeveral": "Add {{count}} projects to Ideas",
       "confirmQueue": "Add to queue",
       "confirmQueueSeveral": "Add {{count}} projects to queue",
+      "confirmAnother": "Add and add another",
       "added_one": "Added {{count}} project. The models still listed are not added yet.",
       "added_other": "Added {{count}} projects. The models still listed are not added yet.",
+      "addedAll_one": "Added {{count}} project.",
+      "addedAll_other": "Added {{count}} projects.",
+      "showIdeas": "View in Ideas",
+      "showQueue": "View queue",
       "existing": {
         "title": "You already have this model.",
         "inIdeas": "“{{title}}” is in your Ideas.",
@@ -480,7 +486,8 @@
     "fallback": {
       "importFailed": "MakerWorld did not answer as expected, so the model could not be imported. Add it by hand instead; your link is already in the notes.",
       "rateLimited": "You started many imports in the last few minutes. Add this one by hand, or try the link again in a few minutes. Your link is already in the notes."
-    }
+    },
+    "savedToIdeas": "“{{title}}” is now in your Ideas."
   },
   "settings": {
     "title": "Settings",
