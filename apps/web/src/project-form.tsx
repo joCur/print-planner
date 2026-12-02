@@ -33,6 +33,8 @@ import { type CoverChange, type ThreemfFailure, uploadLimitQuery } from "./proje
 import { shake } from "./shake.ts";
 import { ThreemfPicker } from "./threemf-picker.tsx";
 
+type SaveHandler = (request: ProjectRequest, cover: CoverChange, threemf: File | undefined) => void;
+
 interface PlateRow {
   key: number;
   hours: string;
@@ -245,6 +247,8 @@ export function ProjectForm({
   saveFailed,
   threemfRefusal,
   returnToProject,
+  onSaveAndAddAnother,
+  autoFocusTitle = false,
 }: {
   project?: Project;
   // A link for a new project to start with, such as the link of an import that failed.
@@ -255,13 +259,16 @@ export function ProjectForm({
   submitLabel: string;
   // The image is saved apart from the fields, as a change to what the project had, and so is a 3MF
   // chosen for a new project.
-  onSave: (request: ProjectRequest, cover: CoverChange, threemf: File | undefined) => void;
+  onSave: SaveHandler;
   isSaving: boolean;
   saveFailed: boolean;
   // A 3MF the API refused for a new project, and why.
   threemfRefusal?: { file: File; failure: ThreemfFailure } | undefined;
   // The id of the project whose page cancelling returns to; without one, cancelling goes to Ideas.
   returnToProject?: string | undefined;
+  // Offered while adding, for entering several projects in a row.
+  onSaveAndAddAnother?: SaveHandler;
+  autoFocusTitle?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const { data: uploadLimit } = useSuspenseQuery(uploadLimitQuery);
@@ -299,8 +306,7 @@ export function ProjectForm({
     setFilaments((rows) => rows.map((row) => (row.key === key ? { ...row, ...change } : row)));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  function submit(save: SaveHandler) {
     if (title.trim() === "") {
       setTitleMissing(true);
       const field = titleRef.current;
@@ -319,13 +325,19 @@ export function ProjectForm({
       }
       return;
     }
-    onSave(
+    save(
       toRequest(title, notes, link, dueDate, plates, filaments),
       coverChange(cover, project),
       threemf,
     );
   }
 
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    submit(onSave);
+  }
+
+  const addingAnother = onSaveAndAddAnother !== undefined;
   const totalMinutes = plates.reduce((sum, plate) => sum + plateMinutes(plate), 0);
   const totalGrams = plates.reduce((sum, plate) => sum + toNumber(plate.grams), 0);
 
@@ -347,6 +359,7 @@ export function ProjectForm({
               value={title}
               maxLength={titleMaxLength}
               autoComplete="off"
+              autoFocus={autoFocusTitle}
               placeholder={t("projectForm.basics.titlePlaceholder")}
               onChange={(event) => {
                 setTitle(event.target.value);
@@ -678,8 +691,8 @@ export function ProjectForm({
               {t("projectForm.errors.saveFailed")}
             </span>
           ) : null}
-          <div className="flex justify-end gap-2.5">
-            <Button variant="secondary" asChild>
+          <div className="flex flex-wrap justify-end gap-2.5">
+            <Button variant="secondary" asChild className={cn(addingAnother && "max-sm:grow")}>
               {returnToProject === undefined ? (
                 <Link to="/ideas">{t("projectForm.cancel")}</Link>
               ) : (
@@ -692,7 +705,30 @@ export function ProjectForm({
                 </Link>
               )}
             </Button>
-            <Button type="submit" disabled={isSaving} data-testid="project-save">
+            {addingAnother ? (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={isSaving}
+                onClick={(event) => {
+                  // Enter keeps submitting with the main button, so this one asks for the
+                  // browser's checks itself.
+                  if (event.currentTarget.form?.reportValidity()) {
+                    submit(onSaveAndAddAnother);
+                  }
+                }}
+                className="max-sm:grow"
+                data-testid="project-save-another"
+              >
+                {t("projectForm.saveAndAddAnother")}
+              </Button>
+            ) : null}
+            <Button
+              type="submit"
+              disabled={isSaving}
+              className={cn(addingAnother && "max-sm:basis-full")}
+              data-testid="project-save"
+            >
               {submitLabel}
             </Button>
           </div>
