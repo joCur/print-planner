@@ -170,8 +170,9 @@ export function IdeasPage() {
     <>
       <AreaPage area="ideas">
         {projects.length === 0 ? undefined : (
+          // At most five columns: on wider screens the cards grow instead of more joining the row.
           <ul
-            className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] min-[560px]:gap-4"
+            className="m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-[repeat(auto-fill,minmax(max(220px,calc((100%_-_4*1rem)/5)),1fr))] min-[560px]:gap-4"
             data-testid="ideas-list"
           >
             <AnimatePresence initial={false}>

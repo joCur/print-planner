@@ -74,7 +74,7 @@ function delay(ms: number): CSSProperties {
 const entranceDelay = { hero: 60, sections: 120, sectionStep: 60, plateBars: 200, plateStep: 90 };
 
 const pageClass =
-  "w-full max-w-[920px] px-4 pt-2 pb-[150px] lg:max-w-[1180px] lg:px-10 lg:pt-9 lg:pb-16";
+  "w-full max-w-[920px] px-4 pt-2 pb-[150px] lg:mx-auto lg:max-w-(--pp-page-width) lg:px-10 lg:pt-9 lg:pb-16";
 
 const chipTones = {
   neutral: "bg-surface-2 text-ink-2",
