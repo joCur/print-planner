@@ -5,7 +5,7 @@ import {
   languages,
   projectSources,
 } from "@print-planner/contracts";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import {
   boolean,
   date,
@@ -17,6 +17,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -195,11 +196,54 @@ export const printJob = pgTable(
   ],
 );
 
+export const collection = pgTable(
+  "collection",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("collection_user_id_name_idx").on(table.userId, sql`lower(${table.name})`),
+  ],
+);
+
+// Which collection keeps a project. A table of its own, so that a project in several collections
+// stays possible without moving data; the unique project id keeps every project in one for now.
+export const collectionProject = pgTable(
+  "collection_project",
+  {
+    collectionId: uuid("collection_id")
+      .notNull()
+      .references(() => collection.id, { onDelete: "cascade" }),
+    projectId: uuid("project_id")
+      .notNull()
+      .references(() => project.id, { onDelete: "cascade" }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.collectionId, table.projectId] }),
+    uniqueIndex("collection_project_project_id_idx").on(table.projectId),
+  ],
+);
+
 export const projectRelations = relations(project, ({ many, one }) => ({
   plates: many(plate),
   filaments: many(filament),
   jobs: many(printJob),
   threemfFile: one(file, { fields: [project.threemfFileId], references: [file.id] }),
+  collectionProject: one(collectionProject),
+}));
+
+export const collectionProjectRelations = relations(collectionProject, ({ one }) => ({
+  collection: one(collection, {
+    fields: [collectionProject.collectionId],
+    references: [collection.id],
+  }),
+  project: one(project, { fields: [collectionProject.projectId], references: [project.id] }),
 }));
 
 export const printJobRelations = relations(printJob, ({ one }) => ({

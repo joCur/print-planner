@@ -40,6 +40,7 @@ export const projectDetails = {
   plates: { orderBy: (row, { asc }) => [asc(row.position)] },
   filaments: { orderBy: (row, { asc }) => [asc(row.position)] },
   threemfFile: { columns: { name: true, size: true } },
+  collectionProject: { columns: {}, with: { collection: { columns: { id: true, name: true } } } },
 } satisfies NonNullable<
   NonNullable<Parameters<Database["query"]["project"]["findMany"]>[0]>["with"]
 >;
@@ -91,6 +92,7 @@ export function toProject(row: ProjectRow): Project {
         : null,
     coverId: row.coverFileId,
     threemf: row.threemfFile,
+    collection: row.collectionProject === null ? null : row.collectionProject.collection,
     createdAt: row.createdAt.toISOString(),
   };
 }
