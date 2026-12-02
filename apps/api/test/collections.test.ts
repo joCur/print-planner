@@ -45,7 +45,7 @@ function send(cookie: string, method: string, path: string, body?: unknown): Pro
     app.request(path, {
       method,
       headers: { "content-type": "application/json", cookie },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     }),
   );
 }

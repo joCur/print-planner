@@ -40,8 +40,9 @@ Request and response shapes are Zod schemas in `contracts`. The API validates re
 
 - **Project**: a model and its data, owned by one user. Title, locally stored cover image, notes; source `makerworld` (with external model id, chosen profile id and URL) or `manual`; ordered plates with estimated time and filament usage (display only); filaments (type, colour, grams); estimate origin `makerworld`, `threemf` or `manual`; optional due date; optional 3MF.
 - **Print job**: one intended print of a project. Status `queued`, `in_progress` or `done`; manual queue position; completion timestamp.
+- **Collection**: a named group of a user's projects, optional, for keeping ideas apart. Names are unique per user regardless of letter case. A project is in at most one collection; membership is a table of its own, so that a project in several collections stays possible without moving data. A project keeps its collection while it is queued or printed.
 
-Views: **Ideas** are projects without jobs; **Queue** is jobs that are queued or in progress, by position; **Printed** is done jobs, newest first. Queuing a quantity of n creates n jobs. A done job can go back to queued.
+Views: **Ideas** are projects without jobs, those in a collection shown inside it and the rest loose; **Queue** is jobs that are queued or in progress, by position; **Printed** is done jobs, newest first. Queuing a quantity of n creates n jobs. A done job can go back to queued. Deleting a collection keeps its projects.
 
 Rules:
 

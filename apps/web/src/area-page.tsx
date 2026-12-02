@@ -14,8 +14,16 @@ const emptyIcons: Record<Area, LucideIcon> = {
 // The content rises on every area switch; only the first view also staggers the sidebar.
 const emptyStateDelay = { "--delay": 90 } as CSSProperties;
 
-// Without children the area shows its empty state.
-export function AreaPage({ area, children }: { area: Area; children?: ReactNode }) {
+// Without children the area shows its empty state. An action sits next to the page title.
+export function AreaPage({
+  area,
+  action,
+  children,
+}: {
+  area: Area;
+  action?: ReactNode;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const EmptyIcon = emptyIcons[area];
 
@@ -24,9 +32,12 @@ export function AreaPage({ area, children }: { area: Area; children?: ReactNode 
       className="w-full max-w-[920px] px-4 lg:max-w-[1180px] pt-2 pb-[150px] lg:px-10 lg:pt-9 lg:pb-16"
       data-area={area}
     >
-      <h1 className="m-0 mb-[22px] font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em] motion-safe:animate-rise lg:text-[42px]">
-        {t(`areas.${area}.title`)}
-      </h1>
+      <div className="mb-[22px] flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <h1 className="m-0 font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em] motion-safe:animate-rise lg:text-[42px]">
+          {t(`areas.${area}.title`)}
+        </h1>
+        {action === undefined ? null : <div className="motion-safe:animate-rise">{action}</div>}
+      </div>
       {children === undefined ? (
         <div
           className="grid justify-items-center gap-2.5 rounded-xl border-[1.5px] border-line-strong border-dashed px-5 py-12 text-center motion-safe:animate-rise"
