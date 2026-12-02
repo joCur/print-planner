@@ -254,9 +254,19 @@ export function useImportList({
     }));
   }
 
+  // Goes where the projects added since the page opened went; in Ideas they are highlighted.
+  async function showAdded() {
+    await navigate(
+      toQueue
+        ? { to: "/queue" }
+        : { to: "/ideas", state: { savedProjectIds: [...latest.current.added] } },
+    );
+  }
+
   // Models are imported one after another in list order, so queued ones keep that order. Whatever
-  // is not added stays in the list; once nothing is left, the page shows where the projects went.
-  async function addAll() {
+  // is not added stays in the list; once nothing is left, the page shows where the projects went,
+  // unless the user stays to add more.
+  async function addAll({ stay }: { stay: boolean }) {
     const ready = latest.current.entries.filter(isReady);
     if (ready.length === 0) {
       return;
@@ -305,10 +315,8 @@ export function useImportList({
       await queryClient.invalidateQueries({ queryKey: projectsKey });
     }
     const { entries, added } = latest.current;
-    if (entries.length === 0 && added.length > 0) {
-      await navigate(
-        toQueue ? { to: "/queue" } : { to: "/ideas", state: { savedProjectIds: [...added] } },
-      );
+    if (!stay && entries.length === 0 && added.length > 0) {
+      await showAdded();
       return;
     }
     fallBackIfAlone();
@@ -334,6 +342,7 @@ export function useImportList({
     toggle,
     retry,
     addAll,
+    showAdded,
     addedByHand,
   };
 }
@@ -734,7 +743,7 @@ function EntryCard({
 
 type OnAddByHand = (entry: UnavailableEntry) => void;
 
-function AddBar({ list }: { list: ImportList }) {
+function AddBar({ list, onAddAnother }: { list: ImportList; onAddAnother: () => void }) {
   const { t } = useTranslation();
   const { entries, added, toQueue, adding } = list;
   const count = entries.reduce(
@@ -742,6 +751,7 @@ function AddBar({ list }: { list: ImportList }) {
     0,
   );
   const ready = entries.some(isReady);
+  const choosing = entries.some((entry) => entry.status === "loaded");
   return (
     <div className="sticky bottom-0 z-20 -mx-4 mt-2 grid gap-2 bg-[var(--pp-glass)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] shadow-[inset_0_1px_0_var(--pp-line)] backdrop-blur-[18px] backdrop-saturate-140 lg:mx-0 lg:mb-6 lg:rounded-[22px] lg:px-4 lg:pb-3 lg:shadow-[inset_0_0_0_1px_var(--pp-line-strong),var(--pp-shadow-pop)]">
       <div className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
@@ -752,7 +762,9 @@ function AddBar({ list }: { list: ImportList }) {
             data-testid="import-added"
             data-count={added.length}
           >
-            {t("addProject.link.added", { count: added.length })}
+            {t(entries.length > 0 ? "addProject.link.added" : "addProject.link.addedAll", {
+              count: added.length,
+            })}
           </span>
         ) : (
           <span className="mr-auto text-[13px] text-ink-2">
@@ -761,20 +773,44 @@ function AddBar({ list }: { list: ImportList }) {
             })}
           </span>
         )}
-        <Button
-          type="button"
-          disabled={!ready || adding}
-          onClick={() => void list.addAll()}
-          data-testid="import-confirm"
-          data-count={count}
-        >
-          {count > 1
-            ? t(
-                toQueue ? "addProject.link.confirmQueueSeveral" : "addProject.link.confirmSeveral",
-                { count },
-              )
-            : t(toQueue ? "addProject.link.confirmQueue" : "addProject.link.confirm")}
-        </Button>
+        {choosing ? (
+          <div className="grid w-full gap-2.5 sm:flex sm:w-auto">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={!ready || adding}
+              onClick={onAddAnother}
+              data-testid="import-confirm-another"
+            >
+              {t("addProject.link.confirmAnother")}
+            </Button>
+            <Button
+              type="button"
+              disabled={!ready || adding}
+              onClick={() => void list.addAll({ stay: false })}
+              data-testid="import-confirm"
+              data-count={count}
+            >
+              {count > 1
+                ? t(
+                    toQueue
+                      ? "addProject.link.confirmQueueSeveral"
+                      : "addProject.link.confirmSeveral",
+                    { count },
+                  )
+                : t(toQueue ? "addProject.link.confirmQueue" : "addProject.link.confirm")}
+            </Button>
+          </div>
+        ) : (
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => void list.showAdded()}
+            data-testid="import-show-added"
+          >
+            {t(toQueue ? "addProject.link.showQueue" : "addProject.link.showIdeas")}
+          </Button>
+        )}
       </div>
     </div>
   );
@@ -838,6 +874,7 @@ export function MakerWorldImport({
                 placeholder={t("addProject.link.urlPlaceholder")}
                 onChange={(event) => setUrl(event.target.value)}
                 onPaste={handlePaste}
+                autoFocus
                 aria-describedby={hintId}
                 className="pl-10"
                 data-testid="import-url-input"
@@ -869,7 +906,14 @@ export function MakerWorldImport({
         </AnimatePresence>
       </ul>
       {list.entries.some((entry) => entry.status === "loaded") || list.added.length > 0 ? (
-        <AddBar list={list} />
+        <AddBar
+          list={list}
+          onAddAnother={() => {
+            // The next link can be pasted while the chosen models are still being added.
+            urlRef.current?.focus();
+            void list.addAll({ stay: true });
+          }}
+        />
       ) : null}
     </div>
   );

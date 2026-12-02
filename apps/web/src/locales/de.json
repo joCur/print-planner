@@ -85,6 +85,7 @@
     "optional": "(optional)",
     "cancel": "Abbrechen",
     "save": "Projekt speichern",
+    "saveAndAddAnother": "Speichern und weiteres",
     "basics": {
       "title": "Grunddaten",
       "projectTitle": "Titel",
@@ -389,8 +390,13 @@
       "confirmSeveral": "{{count}} Projekte zu Ideen hinzufügen",
       "confirmQueue": "Zur Warteschlange",
       "confirmQueueSeveral": "{{count}} Projekte zur Warteschlange",
+      "confirmAnother": "Hinzufügen und weiteres",
       "added_one": "{{count}} Projekt hinzugefügt. Die Modelle in der Liste sind noch nicht dabei.",
       "added_other": "{{count}} Projekte hinzugefügt. Die Modelle in der Liste sind noch nicht dabei.",
+      "addedAll_one": "{{count}} Projekt hinzugefügt.",
+      "addedAll_other": "{{count}} Projekte hinzugefügt.",
+      "showIdeas": "In Ideen ansehen",
+      "showQueue": "Warteschlange ansehen",
       "existing": {
         "title": "Dieses Modell hast du schon.",
         "inIdeas": "„{{title}}“ liegt in deinen Ideen.",
@@ -416,7 +422,8 @@
     "fallback": {
       "importFailed": "MakerWorld hat nicht wie erwartet geantwortet, deshalb klappte der Import nicht. Leg das Modell von Hand an; dein Link steht schon in den Notizen.",
       "rateLimited": "Du hast in den letzten Minuten viele Importe gestartet. Leg dieses Modell von Hand an oder versuch den Link in ein paar Minuten noch einmal. Dein Link steht schon in den Notizen."
-    }
+    },
+    "savedToIdeas": "„{{title}}“ liegt jetzt in deinen Ideen."
   },
   "settings": {
     "title": "Einstellungen",

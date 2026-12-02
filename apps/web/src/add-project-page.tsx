@@ -1,7 +1,7 @@
 import type { ProjectRequest } from "@print-planner/contracts";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { CircleAlert, Link2, PenLine } from "lucide-react";
+import { Check, CircleAlert, Link2, PenLine } from "lucide-react";
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -93,6 +93,29 @@ function FallbackNotice({ reason }: { reason: ImportFallback }) {
   );
 }
 
+// Shown above the empty form once a project was saved to add another, in place of a toast that
+// would cover the form's buttons.
+function SavedNotice({ title }: { title: string }) {
+  const { t } = useTranslation();
+  return (
+    <div
+      role="status"
+      className="mb-[18px] flex items-center gap-3 rounded-[16px] bg-accent-soft px-4 py-3 text-[14px] text-foreground leading-snug shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--pp-accent)_35%,transparent)] motion-safe:animate-rise"
+      data-testid="add-saved-notice"
+    >
+      <span
+        className="grid size-[26px] flex-none place-items-center rounded-full bg-primary text-primary-foreground motion-safe:animate-pop"
+        aria-hidden="true"
+      >
+        <Check className="size-3.5 stroke-3" />
+      </span>
+      <span className="min-w-0 [overflow-wrap:anywhere]">
+        {t("addProject.savedToIdeas", { title })}
+      </span>
+    </div>
+  );
+}
+
 // Shared text often wraps the link in a sentence, so the first URL in it is the link.
 function firstUrl(text: string) {
   return linksIn(text)[0] ?? text.trim();
@@ -110,11 +133,15 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
   const modeRef = useRef<Mode>("link");
   // Set when a link could only be added by hand; the manual form then starts with the link.
   const [fallback, setFallback] = useState<UnavailableEntry>();
+  // Counts the projects saved by hand to add another, so the manual form starts empty each time.
+  const [formRound, setFormRound] = useState(0);
+  const [savedTitle, setSavedTitle] = useState<string>();
 
   function switchMode(next: Mode, nextFallback?: UnavailableEntry) {
     modeRef.current = next;
     setMode(next);
     setFallback(nextFallback);
+    setSavedTitle(undefined);
   }
 
   const imports = useImportList({
@@ -144,6 +171,7 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
       cover: CoverChange;
       threemf: File | undefined;
       linkKey: number | undefined;
+      stay: boolean;
     }) => {
       const project =
         created.current === undefined
@@ -162,7 +190,7 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
       return { project, threemf: outcome };
     },
     onMutate: () => setThreemfRefusal(undefined),
-    onSuccess: async ({ project, threemf }, { linkKey }) => {
+    onSuccess: async ({ project, threemf }, { linkKey, stay }) => {
       if (threemf !== undefined && "refused" in threemf) {
         setThreemfRefusal(threemf.refused);
         return;
@@ -175,6 +203,12 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
       const { waiting, added } = imports.addedByHand(project.id, linkKey);
       if (waiting) {
         switchMode("link");
+        return;
+      }
+      if (stay) {
+        setFallback(undefined);
+        setSavedTitle(project.title);
+        setFormRound((round) => round + 1);
         return;
       }
       await navigate({ to: "/ideas", state: { savedProjectIds: [...added] } });
@@ -196,17 +230,23 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
 
   return (
     <ProjectForm
+      key={formRound}
+      autoFocusTitle
       initialLink={fallback?.url}
       heading={t("projectForm.addTitle")}
       intro={
         <>
           {modeSwitch}
           {fallback ? <FallbackNotice reason={fallback.reason} /> : null}
+          {savedTitle === undefined ? null : <SavedNotice title={savedTitle} />}
         </>
       }
       submitLabel={t("projectForm.save")}
       onSave={(request, cover, threemf) =>
-        save.mutate({ request, cover, threemf, linkKey: fallback?.key })
+        save.mutate({ request, cover, threemf, linkKey: fallback?.key, stay: false })
+      }
+      onSaveAndAddAnother={(request, cover, threemf) =>
+        save.mutate({ request, cover, threemf, linkKey: fallback?.key, stay: true })
       }
       isSaving={save.isPending}
       saveFailed={save.isError}
