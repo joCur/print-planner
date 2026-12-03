@@ -1,4 +1,14 @@
 export {
+  type Collection,
+  type CollectionError,
+  type CollectionProjectsRequest,
+  type CollectionRequest,
+  collectionNameMaxLength,
+  collectionProjectsRequestSchema,
+  collectionRequestSchema,
+  collectionSchema,
+} from "./collections.ts";
+export {
   type CoverError,
   type CoverMediaType,
   coverMediaType,

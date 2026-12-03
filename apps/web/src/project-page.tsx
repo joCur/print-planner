@@ -677,18 +677,31 @@ export function ProjectPage() {
   const [queuing, setQueuing] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const area = areaOf(project.jobs);
+  // An idea in a collection is listed there, so its page leads back to the collection.
+  const collection = area === "ideas" ? project.collection : null;
+  const back =
+    collection === null
+      ? ({ to: areaPaths[area] } as const)
+      : ({
+          to: "/ideas/collections/$collectionId",
+          params: { collectionId: collection.id },
+        } as const);
 
   return (
     <main className={pageClass} data-testid="project-page">
       <Link
-        to={areaPaths[area]}
+        {...back}
         className="mb-3.5 -ml-1.5 inline-flex items-center gap-1.5 rounded-[10px] py-1.5 pr-2.5 pl-1.5 font-semibold text-[14px] text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-foreground motion-safe:animate-rise"
-        aria-label={t(`projectPage.back.${area}`)}
+        aria-label={
+          collection === null
+            ? t(`projectPage.back.${area}`)
+            : t("projectPage.back.collection", { name: collection.name })
+        }
         data-testid="project-back"
         data-area={area}
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        {t(`nav.${area}`)}
+        {collection === null ? t(`nav.${area}`) : collection.name}
       </Link>
       <Hero project={project} onQueue={() => setQueuing(true)} onDelete={() => setDeleting(true)} />
       <div className="grid items-start gap-3.5 min-[900px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -709,7 +722,7 @@ export function ProjectPage() {
       <DeleteProjectSheet
         project={deleting ? project : undefined}
         onClose={() => setDeleting(false)}
-        onDeleted={() => navigate({ to: areaPaths[area] })}
+        onDeleted={() => navigate(back)}
       />
     </main>
   );

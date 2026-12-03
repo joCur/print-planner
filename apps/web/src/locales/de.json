@@ -79,6 +79,69 @@
       "empty": "Fertige Aufträge stehen hier, die neuesten zuerst."
     }
   },
+  "collections": {
+    "title": "Sammlungen",
+    "loose": "Ohne Sammlung",
+    "new": "Neue Sammlung",
+    "count_one": "{{count}} Idee",
+    "count_other": "{{count}} Ideen",
+    "menu": "Aktionen für {{name}}",
+    "failed": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "name": {
+      "label": "Name",
+      "placeholder": "z. B. Figuren zum Bemalen",
+      "missing": "Gib der Sammlung einen Namen.",
+      "taken": "Eine Sammlung mit diesem Namen gibt es schon."
+    },
+    "create": {
+      "description": "Ideen in einer Sammlung stehen nicht mehr in der allgemeinen Ideenliste.",
+      "confirm": "Sammlung anlegen"
+    },
+    "rename": {
+      "open": "Umbenennen",
+      "title": "Sammlung umbenennen",
+      "description": "Der neue Name gilt überall.",
+      "confirm": "Umbenennen"
+    },
+    "delete": {
+      "open": "Sammlung löschen",
+      "title": "Sammlung löschen?",
+      "description_zero": "„{{name}}“ wird gelöscht. Sie enthält keine Ideen.",
+      "description_one": "„{{name}}“ wird gelöscht. Die Idee darin kommt zurück in Ideen und bleibt erhalten.",
+      "description_other": "„{{name}}“ wird gelöscht. Die {{count}} Ideen darin kommen zurück in Ideen und bleiben erhalten.",
+      "cancel": "Behalten",
+      "confirm": "Löschen",
+      "failed": "Die Sammlung konnte nicht gelöscht werden. Bitte versuche es noch einmal."
+    },
+    "move": {
+      "open": "In Sammlung verschieben",
+      "title": "In Sammlung verschieben",
+      "none": "Aus der Sammlung nehmen",
+      "newLabel": "Neue Sammlung",
+      "createAndMove": "Anlegen und verschieben",
+      "moved": "In „{{name}}“ verschoben",
+      "takenOut": "Aus „{{name}}“ genommen"
+    },
+    "add": {
+      "open": "Ideen hinzufügen",
+      "title": "Ideen hinzufügen",
+      "description": "zu „{{name}}“",
+      "none": "Es gibt keine Ideen außerhalb von Sammlungen.",
+      "confirm_zero": "Ideen hinzufügen",
+      "confirm_one": "{{count}} Idee hinzufügen",
+      "confirm_other": "{{count}} Ideen hinzufügen",
+      "added_one": "{{count}} Idee zu „{{name}}“ hinzugefügt",
+      "added_other": "{{count}} Ideen zu „{{name}}“ hinzugefügt"
+    },
+    "empty": {
+      "title": "Noch keine Ideen in dieser Sammlung",
+      "text": "Hol Ideen aus der allgemeinen Liste hierher, oder verschiebe eine über ihr Menü."
+    },
+    "notFound": {
+      "title": "Diese Sammlung gibt es hier nicht",
+      "text": "Vielleicht wurde sie gelöscht, oder der Link stimmt nicht."
+    }
+  },
   "projectForm": {
     "addTitle": "Projekt hinzufügen",
     "editTitle": "Projekt bearbeiten",
@@ -170,7 +233,8 @@
     "back": {
       "ideas": "Zurück zu den Ideen",
       "queue": "Zurück zur Warteschlange",
-      "printed": "Zurück zu Gedruckt"
+      "printed": "Zurück zu Gedruckt",
+      "collection": "Zurück zu „{{name}}“"
     },
     "chips": {
       "waiting": "{{count}}× in der Warteschlange",

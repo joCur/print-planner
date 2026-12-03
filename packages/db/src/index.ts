@@ -4,10 +4,12 @@ import postgres from "postgres";
 import * as schema from "./schema.ts";
 
 // The API builds its own filters for updates and deletes without depending on Drizzle itself.
-export { and, eq, inArray, max, notExists } from "drizzle-orm";
+export { and, eq, inArray, max, ne, notExists, sql } from "drizzle-orm";
 
 export {
   account,
+  collection,
+  collectionProject,
   filament,
   file,
   plate,
