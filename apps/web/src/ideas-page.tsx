@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger,
 } from "./components/ui/dropdown-menu.tsx";
 import { DeleteProjectSheet } from "./delete-project-sheet.tsx";
+import { IdeaViewBar, NoIdeaFits, useShownIdeas } from "./idea-view.tsx";
 import { cn } from "./lib/utils.ts";
 import { NoteLine } from "./note-line.tsx";
 import { ProjectCover } from "./project-cover.tsx";
@@ -195,7 +196,7 @@ function IdeaCard({
 export const ideaGridClass =
   "m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-[repeat(auto-fill,minmax(max(220px,calc((100%_-_4*1rem)/5)),1fr))] min-[560px]:gap-4";
 
-export function IdeaList({
+function IdeaList({
   projects,
   highlightedIds,
   actions,
@@ -220,6 +221,23 @@ export function IdeaList({
         ))}
       </AnimatePresence>
     </ul>
+  );
+}
+
+// The ideas that fit into the chosen print time, or a note that none does.
+export function FittingIdeas({
+  ideas,
+  highlightedIds,
+  actions,
+}: {
+  ideas: Project[];
+  highlightedIds?: string[] | undefined;
+  actions: IdeaActions;
+}) {
+  return ideas.length === 0 ? (
+    <NoIdeaFits />
+  ) : (
+    <IdeaList projects={ideas} highlightedIds={highlightedIds} actions={actions} />
   );
 }
 
@@ -253,7 +271,10 @@ export function IdeasPage() {
   });
   const { actions, sheets } = useIdeaSheets();
   const [naming, setNaming] = useState(false);
-  const loose = projects.filter((project) => project.collection === null);
+  // A chosen print time looks through every idea, those in collections too, and lists the fitting
+  // ones together in place of the collections and the loose ideas.
+  const { shown, filtered } = useShownIdeas(projects);
+  const loose = shown.filter((project) => project.collection === null);
   const sorted = collections.toSorted(byName(i18n.language));
 
   return (
@@ -273,35 +294,46 @@ export function IdeasPage() {
         }
       >
         {projects.length === 0 && collections.length === 0 ? undefined : (
-          <div className="grid gap-7 lg:gap-9">
-            {sorted.length === 0 ? null : (
-              <section aria-labelledby="collections-title" data-testid="collections-section">
-                <h2 id="collections-title" className={sectionTitleClass}>
-                  {t("collections.title")}
-                </h2>
-                <ul className={ideaGridClass} data-testid="collections-list">
-                  {sorted.map((collection, index) => (
-                    <CollectionCard
-                      key={collection.id}
-                      collection={collection}
-                      ideas={projects.filter((project) => project.collection?.id === collection.id)}
-                      style={cardDelay(index)}
-                    />
-                  ))}
-                </ul>
-              </section>
+          <>
+            {projects.length === 0 ? null : (
+              <IdeaViewBar total={projects.length} fitting={shown.length} />
             )}
-            {loose.length === 0 ? null : (
-              <section aria-labelledby={sorted.length === 0 ? undefined : "loose-ideas-title"}>
+            {filtered && projects.length > 0 ? (
+              <FittingIdeas ideas={shown} highlightedIds={savedProjectIds} actions={actions} />
+            ) : (
+              <div className="grid gap-7 lg:gap-9">
                 {sorted.length === 0 ? null : (
-                  <h2 id="loose-ideas-title" className={sectionTitleClass}>
-                    {t("collections.loose")}
-                  </h2>
+                  <section aria-labelledby="collections-title" data-testid="collections-section">
+                    <h2 id="collections-title" className={sectionTitleClass}>
+                      {t("collections.title")}
+                    </h2>
+                    <ul className={ideaGridClass} data-testid="collections-list">
+                      {sorted.map((collection, index) => (
+                        <CollectionCard
+                          key={collection.id}
+                          collection={collection}
+                          ideas={projects.filter(
+                            (project) => project.collection?.id === collection.id,
+                          )}
+                          style={cardDelay(index)}
+                        />
+                      ))}
+                    </ul>
+                  </section>
                 )}
-                <IdeaList projects={loose} highlightedIds={savedProjectIds} actions={actions} />
-              </section>
+                {loose.length === 0 ? null : (
+                  <section aria-labelledby={sorted.length === 0 ? undefined : "loose-ideas-title"}>
+                    {sorted.length === 0 ? null : (
+                      <h2 id="loose-ideas-title" className={sectionTitleClass}>
+                        {t("collections.loose")}
+                      </h2>
+                    )}
+                    <IdeaList projects={loose} highlightedIds={savedProjectIds} actions={actions} />
+                  </section>
+                )}
+              </div>
             )}
-          </div>
+          </>
         )}
       </AreaPage>
       {/* Outside the area, so the area shows its empty state while the last idea's sheet slides out. */}

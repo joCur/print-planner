@@ -142,6 +142,28 @@
       "text": "Vielleicht wurde sie gelöscht, oder der Link stimmt nicht."
     }
   },
+  "ideaView": {
+    "time": {
+      "label": "Druckzeit",
+      "all": "Alle",
+      "upTo": "bis {{hours}} h"
+    },
+    "sort": {
+      "label": "Ideen sortieren: {{sort}}",
+      "newest": "Neueste zuerst",
+      "oldest": "Älteste zuerst",
+      "shortest": "Kürzeste Druckzeit",
+      "longest": "Längste Druckzeit",
+      "title": "Titel A–Z"
+    },
+    "fitCount_one": "{{count}} von {{total}} passt in {{hours}} h",
+    "fitCount_other": "{{count}} von {{total}} passen in {{hours}} h",
+    "noFit": {
+      "title": "Keine Idee passt in {{hours}} h",
+      "text": "Wähl eine längere Zeit oder zeig wieder alle Ideen.",
+      "clear": "Alle Ideen zeigen"
+    }
+  },
   "projectForm": {
     "addTitle": "Projekt hinzufügen",
     "editTitle": "Projekt bearbeiten",

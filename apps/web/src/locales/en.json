@@ -142,6 +142,28 @@
       "text": "It may have been deleted, or the link is wrong."
     }
   },
+  "ideaView": {
+    "time": {
+      "label": "Print time",
+      "all": "All",
+      "upTo": "up to {{hours}} h"
+    },
+    "sort": {
+      "label": "Sort ideas: {{sort}}",
+      "newest": "Newest first",
+      "oldest": "Oldest first",
+      "shortest": "Shortest print time",
+      "longest": "Longest print time",
+      "title": "Title A–Z"
+    },
+    "fitCount_one": "{{count}} of {{total}} fits into {{hours}} h",
+    "fitCount_other": "{{count}} of {{total}} fit into {{hours}} h",
+    "noFit": {
+      "title": "No idea fits into {{hours}} h",
+      "text": "Pick a longer time, or show all ideas again.",
+      "clear": "Show all ideas"
+    }
+  },
   "projectForm": {
     "addTitle": "Add project",
     "editTitle": "Edit project",
