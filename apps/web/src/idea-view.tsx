@@ -11,6 +11,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "./components/ui/dropdown-menu.tsx";
+import { cn } from "./lib/utils.ts";
 
 const timeLimits = [1, 2, 3, 4, 6, 8] as const;
 type TimeLimit = (typeof timeLimits)[number];
@@ -98,7 +99,7 @@ export function useShownIdeas(projects: Project[]): { shown: Project[]; filtered
 
 const thumbTransition = { duration: 0.28, ease: [0.2, 0.8, 0.2, 1] } as const;
 
-function TimeChips() {
+function TimeChips({ className }: { className: string }) {
   const { t } = useTranslation();
   const [view, setView] = useIdeaView();
   const labelId = useId();
@@ -106,7 +107,7 @@ function TimeChips() {
   return (
     <fieldset
       aria-labelledby={labelId}
-      className="m-0 flex min-w-0 flex-wrap items-center gap-1.5 border-0 p-0"
+      className={cn("m-0 flex min-w-0 flex-wrap items-center gap-1.5 border-0 p-0", className)}
       data-testid="time-filter"
     >
       <span id={labelId} className="mr-0.5 inline-flex items-center text-ink-2">
@@ -146,7 +147,7 @@ function TimeChips() {
   );
 }
 
-function SortMenu() {
+function SortMenu({ className }: { className: string }) {
   const { t } = useTranslation();
   const [view, setView] = useIdeaView();
   return (
@@ -155,7 +156,7 @@ function SortMenu() {
         <Button
           variant="secondary"
           size="sm"
-          className="h-8 rounded-full pointer-coarse:h-9"
+          className={cn("h-8 rounded-full pointer-coarse:h-9", className)}
           aria-label={t("ideaView.sort.label", { sort: t(`ideaView.sort.${view.sort}`) })}
           data-testid="idea-sort"
           data-sort={view.sort}
@@ -187,19 +188,18 @@ function SortMenu() {
 }
 
 // The time filter and sort above a page's ideas. While a time is chosen, a line says how many of
-// the page's ideas fit.
+// the page's ideas fit. Where the chips take two rows, that line shares the sort's row, so the bar
+// stays three rows high at most.
 export function IdeaViewBar({ total, fitting }: { total: number; fitting: number }) {
   const { t } = useTranslation();
   const [{ maxHours }] = useIdeaView();
   return (
-    <div className="mb-5 grid gap-2.5 motion-safe:animate-rise lg:mb-6">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
-        <TimeChips />
-        <SortMenu />
-      </div>
+    <div className="mb-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2.5 motion-safe:animate-rise lg:mb-6">
+      <TimeChips className="col-span-2 min-[45rem]:col-span-1" />
+      <SortMenu className="col-start-2 row-start-2 justify-self-end min-[45rem]:row-start-1" />
       {maxHours === null || fitting === 0 ? null : (
         <p
-          className="m-0 text-[13px] text-ink-2"
+          className="col-start-1 row-start-2 m-0 text-[13px] text-ink-2 min-[45rem]:col-span-2"
           data-testid="idea-fit-count"
           data-count={fitting}
           data-total={total}
