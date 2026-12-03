@@ -9,6 +9,7 @@ import type { Area } from "./celebrate.ts";
 import { Button } from "./components/ui/button.tsx";
 import { useCountUp } from "./count-up.ts";
 import { formatDuration } from "./format.ts";
+import { IdeaViewProvider } from "./idea-view.tsx";
 import { cn } from "./lib/utils.ts";
 import { PrintLoop } from "./print-loop.tsx";
 import { queueQuery } from "./projects-client.ts";
@@ -299,7 +300,9 @@ export function AppShell() {
           )}
         >
           <PhoneHeader email={email} />
-          <Outlet />
+          <IdeaViewProvider>
+            <Outlet />
+          </IdeaViewProvider>
           {onProjectForm ? null : <TabBar />}
         </div>
       </div>

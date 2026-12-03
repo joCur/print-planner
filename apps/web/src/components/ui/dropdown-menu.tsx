@@ -1,3 +1,4 @@
+import { CheckIcon } from "lucide-react";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
 import type * as React from "react";
 import { cn } from "../../lib/utils.ts";
@@ -31,6 +32,9 @@ function DropdownMenuContent({
   );
 }
 
+const itemClass =
+  "flex h-10 cursor-pointer select-none items-center gap-2.5 rounded-sm px-2.5 font-[600] text-[14px] outline-none transition-colors duration-150 ease-pp data-highlighted:bg-surface-3 pointer-coarse:h-11 [&_svg]:size-[17px] [&_svg]:shrink-0 [&_svg]:stroke-2 [&_svg]:text-ink-2";
+
 function DropdownMenuItem({
   className,
   variant = "default",
@@ -43,7 +47,7 @@ function DropdownMenuItem({
       data-slot="dropdown-menu-item"
       data-variant={variant}
       className={cn(
-        "flex h-10 cursor-pointer select-none items-center gap-2.5 rounded-sm px-2.5 font-[600] text-[14px] outline-none transition-colors duration-150 ease-pp data-highlighted:bg-surface-3 pointer-coarse:h-11 [&_svg]:size-[17px] [&_svg]:shrink-0 [&_svg]:stroke-2 [&_svg]:text-ink-2",
+        itemClass,
         "data-[variant=destructive]:text-destructive data-[variant=destructive]:data-highlighted:bg-danger-soft data-[variant=destructive]:[&_svg]:text-destructive",
         className,
       )}
@@ -52,4 +56,37 @@ function DropdownMenuItem({
   );
 }
 
-export { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger };
+function DropdownMenuRadioGroup(
+  props: React.ComponentProps<typeof DropdownMenuPrimitive.RadioGroup>,
+) {
+  return <DropdownMenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />;
+}
+
+// The chosen item carries a check at its end.
+function DropdownMenuRadioItem({
+  className,
+  children,
+  ...props
+}: React.ComponentProps<typeof DropdownMenuPrimitive.RadioItem>) {
+  return (
+    <DropdownMenuPrimitive.RadioItem
+      data-slot="dropdown-menu-radio-item"
+      className={cn(itemClass, "data-[state=checked]:text-accent-text", className)}
+      {...props}
+    >
+      {children}
+      <DropdownMenuPrimitive.ItemIndicator className="ml-auto inline-flex">
+        <CheckIcon className="text-accent-text!" aria-hidden="true" />
+      </DropdownMenuPrimitive.ItemIndicator>
+    </DropdownMenuPrimitive.RadioItem>
+  );
+}
+
+export {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+};
