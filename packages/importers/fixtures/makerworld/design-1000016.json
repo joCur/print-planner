@@ -8,7 +8,7 @@
   "summary": "<commercialme><commercialtitle>Membership</commercialtitle><commercialcontent>You want to sell my stuff? Get the reseller License or simple like what I do, then you can support me here, too:) </commercialcontent></commercialme><boostme><boosttitle>Boost Me</boosttitle><boostcontent>Your support means the world to me! Thank you!</boostcontent></boostme><p>&nbsp;</p><p>A great bookmark with the symbol of the hardcover edition of Brandon Sandersons The Way of Kings book from the Stormlight Archive Series. </p><p>&nbsp;</p><p>You can also support me by buying me a coffee :) <a target=\"_blank\" rel=\"noopener noreferrer ugc\" href=\"https://buymeacoffee.com/derlordi\">https://buymeacoffee.com/derlordi</a></p><p>&nbsp;</p><p>I used the Symbol for the book inlay also: <a target=\"_blank\" rel=\"noopener noreferrer ugc\" href=\"https://makerworld.com/en/models/999337\"><strong>Stormlight archive - The Way of Kings gold inlay</strong></a></p><p>&nbsp;</p><p><img class=\"image_resized\" style=\"width: 23.72%\" src=\"https://makerworld.bblmw.com/makerworld/model/DSM00000001000016/design/2025-01-16_98f307e678d7.jpg\"></p>",
   "summaryTranslated": "",
   "likeCount": 61,
-  "collectionCount": 207,
+  "collectionCount": 208,
   "shareCount": 0,
   "printCount": 93,
   "commentCount": 14,
@@ -41,7 +41,7 @@
     "uid": 3168829357,
     "name": "FigurenDaniel",
     "avatar": "https://makerworld.bblmw.com/makerworld/user/20260730/3168829357/6a5ece043d9aef67.jpeg",
-    "fanCount": 725,
+    "fanCount": 727,
     "followCount": 8,
     "isFollowed": false,
     "isBlacklist": false,
@@ -760,12 +760,18 @@
         "extensionModelFileList": [
           {
             "compressType": "low_compression_glb",
-            "modelFile": "https://makerworld.bblmw.com/makerworld/model/US6da248e4585c6b/203661722/instance/low_compression_glb/aea2c693-fe9d-498b-980f-2e118a8fe0c7.zip?at=1795922101&exp=1795925701&key=de0c5738857d8d6bbd2c189c9389426f&uid=3168829357&version=v1"
+            "modelFile": "https://makerworld.bblmw.com/makerworld/model/US6da248e4585c6b/203661722/instance/low_compression_glb/aea2c693-fe9d-498b-980f-2e118a8fe0c7.zip?at=1796315164&exp=1796318764&key=50d54de89ac53aaa2aa550769cc87835&uid=3168829357&version=v1"
           }
         ],
-        "autoArrangeInfo": null,
+        "autoArrangeInfo": [],
         "supportAutoArrange": false,
-        "supportShowModelTimeCompare": false
+        "supportShowModelTimeCompare": false,
+        "instanceType": "",
+        "bomsNeeded": false,
+        "boms": [],
+        "bomsOfFilaments": [],
+        "bomsOfMaterials": [],
+        "bomsOfOtherPartList": []
       },
       "prediction": 15785,
       "weight": 19,
@@ -773,7 +779,7 @@
         "uid": 3168829357,
         "name": "FigurenDaniel",
         "avatar": "https://makerworld.bblmw.com/makerworld/user/20260730/3168829357/6a5ece043d9aef67.jpeg",
-        "fanCount": 725,
+        "fanCount": 727,
         "followCount": 8,
         "isFollowed": false,
         "isBlacklist": false,
@@ -801,6 +807,7 @@
       ],
       "ratingScoreTotal": 40,
       "ratingCount": 8,
+      "rateingInfo": "{\"1\":0,\"2\":0,\"3\":0,\"4\":0,\"5\":8}",
       "score": 0.856091088091773,
       "publishTime": "2025-01-16T15:39:43Z",
       "downloadCount": 140,
@@ -818,13 +825,15 @@
       ],
       "lacInfo": {
         "machineName": "",
-        "processTypes": null,
-        "processModes": null,
-        "materialIds": null,
+        "processTypes": [],
+        "processModes": [],
+        "materialIds": [],
         "plates": [],
-        "customMaterials": []
+        "customMaterials": [],
+        "sceneJson": "",
+        "slicedTotalTime": 0
       },
-      "lacCustomInfo": { "otherTools": "", "compatibleDevicesSelected": null },
+      "lacCustomInfo": { "otherTools": "", "compatibleDevicesSelected": [] },
       "model2DInfo": {
         "processGroup": [],
         "processType": [],
@@ -965,12 +974,18 @@
         "extensionModelFileList": [
           {
             "compressType": "low_compression_glb",
-            "modelFile": "https://makerworld.bblmw.com/makerworld/model/US6da248e4585c6b/722640868/instance/low_compression_glb/56b7cb68-6eab-49ee-a9a0-fcfd64e4a573.zip?at=1795922101&exp=1795925701&key=0a95e68fa9680ae9559181334a32da41&uid=1800989677&version=v1"
+            "modelFile": "https://makerworld.bblmw.com/makerworld/model/US6da248e4585c6b/722640868/instance/low_compression_glb/56b7cb68-6eab-49ee-a9a0-fcfd64e4a573.zip?at=1796315164&exp=1796318764&key=a52a1993655f305586eea1bad1811855&uid=1800989677&version=v1"
           }
         ],
-        "autoArrangeInfo": null,
+        "autoArrangeInfo": [],
         "supportAutoArrange": false,
-        "supportShowModelTimeCompare": false
+        "supportShowModelTimeCompare": false,
+        "instanceType": "",
+        "bomsNeeded": false,
+        "boms": [],
+        "bomsOfFilaments": [],
+        "bomsOfMaterials": [],
+        "bomsOfOtherPartList": []
       },
       "prediction": 22234,
       "weight": 34,
@@ -1007,6 +1022,7 @@
       ],
       "ratingScoreTotal": 0,
       "ratingCount": 0,
+      "rateingInfo": "{\"1\":0,\"2\":0,\"3\":0,\"4\":0,\"5\":0}",
       "score": 0,
       "publishTime": "2026-04-20T17:04:08Z",
       "downloadCount": 4,
@@ -1030,13 +1046,15 @@
       ],
       "lacInfo": {
         "machineName": "",
-        "processTypes": null,
-        "processModes": null,
-        "materialIds": null,
+        "processTypes": [],
+        "processModes": [],
+        "materialIds": [],
         "plates": [],
-        "customMaterials": []
+        "customMaterials": [],
+        "sceneJson": "",
+        "slicedTotalTime": 0
       },
-      "lacCustomInfo": { "otherTools": "", "compatibleDevicesSelected": null },
+      "lacCustomInfo": { "otherTools": "", "compatibleDevicesSelected": [] },
       "model2DInfo": {
         "processGroup": [],
         "processType": [],
@@ -1048,7 +1066,7 @@
         "materials": [],
         "customMaterials": []
       },
-      "labelList": null
+      "labelList": []
     }
   ],
   "license": "Standard Digital File License",
@@ -1056,7 +1074,7 @@
   "nsfw": false,
   "originals": [],
   "createTime": "2025-01-16T15:39:42Z",
-  "updateTime": "2026-11-18T13:00:13Z",
+  "updateTime": "2026-11-30T04:53:37Z",
   "modelSource": 1,
   "designExtension": {
     "design_setting": {
@@ -1066,7 +1084,7 @@
         "noticeInstanceAuthor": false,
         "noticeDownloadUser": false,
         "content": "",
-        "images": null
+        "images": []
       },
       "makerLab": "",
       "makerLabVersion": ""
@@ -1103,7 +1121,7 @@
       {
         "thumbnailName": "bookmark.jpeg",
         "thumbnailSize": 7153,
-        "thumbnailUrl": "https://makerworld.bblmw.com/makerworld/model/US6da248e4585c6b/msfile/2025-01-16_392af319d57d1.stl.jpeg?at=1795922101&exp=1795925701&key=677cfe7a106f75da147cf10b949eae2c&uid=0&version=v1",
+        "thumbnailUrl": "https://makerworld.bblmw.com/makerworld/model/US6da248e4585c6b/msfile/2025-01-16_392af319d57d1.stl.jpeg?at=1796315164&exp=1796318764&key=fa87516bc0eea8f7dcdb8258b80a119d&uid=0&version=v1",
         "modelName": "bookmark.stl",
         "modelSize": 1734284,
         "modelUrl": "",
@@ -1130,7 +1148,7 @@
         "hasAssemblyPic": false
       }
     ],
-    "instances_order": null,
+    "instances_order": [],
     "boms_needed": false,
     "boms": [],
     "boms_of_filaments": [],
@@ -1143,18 +1161,24 @@
     "boms_links": [],
     "preset": {
       "type": "",
-      "filamentConfig": null,
-      "printerConfig": null,
-      "processConfig": null,
+      "filamentConfig": [],
+      "printerConfig": [],
+      "processConfig": [],
       "printerSettings": [],
-      "file": { "name": "", "size": 0, "url": "" }
+      "file": {
+        "name": "",
+        "size": 0,
+        "url": "",
+        "instanceId": 0,
+        "profileId": 0,
+        "f3MfId": "",
+        "profileId2d": "",
+        "isNew": false
+      }
     },
-    "bomsRegion": {
-      "name": "USA",
-      "icon": "https://makerworld.bblmw.com/makerworld/product/public/us.png",
-      "link": "https://us.store.bambulab.com/?skr=yes",
-      "countries": ["United States"]
-    }
+    "bomsRegion": { "name": "", "icon": "", "link": "", "countries": [] },
+    "packageVersionList": [],
+    "designPublishLabelList": []
   },
   "status": 1,
   "defaultInstanceId": 977265,
@@ -1175,8 +1199,9 @@
     "contestName": "",
     "contestStatus": 0,
     "comment": "",
+    "involvesIpRisk": false,
     "modelPrintIcon": null,
-    "allowedLicense": null
+    "allowedLicense": []
   },
   "categoryByMakerLab": "",
   "boostInfo": {
@@ -1188,11 +1213,20 @@
   },
   "preset": {
     "type": "",
-    "filamentConfig": null,
-    "printerConfig": null,
-    "processConfig": null,
+    "filamentConfig": [],
+    "printerConfig": [],
+    "processConfig": [],
     "printerSettings": [],
-    "file": { "name": "", "size": 0, "url": "" }
+    "file": {
+      "name": "",
+      "size": 0,
+      "url": "",
+      "instanceId": 0,
+      "profileId": 0,
+      "f3MfId": "",
+      "profileId2d": "",
+      "isNew": false
+    }
   },
   "coverLandscape": "",
   "coverPortrait": "https://makerworld.bblmw.com/makerworld/model/US6da248e4585c6b/design/2025-01-16_f109f836728b8.jpg",
@@ -1214,17 +1248,17 @@
       "checkSum0": "",
       "isPushrod": false
     },
-    "controlConfig": null,
-    "motionConfig": null,
-    "microPython": null,
+    "controlConfig": [],
+    "motionConfig": [],
+    "microPython": [],
     "microPythonType": "",
     "isOfficialController": false,
     "controllerCover": { "isRealLifePhoto": 0, "isCompression": 0 },
-    "switchCovers": null,
+    "switchCovers": [],
     "cyberBrickFramework": "",
     "firmwareVersion": "",
     "creationProtection": "",
-    "originMicroPython": null,
+    "originMicroPython": [],
     "updateVersionTips": ""
   },
   "cyberBrickNeeded": false,
@@ -1247,5 +1281,7 @@
   "licenseDescriptionInfo": {
     "title": "This user content is licensed under a Standard Digital File License.",
     "content": "You shall not share, sub-license, sell, rent, host, transfer, or distribute in any way the digital or 3D printed versions of this object, nor any other derivative work of this object in its digital or physical format (including - but not limited to - remixes of this object, and hosting on other digital platforms). The objects may not be used without permission in any way whatsoever in which you charge money, or collect fees."
-  }
+  },
+  "packageRateingSortSupportCount": 10,
+  "instanceRateingSortSupportCount": 10
 }

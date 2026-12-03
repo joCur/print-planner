@@ -84,7 +84,7 @@
         "noticeInstanceAuthor": false,
         "noticeDownloadUser": false,
         "content": "",
-        "images": null
+        "images": []
       },
       "makerLab": "",
       "makerLabVersion": ""
@@ -99,7 +99,7 @@
       {
         "thumbnailName": "SpringBonnieJaw.jpeg",
         "thumbnailSize": 11550,
-        "thumbnailUrl": "https://makerworld.bblmw.com/makerworld/model/US4584c4c0af3ef7/msfile/2025-01-16_fbbf835a231eb.stl.jpeg?at=1795922099&exp=1795925699&key=338b34c98ce2fd6ba6adb787c0482976&uid=0&version=v1",
+        "thumbnailUrl": "https://makerworld.bblmw.com/makerworld/model/US4584c4c0af3ef7/msfile/2025-01-16_fbbf835a231eb.stl.jpeg?at=1796315164&exp=1796318764&key=2880b6d5e9a147a4f7542f4d0fab27e1&uid=0&version=v1",
         "modelName": "SpringBonnieJaw.stl",
         "modelSize": 2665684,
         "modelUrl": "",
@@ -128,7 +128,7 @@
       {
         "thumbnailName": "SpringBonnieHead.jpeg",
         "thumbnailSize": 13193,
-        "thumbnailUrl": "https://makerworld.bblmw.com/makerworld/model/US4584c4c0af3ef7/msfile/2025-01-16_8b55ed8b23e82.stl.jpeg?at=1795922099&exp=1795925699&key=067f4096ddb36e786e4fc83f39f8d5b6&uid=0&version=v1",
+        "thumbnailUrl": "https://makerworld.bblmw.com/makerworld/model/US4584c4c0af3ef7/msfile/2025-01-16_8b55ed8b23e82.stl.jpeg?at=1796315164&exp=1796318764&key=22b1aec8d09e131d7820940c07aba869&uid=0&version=v1",
         "modelName": "SpringBonnieHead.stl",
         "modelSize": 4217284,
         "modelUrl": "",
@@ -155,7 +155,7 @@
         "hasAssemblyPic": false
       }
     ],
-    "instances_order": null,
+    "instances_order": [],
     "boms_needed": false,
     "boms": [],
     "boms_of_filaments": [],
@@ -168,18 +168,24 @@
     "boms_links": [],
     "preset": {
       "type": "",
-      "filamentConfig": null,
-      "printerConfig": null,
-      "processConfig": null,
+      "filamentConfig": [],
+      "printerConfig": [],
+      "processConfig": [],
       "printerSettings": [],
-      "file": { "name": "", "size": 0, "url": "" }
+      "file": {
+        "name": "",
+        "size": 0,
+        "url": "",
+        "instanceId": 0,
+        "profileId": 0,
+        "f3MfId": "",
+        "profileId2d": "",
+        "isNew": false
+      }
     },
-    "bomsRegion": {
-      "name": "USA",
-      "icon": "https://makerworld.bblmw.com/makerworld/product/public/us.png",
-      "link": "https://us.store.bambulab.com/?skr=yes",
-      "countries": ["United States"]
-    }
+    "bomsRegion": { "name": "", "icon": "", "link": "", "countries": [] },
+    "packageVersionList": [],
+    "designPublishLabelList": []
   },
   "status": 1,
   "defaultInstanceId": 977261,
@@ -200,8 +206,9 @@
     "contestName": "",
     "contestStatus": 0,
     "comment": "",
+    "involvesIpRisk": false,
     "modelPrintIcon": null,
-    "allowedLicense": null
+    "allowedLicense": []
   },
   "categoryByMakerLab": "",
   "boostInfo": {
@@ -213,11 +220,20 @@
   },
   "preset": {
     "type": "",
-    "filamentConfig": null,
-    "printerConfig": null,
-    "processConfig": null,
+    "filamentConfig": [],
+    "printerConfig": [],
+    "processConfig": [],
     "printerSettings": [],
-    "file": { "name": "", "size": 0, "url": "" }
+    "file": {
+      "name": "",
+      "size": 0,
+      "url": "",
+      "instanceId": 0,
+      "profileId": 0,
+      "f3MfId": "",
+      "profileId2d": "",
+      "isNew": false
+    }
   },
   "coverLandscape": "",
   "coverPortrait": "",
@@ -239,17 +255,17 @@
       "checkSum0": "",
       "isPushrod": false
     },
-    "controlConfig": null,
-    "motionConfig": null,
-    "microPython": null,
+    "controlConfig": [],
+    "motionConfig": [],
+    "microPython": [],
     "microPythonType": "",
     "isOfficialController": false,
     "controllerCover": { "isRealLifePhoto": 0, "isCompression": 0 },
-    "switchCovers": null,
+    "switchCovers": [],
     "cyberBrickFramework": "",
     "firmwareVersion": "",
     "creationProtection": "",
-    "originMicroPython": null,
+    "originMicroPython": [],
     "updateVersionTips": ""
   },
   "cyberBrickNeeded": false,
@@ -269,5 +285,7 @@
   "abTestVariations": { "bomPositionAndPrice": 0 },
   "relateDesignDetail": null,
   "relateDesignInfo": null,
-  "licenseDescriptionInfo": { "title": "", "content": "" }
+  "licenseDescriptionInfo": { "title": "", "content": "" },
+  "packageRateingSortSupportCount": 10,
+  "instanceRateingSortSupportCount": 10
 }
