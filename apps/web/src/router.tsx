@@ -10,6 +10,8 @@ import { AddProjectPage } from "./add-project-page.tsx";
 import { AppShell } from "./app-shell.tsx";
 import { passwordResetQuery, registrationQuery, sessionQuery } from "./auth-client.ts";
 import { AuthPage } from "./auth-page.tsx";
+import { CollectionPage } from "./collection-page.tsx";
+import { collectionsQuery } from "./collections-client.ts";
 import { EditProjectPage } from "./edit-project-page.tsx";
 import { applyLanguage } from "./i18n.ts";
 import { IdeasPage } from "./ideas-page.tsx";
@@ -150,8 +152,24 @@ const indexRoute = createRoute({
 const ideasRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/ideas",
-  loader: ({ context }) => context.queryClient.ensureQueryData(ideasQuery),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(ideasQuery),
+      context.queryClient.ensureQueryData(collectionsQuery),
+    ]),
   component: IdeasPage,
+});
+
+// A collection that is not there, deleted or someone else's, shows as not found on its own page.
+const collectionRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/ideas/collections/$collectionId",
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(ideasQuery),
+      context.queryClient.ensureQueryData(collectionsQuery),
+    ]),
+  component: CollectionPage,
 });
 
 const queueRoute = createRoute({
@@ -239,6 +257,7 @@ const routeTree = rootRoute.addChildren([
   appRoute.addChildren([
     indexRoute,
     ideasRoute,
+    collectionRoute,
     queueRoute,
     printedRoute,
     addProjectRoute,

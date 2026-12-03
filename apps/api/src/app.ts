@@ -9,6 +9,7 @@ import type { ModelSource } from "@print-planner/importers";
 import type { Storage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { createAuth } from "./auth.ts";
+import { createCollectionRoutes } from "./collections.ts";
 import { createDownloadLinks } from "./download-links.ts";
 import { createDownloadRoutes } from "./downloads.ts";
 import { createImportRoutes } from "./imports.ts";
@@ -67,6 +68,7 @@ export function createApp({
       .route("/projects", createProjectRoutes(db, storage, uploadMaxBytes, downloadLinks))
       .route("/imports", createImportRoutes(db, modelSource, storage, now))
       .route("/ideas", createIdeaRoutes(db))
+      .route("/collections", createCollectionRoutes(db))
       .route("/queue", createQueueRoutes(db))
       .route("/jobs", createJobRoutes(db))
       .route("/printed", createPrintedRoutes(db))

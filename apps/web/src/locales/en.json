@@ -79,6 +79,69 @@
       "empty": "Finished jobs are listed here, newest first."
     }
   },
+  "collections": {
+    "title": "Collections",
+    "loose": "Not in a collection",
+    "new": "New collection",
+    "count_one": "{{count}} idea",
+    "count_other": "{{count}} ideas",
+    "menu": "Actions for {{name}}",
+    "failed": "That did not work. Please try again.",
+    "name": {
+      "label": "Name",
+      "placeholder": "e.g. Figures to paint",
+      "missing": "Give the collection a name.",
+      "taken": "You already have a collection with this name."
+    },
+    "create": {
+      "description": "Ideas in a collection no longer show in the general list of ideas.",
+      "confirm": "Create collection"
+    },
+    "rename": {
+      "open": "Rename",
+      "title": "Rename collection",
+      "description": "The new name shows everywhere.",
+      "confirm": "Rename"
+    },
+    "delete": {
+      "open": "Delete collection",
+      "title": "Delete collection?",
+      "description_zero": "“{{name}}” is deleted. It holds no ideas.",
+      "description_one": "“{{name}}” is deleted. Its idea goes back to Ideas and is kept.",
+      "description_other": "“{{name}}” is deleted. Its {{count}} ideas go back to Ideas and are kept.",
+      "cancel": "Keep it",
+      "confirm": "Delete",
+      "failed": "The collection could not be deleted. Please try again."
+    },
+    "move": {
+      "open": "Move to collection",
+      "title": "Move to collection",
+      "none": "Take out of the collection",
+      "newLabel": "New collection",
+      "createAndMove": "Create and move",
+      "moved": "Moved to “{{name}}”",
+      "takenOut": "Taken out of “{{name}}”"
+    },
+    "add": {
+      "open": "Add ideas",
+      "title": "Add ideas",
+      "description": "to “{{name}}”",
+      "none": "There are no ideas outside a collection.",
+      "confirm_zero": "Add ideas",
+      "confirm_one": "Add {{count}} idea",
+      "confirm_other": "Add {{count}} ideas",
+      "added_one": "Added {{count}} idea to “{{name}}”",
+      "added_other": "Added {{count}} ideas to “{{name}}”"
+    },
+    "empty": {
+      "title": "No ideas in this collection yet",
+      "text": "Bring ideas over from the general list, or move one here from its menu."
+    },
+    "notFound": {
+      "title": "This collection is not here",
+      "text": "It may have been deleted, or the link is wrong."
+    }
+  },
   "projectForm": {
     "addTitle": "Add project",
     "editTitle": "Edit project",
@@ -170,7 +233,8 @@
     "back": {
       "ideas": "Back to Ideas",
       "queue": "Back to the queue",
-      "printed": "Back to Printed"
+      "printed": "Back to Printed",
+      "collection": "Back to “{{name}}”"
     },
     "chips": {
       "waiting": "{{count}}× in the queue",

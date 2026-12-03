@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { collectionSchema } from "./collections.ts";
 
 export const projectSources = ["makerworld", "manual"] as const;
 export const estimateOrigins = ["makerworld", "threemf", "manual"] as const;
@@ -79,6 +80,9 @@ export const projectSchema = z.object({
       size: z.number().int().nonnegative(),
     })
     .nullable(),
+  // The collection the project is kept in. Queued and printed projects keep theirs, so a project
+  // that becomes an idea again is back in it.
+  collection: collectionSchema.nullable(),
   createdAt: z.iso.datetime(),
 });
 
