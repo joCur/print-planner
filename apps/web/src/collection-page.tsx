@@ -18,7 +18,7 @@ import { ideasQuery } from "./projects-client.ts";
 const collectionRoute = getRouteApi("/app/ideas/collections/$collectionId");
 
 const pageClass =
-  "w-full max-w-[920px] px-4 pt-2 pb-[150px] lg:max-w-[1180px] lg:px-10 lg:pt-9 lg:pb-16";
+  "w-full max-w-[920px] px-4 pt-2 pb-[150px] lg:mx-auto lg:max-w-(--pp-page-width) lg:px-10 lg:pt-9 lg:pb-16";
 
 // The header rises first, the list or empty state a moment later.
 const contentDelay = { "--delay": 90 } as CSSProperties;

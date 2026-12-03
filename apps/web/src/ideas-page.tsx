@@ -190,9 +190,10 @@ function IdeaCard({
   );
 }
 
-// Ideas and collections share one grid, so their cards line up.
+// Ideas and collections share one grid, so their cards line up. At most five columns: on wider
+// screens the cards grow instead of more joining the row.
 export const ideaGridClass =
-  "m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] min-[560px]:gap-4";
+  "m-0 grid list-none gap-2.5 p-0 min-[560px]:grid-cols-[repeat(auto-fill,minmax(max(220px,calc((100%_-_4*1rem)/5)),1fr))] min-[560px]:gap-4";
 
 export function IdeaList({
   projects,

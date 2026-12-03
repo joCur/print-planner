@@ -179,7 +179,7 @@ export function SettingsPage() {
     settings.language ?? languageChoices.find((c) => c.value === i18n.language)?.value;
 
   return (
-    <main className="w-full max-w-[920px] px-4 lg:max-w-[1180px] pt-2 pb-[150px] lg:px-10 lg:pt-9 lg:pb-16">
+    <main className="w-full max-w-[920px] px-4 lg:mx-auto lg:max-w-(--pp-page-width) pt-2 pb-[150px] lg:px-10 lg:pt-9 lg:pb-16">
       <h1 className="m-0 mb-[22px] font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em] motion-safe:animate-rise lg:text-[42px]">
         {t("settings.title")}
       </h1>

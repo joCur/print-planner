@@ -47,6 +47,9 @@
   --pp-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   /* How much of the bottom of the screen the phone tab bar covers; the app frame sets it. */
   --pp-tab-bar-space: 0px;
+  /* The widest a page gets beside the desktop sidebar, where it stands in the middle: room for five
+     idea cards, and on wider screens 72% of the space, so the gap to the sidebar grows slowly. */
+  --pp-page-width: max(1460px, 72%);
 
   --background: var(--pp-bg);
   --foreground: var(--pp-ink);

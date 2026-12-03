@@ -77,6 +77,65 @@ test("the desktop sidebar stays in place while the content scrolls", async ({ pa
   expect(await top()).toBe(before);
 });
 
+test("on a wide screen the content stands in the middle beside the sidebar, at most five ideas wide", async ({
+  page,
+}) => {
+  await signUp(page);
+  // One more idea than the most columns allowed, so an extra column would show.
+  for (const index of [1, 2, 3, 4, 5, 6]) {
+    const idea = await page.request.post("/api/projects", { data: { title: `Idea ${index}` } });
+    expect(idea.status()).toBe(201);
+  }
+
+  const contentWidths: number[] = [];
+  for (const screen of [
+    { name: "16:9", width: 1920, height: 1080 },
+    { name: "21:9", width: 3440, height: 1440 },
+  ]) {
+    await page.setViewportSize({ width: screen.width, height: screen.height });
+    await page.goto("/ideas");
+    await expect(page.getByTestId("idea-card")).toHaveCount(6);
+
+    const sidebar = await page.getByRole("complementary").boundingBox();
+    const content = await page.getByRole("main").boundingBox();
+    if (sidebar === null || content === null) {
+      throw new Error("The sidebar or the content has no size");
+    }
+    expect(sidebar.x, screen.name).toBe(0);
+    const freeLeft = content.x - (sidebar.x + sidebar.width);
+    const freeRight = screen.width - (content.x + content.width);
+    expect(freeLeft, screen.name).toBeGreaterThan(0);
+    expect(Math.abs(freeLeft - freeRight), screen.name).toBeLessThanOrEqual(1);
+    contentWidths.push(content.width);
+
+    const cardStarts = await Promise.all(
+      (await page.getByTestId("idea-card").all()).map(
+        async (card) => (await card.boundingBox())?.x,
+      ),
+    );
+    expect(new Set(cardStarts).size, screen.name).toBe(5);
+  }
+  // The wider screen gets wider content, so the gap to the sidebar does not take all the room.
+  expect(contentWidths[1]).toBeGreaterThan(contentWidths[0] ?? 0);
+});
+
+test("on an ultrawide screen the project form keeps to a readable width below the title", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 3440, height: 1440 });
+  await signUp(page);
+  await page.goto("/add");
+  await page.getByTestId("add-mode-manual").click();
+
+  const title = await page.getByRole("heading", { level: 1 }).boundingBox();
+  const form = await page.getByTestId("project-form").boundingBox();
+  if (title === null || form === null) {
+    throw new Error("The title or the form has no size");
+  }
+  expect(form.width).toBeLessThanOrEqual(1100);
+  expect(form.x).toBe(title.x);
+});
+
 test("on a wide screen the queue is one table whose rows line up", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await signUp(page);

@@ -29,7 +29,7 @@ export function AreaPage({
 
   return (
     <main
-      className="w-full max-w-[920px] px-4 lg:max-w-[1180px] pt-2 pb-[150px] lg:px-10 lg:pt-9 lg:pb-16"
+      className="w-full max-w-[920px] px-4 lg:mx-auto lg:max-w-(--pp-page-width) pt-2 pb-[150px] lg:px-10 lg:pt-9 lg:pb-16"
       data-area={area}
     >
       <div className="mb-[22px] flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
