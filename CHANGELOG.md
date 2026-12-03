@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.6.0](https://github.com/joCur/print-planner/compare/v1.5.1...v1.6.0) (2026-12-03)
+
+
+### Features
+
+* group ideas into named collections ([#105](https://github.com/joCur/print-planner/issues/105)) ([f082462](https://github.com/joCur/print-planner/commit/f082462cea20c18a8f87d80727001c45cb2a661e)), closes [#102](https://github.com/joCur/print-planner/issues/102)
+* keep the project 3MF for Bambu Studio and read a sliced 3MF without storing it ([#107](https://github.com/joCur/print-planner/issues/107)) ([14a9cda](https://github.com/joCur/print-planner/commit/14a9cda732c5a8eeccad98b496fbf7328d721f99))
+* **web:** add several projects in a row without leaving the add page ([#103](https://github.com/joCur/print-planner/issues/103)) ([6686988](https://github.com/joCur/print-planner/commit/6686988d57f3298eb52a83ba200a2d423dc49424))
+* **web:** centre the page content beside the desktop sidebar on wide screens ([#101](https://github.com/joCur/print-planner/issues/101)) ([760aaa5](https://github.com/joCur/print-planner/commit/760aaa52454d0ff520e93ce54bc9be73b3c39ec3)), closes [#100](https://github.com/joCur/print-planner/issues/100)
+* **web:** filter ideas by print time and sort them ([#110](https://github.com/joCur/print-planner/issues/110)) ([1de9de7](https://github.com/joCur/print-planner/commit/1de9de7c79a6d5b3916260a2cb70948d37b951d7))
+
 ## [1.5.1](https://github.com/joCur/print-planner/compare/v1.5.0...v1.5.1) (2026-12-01)
 
 
