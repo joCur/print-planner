@@ -139,13 +139,13 @@ describe("attaching a 3MF", () => {
     { kind: "manual", create: manualProject },
     { kind: "imported", create: importedProject },
   ])(
-    "with slice data replaces the plates, filaments and totals of a $kind project",
+    "with slice data replaces the plates, filaments and totals of a $kind project without keeping the file",
     async ({ create }) => {
       const cookie = await signedInUser();
       const id = await create(cookie);
-      const bytes = sampleFile("slicedMultiPlate");
+      const before = await storedFiles();
 
-      const response = await attach(cookie, id, bytes, "cubes.gcode.3mf");
+      const response = await attach(cookie, id, sampleFile("slicedMultiPlate"), "cubes.gcode.3mf");
 
       expect(response.status).toBe(200);
       expect(threemfAttachmentSchema.parse(await response.json()).sliced).toBe(true);
@@ -162,8 +162,10 @@ describe("attaching a 3MF", () => {
         ],
         totalMinutes: 137,
         estimateOrigin: "threemf",
-        threemf: { name: "cubes.gcode.3mf", size: bytes.byteLength },
+        threemf: null,
       });
+      expect((await download(cookie, id)).status).toBe(404);
+      expect(await filesAddedSince(before)).toEqual([]);
     },
   );
 
@@ -229,16 +231,19 @@ describe("attaching a 3MF", () => {
     expect(await filesAddedSince(storedBefore)).toEqual([]);
   });
 
-  it("replaces the file attached before and deletes it from storage", async () => {
+  it("without slice data replaces the file attached before and deletes it from storage", async () => {
     const cookie = await signedInUser();
     const id = await manualProject(cookie);
     const before = await storedFiles();
     await attached(cookie, id, "unslicedProject");
 
-    const replaced = await attached(cookie, id, "slicedSinglePlate");
+    const replaced = await attach(cookie, id, sampleFile("unslicedProject"), "cube v2.3mf");
 
-    expect(replaced.project.threemf?.size).toBe(sampleFile("slicedSinglePlate").byteLength);
-    expect((await download(cookie, id)).bytes).toEqual(sampleFile("slicedSinglePlate"));
+    expect(replaced.status).toBe(200);
+    expect(threemfAttachmentSchema.parse(await replaced.json()).project.threemf?.name).toBe(
+      "cube v2.3mf",
+    );
+    expect((await download(cookie, id)).disposition).toContain("cube%20v2.3mf");
     expect(await filesAddedSince(before)).toHaveLength(1);
   });
 });
@@ -247,30 +252,32 @@ describe("the 3MF of a project", () => {
   it("downloads for its owner under the name it was uploaded with", async () => {
     const cookie = await signedInUser();
     const id = await manualProject(cookie);
-    const bytes = sampleFile("slicedSinglePlate");
-    expect((await attach(cookie, id, bytes, "Würfel 20 mm.gcode.3mf")).status).toBe(200);
+    const bytes = sampleFile("unslicedProject");
+    expect((await attach(cookie, id, bytes, "Würfel 20 mm.3mf")).status).toBe(200);
 
     const downloaded = await download(cookie, id);
 
     expect(downloaded.status).toBe(200);
     expect(downloaded.bytes).toEqual(bytes);
     expect(downloaded.disposition).toContain("attachment");
-    expect(downloaded.disposition).toContain("filename*=UTF-8''W%C3%BCrfel%2020%20mm.gcode.3mf");
+    expect(downloaded.disposition).toContain("filename*=UTF-8''W%C3%BCrfel%2020%20mm.3mf");
   });
 
   it("of another user can be neither downloaded nor replaced", async () => {
     const owner = await signedInUser();
     const stranger = await signedInUser();
     const id = await manualProject(owner);
-    await attached(owner, id, "slicedSinglePlate");
+    await attached(owner, id, "unslicedProject");
     const before = await project(owner, id);
     const storedBefore = await storedFiles();
 
     const downloaded = await download(stranger, id);
-    const replaced = await attach(stranger, id, sampleFile("slicedMultiPlate"));
+    const replaced = await attach(stranger, id, sampleFile("unslicedProject"), "other.3mf");
+    const read = await attach(stranger, id, sampleFile("slicedMultiPlate"));
 
     expect(downloaded.status).toBe(404);
     expect(replaced.status).toBe(404);
+    expect(read.status).toBe(404);
     expect(await project(owner, id)).toEqual(before);
     expect(await filesAddedSince(storedBefore)).toEqual([]);
   });
@@ -279,7 +286,7 @@ describe("the 3MF of a project", () => {
     const cookie = await signedInUser();
     const id = await manualProject(cookie);
     const before = await storedFiles();
-    await attached(cookie, id, "slicedSinglePlate");
+    await attached(cookie, id, "unslicedProject");
 
     const deleted = await app.request(`/api/projects/${id}`, {
       method: "DELETE",
@@ -334,19 +341,33 @@ describe("a link for Bambu Studio", () => {
 
   it("downloads exactly the attached file without a session until just before it expires", async () => {
     clock = Date.now();
-    const { path } = await linkedProject("slicedSinglePlate", "Würfel 20 mm.gcode.3mf");
+    const { path } = await linkedProject("unslicedProject", "Würfel 20 mm.3mf");
 
     clock += lifetime - 1000;
     const downloaded = await fetchWithoutSession(path);
 
     expect(downloaded.status).toBe(200);
-    expect(downloaded.bytes).toEqual(sampleFile("slicedSinglePlate"));
-    expect(downloaded.disposition).toContain("filename*=UTF-8''W%C3%BCrfel%2020%20mm.gcode.3mf");
+    expect(downloaded.bytes).toEqual(sampleFile("unslicedProject"));
+    expect(downloaded.disposition).toContain("filename*=UTF-8''W%C3%BCrfel%2020%20mm.3mf");
+  });
+
+  it("and the download keep the file attached before when a sliced file is read", async () => {
+    clock = Date.now();
+    const { cookie, id } = await linkedProject("unslicedProject", "cube.3mf");
+
+    expect((await attach(cookie, id, sampleFile("slicedSinglePlate"))).status).toBe(200);
+    const { path } = await linkTo(cookie, id);
+    if (path === undefined) {
+      throw new Error("The project's 3MF has no link after a sliced file was read");
+    }
+
+    expect((await fetchWithoutSession(path)).bytes).toEqual(sampleFile("unslicedProject"));
+    expect((await download(cookie, id)).bytes).toEqual(sampleFile("unslicedProject"));
   });
 
   it("is refused once it has expired", async () => {
     clock = Date.now();
-    const { path } = await linkedProject("slicedSinglePlate", "cube.gcode.3mf");
+    const { path } = await linkedProject("unslicedProject", "cube.3mf");
 
     clock += lifetime;
 
@@ -366,7 +387,7 @@ describe("a link for Bambu Studio", () => {
     },
   ])("is refused when altered $name", async ({ alter }) => {
     clock = Date.now();
-    const { path } = await linkedProject("slicedSinglePlate", "cube.gcode.3mf");
+    const { path } = await linkedProject("unslicedProject", "cube.3mf");
     const other = await linkedProject("unslicedProject", "other.3mf");
     const altered = alter(path, other.path);
     expect(altered).not.toBe(path);
@@ -379,7 +400,7 @@ describe("a link for Bambu Studio", () => {
 
   it("is not handed out for the project of another user", async () => {
     clock = Date.now();
-    const { id } = await linkedProject("slicedSinglePlate", "cube.gcode.3mf");
+    const { id } = await linkedProject("unslicedProject", "cube.3mf");
     const stranger = await signedInUser();
 
     expect((await linkTo(stranger, id)).status).toBe(404);

@@ -279,17 +279,17 @@
   },
   "threemf": {
     "title": "3MF-Datei",
-    "formHint": "Eine aus Bambu Studio exportierte geslicte Datei (.gcode.3mf) bringt ihre Druckzeiten und ihren Filamentverbrauch mit. Sie ersetzen dann die Platten und Filamente unten.",
+    "formHint": "Eine Projektdatei (.3mf) wird gespeichert und öffnet sich in Bambu Studio. Eine aus Bambu Studio exportierte geslicte Datei (.gcode.3mf) bringt nur ihre Druckzeiten und ihren Filamentverbrauch mit. Sie ersetzen die Platten und Filamente unten, die Datei selbst wird nicht gespeichert.",
     "drop": "Zieh eine 3MF hierher oder wähl eine aus, bis {{size}}.",
-    "none": "Noch keine 3MF angehängt. Eine aus Bambu Studio exportierte geslicte Datei (.gcode.3mf) ersetzt die Schätzung durch ihre Druckzeiten und ihren Filamentverbrauch.",
+    "none": "Noch keine Projektdatei angehängt. Eine Projektdatei (.3mf) wird gespeichert und öffnet sich in Bambu Studio. Eine aus Bambu Studio exportierte geslicte Datei (.gcode.3mf) bringt nur ihre Druckzeiten und ihren Filamentverbrauch mit und wird nicht gespeichert.",
     "choose": "3MF auswählen",
     "attach": "3MF anhängen",
     "replace": "Ersetzen",
     "remove": "Entfernen",
     "download": "Herunterladen",
     "uploading": "Wird hochgeladen …",
-    "sliced": "Die Platten und Filamente kommen jetzt aus dieser Datei.",
-    "unsliced": "Diese Datei enthält keine Slicing-Daten, deshalb bleibt die Schätzung, wie sie war. Für Druckzeiten exportier die geslicte Datei aus Bambu Studio (.gcode.3mf) und häng diese an.",
+    "sliced": "Die Platten und Filamente kommen jetzt aus dieser geslicten Datei. Sie wird nicht gespeichert, weil Bambu Studio eine geslicte Datei ohne ihr Modell öffnet.",
+    "unsliced": "Bambu Studio öffnet jetzt diese Datei. Sie enthält keine Slicing-Daten, deshalb bleibt die Schätzung, wie sie war. Für deine eigenen Druckzeiten häng zusätzlich die geslicte Datei (.gcode.3mf) hier an.",
     "errors": {
       "tooLarge": "Die Datei ist größer als {{size}}. Wähl eine kleinere.",
       "notThreemf": "Diese Datei ist keine 3MF.",
@@ -298,6 +298,7 @@
       "failed": "Die Datei konnte nicht angehängt werden. Bitte versuch es noch einmal."
     },
     "toast": {
+      "sliced": "Die Platten und Filamente kommen aus der geslicten Datei. Sie wird nicht gespeichert; häng die Projektdatei auf der Projektseite an, um sie in Bambu Studio zu öffnen.",
       "unsliced": "Die 3MF enthält keine Slicing-Daten, deine eingetragenen Platten und Filamente bleiben."
     }
   },

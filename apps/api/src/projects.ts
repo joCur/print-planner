@@ -294,9 +294,11 @@ export function createProjectRoutes(
         }
         return c.json<ThreemfLink, 200>({ path: downloadLinks.create(owned.threemfFileId) }, 200);
       })
-      // Attaching replaces the file the project had. A file with slice data replaces the plates
-      // and filaments too; one without is kept all the same and leaves the estimates as they were.
-      // The file is stored before its row is written, and removed again if the row cannot be.
+      // A file with slice data is a sliced file exported from Bambu Studio, which leaves the model
+      // out of it and opens it only as a preview. Its plates and filaments replace the project's,
+      // but the file is not kept and the project keeps the 3MF it had. A file without slice data
+      // becomes the 3MF that Bambu Studio opens, replaces the one before and leaves the estimates as
+      // they were; it is stored before its row is written, and removed again if the row cannot be.
       .put("/:id/threemf", uploadLimit, threemfRequest, async (c) => {
         const id = projectId.safeParse(c.req.param("id"));
         if (!id.success) {
@@ -315,60 +317,71 @@ export function createProjectRoutes(
             refusalStatus[reading.reason],
           );
         }
-        const fileId = crypto.randomUUID();
-        const key = fileKey(userId, fileId);
-        await storage.put(key, bytes);
-        let target: ThreemfTarget;
-        try {
-          target = await db.transaction(async (tx) => {
-            // Locked, so two attachments at once cannot both replace the file that was there.
+        if (reading.kind === "sliced") {
+          const found = await db.transaction(async (tx) => {
             const [row] = await tx
-              .select({ threemfFileId: project.threemfFileId })
-              .from(project)
-              .where(and(eq(project.id, id.data), eq(project.userId, userId)))
-              .for("update");
-            if (!row) {
-              return { found: false };
-            }
-            await tx.insert(file).values({
-              id: fileId,
-              userId,
-              name: upload.name,
-              size: bytes.byteLength,
-              mediaType: threemfMediaType,
-            });
-            await tx
               .update(project)
-              .set({ threemfFileId: fileId, updatedAt: new Date() })
-              .where(eq(project.id, id.data));
-            if (reading.kind === "sliced") {
+              .set({ estimateOrigin: "threemf", updatedAt: new Date() })
+              .where(and(eq(project.id, id.data), eq(project.userId, userId)))
+              .returning({ id: project.id });
+            if (!row) {
+              return false;
+            }
+            await tx.delete(plate).where(eq(plate.projectId, row.id));
+            await tx.delete(filament).where(eq(filament.projectId, row.id));
+            await insertPlatesAndFilaments(tx, row.id, reading);
+            return true;
+          });
+          if (!found) {
+            return c.body(null, 404);
+          }
+        } else {
+          const fileId = crypto.randomUUID();
+          const key = fileKey(userId, fileId);
+          await storage.put(key, bytes);
+          let target: ThreemfTarget;
+          try {
+            target = await db.transaction(async (tx) => {
+              // Locked, so two attachments at once cannot both replace the file that was there.
+              const [row] = await tx
+                .select({ threemfFileId: project.threemfFileId })
+                .from(project)
+                .where(and(eq(project.id, id.data), eq(project.userId, userId)))
+                .for("update");
+              if (!row) {
+                return { found: false };
+              }
+              await tx.insert(file).values({
+                id: fileId,
+                userId,
+                name: upload.name,
+                size: bytes.byteLength,
+                mediaType: threemfMediaType,
+              });
               await tx
                 .update(project)
-                .set({ estimateOrigin: "threemf" })
+                .set({ threemfFileId: fileId, updatedAt: new Date() })
                 .where(eq(project.id, id.data));
-              await tx.delete(plate).where(eq(plate.projectId, id.data));
-              await tx.delete(filament).where(eq(filament.projectId, id.data));
-              await insertPlatesAndFilaments(tx, id.data, reading);
-            }
-            if (row.threemfFileId) {
-              await tx.delete(file).where(eq(file.id, row.threemfFileId));
-            }
-            return { found: true, replacedFileId: row.threemfFileId };
-          });
-        } catch (error) {
-          await storage.delete(key);
-          throw error;
-        }
-        if (!target.found) {
-          await storage.delete(key);
-          return c.body(null, 404);
-        }
-        if (target.replacedFileId) {
-          await storage.delete(fileKey(userId, target.replacedFileId));
+              if (row.threemfFileId) {
+                await tx.delete(file).where(eq(file.id, row.threemfFileId));
+              }
+              return { found: true, replacedFileId: row.threemfFileId };
+            });
+          } catch (error) {
+            await storage.delete(key);
+            throw error;
+          }
+          if (!target.found) {
+            await storage.delete(key);
+            return c.body(null, 404);
+          }
+          if (target.replacedFileId) {
+            await storage.delete(fileKey(userId, target.replacedFileId));
+          }
         }
         const [row] = await findProjects(db, userId, { id: id.data });
         if (!row) {
-          throw new Error(`Project ${id.data} vanished right after its 3MF was stored`);
+          throw new Error(`Project ${id.data} vanished right after its 3MF was read`);
         }
         return c.json<ThreemfAttachment, 200>(
           { project: toProject(row), sliced: reading.kind === "sliced" },

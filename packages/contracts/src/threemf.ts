@@ -16,9 +16,10 @@ export interface ThreemfError {
   error: ThreemfRefusal | "too_large";
 }
 
-// A file without slice data is attached all the same; the project then keeps its estimates.
 export const threemfAttachmentSchema = z.object({
   project: projectSchema,
+  // A file with slice data replaced the project's estimates and was not kept. A file without was
+  // kept as the project's 3MF, and the estimates stayed as they were.
   sliced: z.boolean(),
 });
 

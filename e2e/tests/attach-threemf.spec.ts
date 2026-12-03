@@ -33,7 +33,7 @@ const stl = {
 // Just inside the card's rounded top left corner, away from its title and its buttons.
 const cardCorner = { position: { x: 14, y: 14 } };
 
-test("a 3MF attached on a project's page replaces the estimate only when it holds slice data, and downloads", async ({
+test("a 3MF attached on a project's page is kept without slice data, replaces the estimate without being kept with slice data, and the kept one downloads", async ({
   page,
 }) => {
   await signUp(page);
@@ -57,17 +57,17 @@ test("a 3MF attached on a project's page replaces the estimate only when it hold
 
   await input.setInputFiles(sampleFilePath("slicedMultiPlate"));
   await expect(section.getByTestId("threemf-status")).toHaveAttribute("data-sliced", "true");
-  await expect(section.getByTestId("threemf-file-name")).toHaveText("sliced-multi-plate.gcode.3mf");
   await expect(total).toHaveAttribute("data-total-minutes", "137");
   await expect(page.getByTestId("project-plate")).toHaveCount(3);
   await expect(page.getByTestId("project-filament-type")).toHaveText(["PLA", "PLA", "PETG"]);
+  await expect(section.getByTestId("threemf-file-name")).toHaveText("unsliced-project.3mf");
 
   const downloading = page.waitForEvent("download");
   await section.getByTestId("threemf-download").click();
-  expect((await downloading).suggestedFilename()).toBe("sliced-multi-plate.gcode.3mf");
+  expect((await downloading).suggestedFilename()).toBe("unsliced-project.3mf");
 });
 
-test("a 3MF chosen while adding a project by hand brings its plates and filaments, and a refused one can be swapped", async ({
+test("a sliced 3MF chosen while adding a project by hand brings its plates and filaments without being kept, and a refused one can be swapped", async ({
   page,
 }) => {
   await signUp(page);
@@ -82,13 +82,15 @@ test("a 3MF chosen while adding a project by hand brings its plates and filament
   await page.getByTestId("project-save").click();
 
   await expect(page).toHaveURL(/\/ideas$/);
+  await expect(page.getByTestId("toast-notice")).toBeVisible();
   await expect(page.getByTestId("idea-card")).toHaveCount(1);
   await page.getByTestId("idea-card").click(cardCorner);
   await expect(page.getByTestId("project-plates-total")).toHaveAttribute(
     "data-total-minutes",
     "137",
   );
-  await expect(page.getByTestId("threemf-file-name")).toHaveText("sliced-multi-plate.gcode.3mf");
+  await expect(page.getByTestId("project-threemf")).toBeVisible();
+  await expect(page.getByTestId("threemf-file-name")).toHaveCount(0);
 });
 
 test("a 3MF without slice data chosen while adding a project keeps the entered plates and says so", async ({

@@ -197,8 +197,8 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
       }
       created.current = undefined;
       await queryClient.invalidateQueries({ queryKey: projectsKey });
-      if (threemf !== undefined && !threemf.sliced) {
-        showNotice(t("threemf.toast.unsliced"));
+      if (threemf !== undefined) {
+        showNotice(threemf.sliced ? t("threemf.toast.sliced") : t("threemf.toast.unsliced"));
       }
       const { waiting, added } = imports.addedByHand(project.id, linkKey);
       if (waiting) {
