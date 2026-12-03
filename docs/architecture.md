@@ -48,7 +48,7 @@ Rules:
 
 - Every row belongs to a user and every query is scoped to the current user.
 - Duplicate detection: same user, same source, same external model id.
-- Attaching a 3MF replaces the project's plates, filaments and totals; jobs carry no plate state.
+- A 3MF with slice data replaces the project's plates, filaments and totals and is not kept, because Bambu Studio leaves the model out of a sliced file. A 3MF without slice data is kept as the file Bambu Studio opens. Jobs carry no plate state.
 - A job's due hint is the estimated time of all jobs ahead of it plus its own.
 
 ## MakerWorld integration

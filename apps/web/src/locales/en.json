@@ -279,17 +279,17 @@
   },
   "threemf": {
     "title": "3MF file",
-    "formHint": "A sliced file exported from Bambu Studio (.gcode.3mf) brings its print times and filament use, which then replace the plates and filaments below.",
+    "formHint": "A project file (.3mf) is kept and opens in Bambu Studio. A sliced file exported from Bambu Studio (.gcode.3mf) only brings its print times and filament use, which replace the plates and filaments below, and is not kept.",
     "drop": "Drop a 3MF here or choose one, up to {{size}}.",
-    "none": "No 3MF attached yet. A sliced file exported from Bambu Studio (.gcode.3mf) replaces the estimate with its print times and filament use.",
+    "none": "No project file attached yet. A project file (.3mf) is kept and opens in Bambu Studio. A sliced file exported from Bambu Studio (.gcode.3mf) only brings its print times and filament use and is not kept.",
     "choose": "Choose 3MF",
     "attach": "Attach 3MF",
     "replace": "Replace",
     "remove": "Remove",
     "download": "Download",
     "uploading": "Uploading …",
-    "sliced": "The plates and filaments now come from this file.",
-    "unsliced": "This file has no slice data, so the estimate stays as it was. For print times, export the sliced file from Bambu Studio (.gcode.3mf) and attach that one.",
+    "sliced": "The plates and filaments now come from this sliced file. It is not kept, because Bambu Studio opens a sliced file without its model.",
+    "unsliced": "Bambu Studio now opens this file. It has no slice data, so the estimate stays as it was. For your own print times, add the sliced file (.gcode.3mf) here as well.",
     "errors": {
       "tooLarge": "This file is larger than {{size}}. Choose a smaller one.",
       "notThreemf": "This file is not a 3MF.",
@@ -298,6 +298,7 @@
       "failed": "The file could not be attached. Please try again."
     },
     "toast": {
+      "sliced": "The plates and filaments come from the sliced file. It is not kept; attach the project file on the project's page to open it in Bambu Studio.",
       "unsliced": "The 3MF has no slice data, so the plates and filaments you entered stay."
     }
   },
