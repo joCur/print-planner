@@ -94,9 +94,20 @@
       "printerConfig": null,
       "processConfig": null,
       "printerSettings": null,
-      "file": { "name": "", "size": 0, "url": "" }
+      "file": {
+        "name": "",
+        "size": 0,
+        "url": "",
+        "instanceId": 0,
+        "profileId": 0,
+        "f3MfId": "",
+        "profileId2d": "",
+        "isNew": false
+      }
     },
-    "bomsRegion": { "name": "", "icon": "", "link": "", "countries": null }
+    "bomsRegion": { "name": "", "icon": "", "link": "", "countries": null },
+    "packageVersionList": null,
+    "designPublishLabelList": null
   },
   "status": 2,
   "defaultInstanceId": 0,
@@ -117,6 +128,7 @@
     "contestName": "",
     "contestStatus": 0,
     "comment": "",
+    "involvesIpRisk": false,
     "modelPrintIcon": null,
     "allowedLicense": null
   },
@@ -134,7 +146,16 @@
     "printerConfig": null,
     "processConfig": null,
     "printerSettings": null,
-    "file": { "name": "", "size": 0, "url": "" }
+    "file": {
+      "name": "",
+      "size": 0,
+      "url": "",
+      "instanceId": 0,
+      "profileId": 0,
+      "f3MfId": "",
+      "profileId2d": "",
+      "isNew": false
+    }
   },
   "coverLandscape": "",
   "coverPortrait": "",
@@ -186,5 +207,7 @@
   "abTestVariations": { "bomPositionAndPrice": 0 },
   "relateDesignDetail": null,
   "relateDesignInfo": null,
-  "licenseDescriptionInfo": { "title": "", "content": "" }
+  "licenseDescriptionInfo": { "title": "", "content": "" },
+  "packageRateingSortSupportCount": 0,
+  "instanceRateingSortSupportCount": 0
 }
