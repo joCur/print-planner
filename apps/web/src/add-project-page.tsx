@@ -1,10 +1,19 @@
-import type { ProjectRequest } from "@print-planner/contracts";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { Collection, ProjectRequest } from "@print-planner/contracts";
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Check, CircleAlert, Link2, PenLine } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, Folder, Link2, PenLine } from "lucide-react";
 import { motion } from "motion/react";
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { byName, collectionsQuery } from "./collections-client.ts";
+import { Button } from "./components/ui/button.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "./components/ui/dropdown-menu.tsx";
 import {
   linksIn,
   MakerWorldImport,
@@ -93,9 +102,90 @@ function FallbackNotice({ reason }: { reason: ImportFallback }) {
   );
 }
 
+// Collection ids are UUIDs, so this value never stands for a collection.
+const noCollection = "none";
+
+// Where the added projects go: into one of the user's collections, or into none.
+function CollectionChoice({
+  collections,
+  chosen,
+  onChoose,
+}: {
+  collections: Collection[];
+  chosen: Collection | null;
+  onChoose: (collection: Collection | null) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const sorted = collections.toSorted(byName(i18n.language));
+  const name = chosen === null ? t("addProject.collection.none") : chosen.name;
+  return (
+    <div
+      className="mb-3.5 flex min-w-0 items-center gap-2.5 motion-safe:animate-rise"
+      data-testid="add-collection"
+    >
+      <span className="flex-none font-[650] text-[13px] text-ink-2" aria-hidden="true">
+        {t("addProject.collection.label")}
+      </span>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant={chosen === null ? "secondary" : "tint"}
+            size="sm"
+            className="min-w-0 shrink rounded-full"
+            aria-label={t("addProject.collection.trigger", { name })}
+            data-testid="add-collection-trigger"
+            data-collection-id={chosen === null ? undefined : chosen.id}
+          >
+            <Folder aria-hidden="true" />
+            <span className="min-w-0 truncate">{name}</span>
+            <ChevronDown aria-hidden="true" />
+          </Button>
+        </DropdownMenuTrigger>
+        {/* A long name is cut short rather than pushing the menu past the screen's edge. */}
+        <DropdownMenuContent
+          align="start"
+          collisionPadding={12}
+          className="max-w-[min(360px,var(--radix-dropdown-menu-content-available-width))] grid-cols-[minmax(0,1fr)]"
+          data-testid="add-collection-menu"
+        >
+          <DropdownMenuRadioGroup
+            value={chosen === null ? noCollection : chosen.id}
+            onValueChange={(value) => {
+              if (value === noCollection) {
+                onChoose(null);
+                return;
+              }
+              const collection = collections.find((candidate) => candidate.id === value);
+              if (collection === undefined) {
+                throw new Error(`Chose collection ${value}, which is not one of the user's`);
+              }
+              onChoose(collection);
+            }}
+          >
+            <DropdownMenuRadioItem value={noCollection} data-testid="add-collection-none">
+              {t("addProject.collection.none")}
+            </DropdownMenuRadioItem>
+            {sorted.map((collection) => (
+              <DropdownMenuRadioItem
+                key={collection.id}
+                value={collection.id}
+                data-testid="add-collection-option"
+                data-collection-id={collection.id}
+              >
+                <Folder aria-hidden="true" />
+                <span className="min-w-0 truncate">{collection.name}</span>
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
 // Shown above the empty form once a project was saved to add another, in place of a toast that
 // would cover the form's buttons.
-function SavedNotice({ title }: { title: string }) {
+function SavedNotice({ title, collection }: { title: string; collection: string | null }) {
   const { t } = useTranslation();
   return (
     <div
@@ -110,7 +200,9 @@ function SavedNotice({ title }: { title: string }) {
         <Check className="size-3.5 stroke-3" />
       </span>
       <span className="min-w-0 [overflow-wrap:anywhere]">
-        {t("addProject.savedToIdeas", { title })}
+        {collection === null
+          ? t("addProject.savedToIdeas", { title })
+          : t("addProject.savedToCollection", { title, name: collection })}
       </span>
     </div>
   );
@@ -123,11 +215,22 @@ function firstUrl(text: string) {
 
 // One page for both ways of adding a project; neither is a fallback for the other. It opens on the
 // link because MakerWorld is where most models come from.
-// With shared text, from the import link, the import starts right away.
-export function AddProjectPage({ sharedText }: { sharedText?: string }) {
+// With shared text, from the import link, the import starts right away. Opened from a collection,
+// that collection is chosen.
+export function AddProjectPage({
+  sharedText,
+  collectionId,
+}: {
+  sharedText?: string;
+  collectionId?: string | undefined;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { data: collections } = useSuspenseQuery(collectionsQuery);
+  const [chosenId, setChosenId] = useState(collectionId);
+  // A collection deleted meanwhile, or named by an old link, cannot take projects.
+  const collection = collections.find((candidate) => candidate.id === chosenId) ?? null;
   const [mode, setMode] = useState<Mode>("link");
   // Read when a link finishes loading, which can be after the user switched to the manual form.
   const modeRef = useRef<Mode>("link");
@@ -135,17 +238,18 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
   const [fallback, setFallback] = useState<UnavailableEntry>();
   // Counts the projects saved by hand to add another, so the manual form starts empty each time.
   const [formRound, setFormRound] = useState(0);
-  const [savedTitle, setSavedTitle] = useState<string>();
+  const [saved, setSaved] = useState<{ title: string; collection: string | null }>();
 
   function switchMode(next: Mode, nextFallback?: UnavailableEntry) {
     modeRef.current = next;
     setMode(next);
     setFallback(nextFallback);
-    setSavedTitle(undefined);
+    setSaved(undefined);
   }
 
   const imports = useImportList({
     initialUrl: sharedText === undefined ? undefined : firstUrl(sharedText),
+    collection,
     // While the user fills in the manual form, the link's card says it instead.
     onUnavailable: (entry) => {
       if (modeRef.current === "link") {
@@ -166,16 +270,18 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
       request,
       cover,
       threemf,
+      target,
     }: {
       request: ProjectRequest;
       cover: CoverChange;
       threemf: File | undefined;
+      target: Collection | null;
       linkKey: number | undefined;
       stay: boolean;
     }) => {
       const project =
         created.current === undefined
-          ? await createProject(request)
+          ? await createProject({ ...request, collectionId: target === null ? null : target.id })
           : await updateProject({ id: created.current, project: request });
       created.current = project.id;
       await changeCover(project.id, cover);
@@ -190,7 +296,7 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
       return { project, threemf: outcome };
     },
     onMutate: () => setThreemfRefusal(undefined),
-    onSuccess: async ({ project, threemf }, { linkKey, stay }) => {
+    onSuccess: async ({ project, threemf }, { target, linkKey, stay }) => {
       if (threemf !== undefined && "refused" in threemf) {
         setThreemfRefusal(threemf.refused);
         return;
@@ -207,14 +313,35 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
       }
       if (stay) {
         setFallback(undefined);
-        setSavedTitle(project.title);
+        setSaved({ title: project.title, collection: target === null ? null : target.name });
         setFormRound((round) => round + 1);
         return;
       }
-      await navigate({ to: "/ideas", state: { savedProjectIds: [...added] } });
+      const savedProjectIds = [...added];
+      if (target !== null) {
+        await navigate({
+          to: "/ideas/collections/$collectionId",
+          params: { collectionId: target.id },
+          state: { savedProjectIds },
+        });
+        return;
+      }
+      await navigate({ to: "/ideas", state: { savedProjectIds } });
     },
   });
-  const modeSwitch = <ModeSwitch mode={mode} onChange={(next) => switchMode(next)} />;
+  // Without collections there is nothing to choose, and the page stays as plain as before.
+  const top = (
+    <>
+      {collections.length === 0 ? null : (
+        <CollectionChoice
+          collections={collections}
+          chosen={collection}
+          onChoose={(next) => setChosenId(next === null ? undefined : next.id)}
+        />
+      )}
+      <ModeSwitch mode={mode} onChange={(next) => switchMode(next)} />
+    </>
+  );
 
   if (mode === "link") {
     return (
@@ -223,7 +350,7 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
         <h1 className="m-0 mb-[22px] font-bold font-display text-[34px] leading-[1.05] tracking-[-0.025em] motion-safe:animate-rise lg:text-[42px]">
           {t("projectForm.addTitle")}
         </h1>
-        {modeSwitch}
+        {top}
         <MakerWorldImport list={imports} onAddByHand={(entry) => switchMode("manual", entry)} />
       </main>
     );
@@ -237,17 +364,33 @@ export function AddProjectPage({ sharedText }: { sharedText?: string }) {
       heading={t("projectForm.addTitle")}
       intro={
         <>
-          {modeSwitch}
+          {top}
           {fallback ? <FallbackNotice reason={fallback.reason} /> : null}
-          {savedTitle === undefined ? null : <SavedNotice title={savedTitle} />}
+          {saved === undefined ? null : (
+            <SavedNotice title={saved.title} collection={saved.collection} />
+          )}
         </>
       }
       submitLabel={t("projectForm.save")}
       onSave={(request, cover, threemf) =>
-        save.mutate({ request, cover, threemf, linkKey: fallback?.key, stay: false })
+        save.mutate({
+          request,
+          cover,
+          threemf,
+          target: collection,
+          linkKey: fallback?.key,
+          stay: false,
+        })
       }
       onSaveAndAddAnother={(request, cover, threemf) =>
-        save.mutate({ request, cover, threemf, linkKey: fallback?.key, stay: true })
+        save.mutate({
+          request,
+          cover,
+          threemf,
+          target: collection,
+          linkKey: fallback?.key,
+          stay: true,
+        })
       }
       isSaving={save.isPending}
       saveFailed={save.isError}

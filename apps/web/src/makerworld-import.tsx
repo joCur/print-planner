@@ -1,4 +1,5 @@
 import {
+  type Collection,
   type ExistingProject,
   type ImportedProfile,
   type ImportPreview,
@@ -117,16 +118,20 @@ interface ListState {
 // to the manual form and back keeps every link.
 export function useImportList({
   initialUrl,
+  collection,
   onUnavailable,
 }: {
   initialUrl: string | undefined;
+  // Where the projects go. Projects added to a collection are ideas there, whatever the import
+  // destination says.
+  collection: Collection | null;
   // Called when the only link in the list can only be added by hand.
   onUnavailable: (entry: UnavailableEntry) => void;
 }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: settings } = useSuspenseQuery(settingsQuery);
-  const toQueue = settings.importDestination === "queue";
+  const toQueue = collection === null && settings.importDestination === "queue";
   const [state, setState] = useState<ListState>(() => ({
     entries: initialUrl ? [loadingEntry(initialUrl)] : [],
     added: [],
@@ -254,13 +259,18 @@ export function useImportList({
     }));
   }
 
-  // Goes where the projects added since the page opened went; in Ideas they are highlighted.
+  // Goes where the projects added since the page opened went; among ideas they are highlighted.
   async function showAdded() {
-    await navigate(
-      toQueue
-        ? { to: "/queue" }
-        : { to: "/ideas", state: { savedProjectIds: [...latest.current.added] } },
-    );
+    const savedProjectIds = [...latest.current.added];
+    if (collection !== null) {
+      await navigate({
+        to: "/ideas/collections/$collectionId",
+        params: { collectionId: collection.id },
+        state: { savedProjectIds },
+      });
+      return;
+    }
+    await navigate(toQueue ? { to: "/queue" } : { to: "/ideas", state: { savedProjectIds } });
   }
 
   // Models are imported one after another in list order, so queued ones keep that order. Whatever
@@ -287,7 +297,11 @@ export function useImportList({
         .map((profile) => profile.id)
         .filter((id) => entry.chosen.has(id));
       try {
-        const result = await importProject({ url: entry.url, profileIds });
+        const result = await importProject({
+          url: entry.url,
+          profileIds,
+          collectionId: collection === null ? null : collection.id,
+        });
         if ("fallback" in result) {
           changeEntry(entry.key, (current) => ({
             key: current.key,
@@ -335,6 +349,7 @@ export function useImportList({
   return {
     entries: state.entries,
     added: state.added,
+    collection,
     toQueue,
     adding,
     add,
@@ -743,9 +758,32 @@ function EntryCard({
 
 type OnAddByHand = (entry: UnavailableEntry) => void;
 
+// What the bar says depends on where the projects go.
+const destinationTexts = {
+  ideas: {
+    line: "addProject.link.destination",
+    confirm: "addProject.link.confirm",
+    confirmSeveral: "addProject.link.confirmSeveral",
+    show: "addProject.link.showIdeas",
+  },
+  queue: {
+    line: "addProject.link.destinationQueue",
+    confirm: "addProject.link.confirmQueue",
+    confirmSeveral: "addProject.link.confirmQueueSeveral",
+    show: "addProject.link.showQueue",
+  },
+  collection: {
+    line: "addProject.link.destinationCollection",
+    confirm: "addProject.link.confirmCollection",
+    confirmSeveral: "addProject.link.confirmCollectionSeveral",
+    show: "addProject.link.showCollection",
+  },
+} as const;
+
 function AddBar({ list, onAddAnother }: { list: ImportList; onAddAnother: () => void }) {
   const { t } = useTranslation();
-  const { entries, added, toQueue, adding } = list;
+  const { entries, added, collection, toQueue, adding } = list;
+  const texts = destinationTexts[collection !== null ? "collection" : toQueue ? "queue" : "ideas"];
   const count = entries.reduce(
     (sum, entry) => (entry.status === "loaded" ? sum + entry.chosen.size : sum),
     0,
@@ -767,10 +805,11 @@ function AddBar({ list, onAddAnother }: { list: ImportList; onAddAnother: () => 
             })}
           </span>
         ) : (
-          <span className="mr-auto text-[13px] text-ink-2">
-            {t(toQueue ? "addProject.link.destinationQueue" : "addProject.link.destination", {
-              count,
-            })}
+          <span
+            className="mr-auto min-w-0 text-[13px] text-ink-2 [overflow-wrap:anywhere]"
+            data-testid="import-destination"
+          >
+            {t(texts.line, { count, name: collection?.name })}
           </span>
         )}
         {choosing ? (
@@ -791,14 +830,7 @@ function AddBar({ list, onAddAnother }: { list: ImportList; onAddAnother: () => 
               data-testid="import-confirm"
               data-count={count}
             >
-              {count > 1
-                ? t(
-                    toQueue
-                      ? "addProject.link.confirmQueueSeveral"
-                      : "addProject.link.confirmSeveral",
-                    { count },
-                  )
-                : t(toQueue ? "addProject.link.confirmQueue" : "addProject.link.confirm")}
+              {count > 1 ? t(texts.confirmSeveral, { count }) : t(texts.confirm)}
             </Button>
           </div>
         ) : (
@@ -808,7 +840,7 @@ function AddBar({ list, onAddAnother }: { list: ImportList; onAddAnother: () => 
             onClick={() => void list.showAdded()}
             data-testid="import-show-added"
           >
-            {t(toQueue ? "addProject.link.showQueue" : "addProject.link.showIdeas")}
+            {t(texts.show)}
           </Button>
         )}
       </div>

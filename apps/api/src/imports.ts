@@ -8,12 +8,27 @@ import {
   importRequestSchema,
   type ValidationError,
 } from "@print-planner/contracts";
-import { and, type Database, eq, file, inArray, printJob, project } from "@print-planner/db";
+import {
+  and,
+  collectionProject,
+  type Database,
+  eq,
+  file,
+  inArray,
+  printJob,
+  project,
+} from "@print-planner/db";
 import { type ModelSource, ModelSourceError } from "@print-planner/importers";
 import type { Storage } from "@print-planner/storage";
 import { Hono } from "hono";
 import { validator } from "hono/validator";
-import { fileKey, findProjects, insertPlatesAndFilaments, toProject } from "./project-rows.ts";
+import {
+  fileKey,
+  findProjects,
+  insertPlatesAndFilaments,
+  ownsCollection,
+  toProject,
+} from "./project-rows.ts";
 import { appendJobs, queueStatuses } from "./queue.ts";
 import { createRateLimit } from "./rate-limit.ts";
 import type { SessionVariables } from "./session.ts";
@@ -167,7 +182,9 @@ export function createImportRoutes(
         chosen.length === 1 ? model.title : `${model.title} – ${profile.title}`;
       // Each project owns its cover and deletes it with itself, so every one gets its own copy.
       const stored: { profile: ImportedProfile; fileId: string; key: string }[] = [];
-      let ids: string[];
+      const { collectionId } = body;
+      // Undefined when the collection is not the user's, or no longer there; nothing is created.
+      let ids: string[] | undefined;
       try {
         for (const profile of chosen) {
           const fileId = crypto.randomUUID();
@@ -176,6 +193,9 @@ export function createImportRoutes(
           stored.push({ profile, fileId, key });
         }
         ids = await db.transaction(async (tx) => {
+          if (collectionId !== null && !(await ownsCollection(tx, userId, collectionId))) {
+            return undefined;
+          }
           const { importDestination } = await findSettings(tx, userId);
           const created: string[] = [];
           for (const { profile, fileId } of stored) {
@@ -204,7 +224,9 @@ export function createImportRoutes(
               throw new Error("Inserting the imported project returned no row");
             }
             await insertPlatesAndFilaments(tx, row.id, profile);
-            if (importDestination === "queue") {
+            if (collectionId !== null) {
+              await tx.insert(collectionProject).values({ collectionId, projectId: row.id });
+            } else if (importDestination === "queue") {
               await appendJobs(tx, userId, row.id, 1, null);
             }
             created.push(row.id);
@@ -215,6 +237,10 @@ export function createImportRoutes(
         // Without their rows the stored covers would be unreachable, so they go too.
         await Promise.all(stored.map(({ key }) => storage.delete(key)));
         throw error;
+      }
+      if (ids === undefined) {
+        await Promise.all(stored.map(({ key }) => storage.delete(key)));
+        return c.body(null, 404);
       }
       const projects = await Promise.all(
         ids.map(async (id) => {
