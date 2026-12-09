@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.7.0](https://github.com/joCur/print-planner/compare/v1.6.0...v1.7.0) (2026-12-09)
+
+
+### Features
+
+* add new ideas straight into a collection ([#113](https://github.com/joCur/print-planner/issues/113)) ([5cbb033](https://github.com/joCur/print-planner/commit/5cbb03358869cc712de1ccc3f962044210f0fde4))
+* **web:** select several ideas and move them to a collection together ([#114](https://github.com/joCur/print-planner/issues/114)) ([2a54111](https://github.com/joCur/print-planner/commit/2a54111728eea1db5d420e0a1a54d9b300b9d63a)), closes [#112](https://github.com/joCur/print-planner/issues/112)
+
 ## [1.6.0](https://github.com/joCur/print-planner/compare/v1.5.1...v1.6.0) (2026-12-03)
 
 
