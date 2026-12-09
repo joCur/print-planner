@@ -16,6 +16,9 @@ export const importRequestSchema = importPreviewRequestSchema.extend({
     .array(externalId)
     .min(1)
     .refine((ids) => new Set(ids).size === ids.length, "Each profile can be chosen once"),
+  // Projects added to a collection are ideas in it, whatever the import destination says, so
+  // they show where the user added them.
+  collectionId: z.uuid().nullable().default(null),
 });
 
 export const importedProfileSchema = z.object({

@@ -52,6 +52,11 @@ export const projectRequestSchema = z.object({
   dueDate: z.iso.date().nullable().default(null),
 });
 
+// A project added on the add page can go straight into one of the user's collections.
+export const projectCreateRequestSchema = projectRequestSchema.extend({
+  collectionId: z.uuid().nullable().default(null),
+});
+
 export const projectSchema = z.object({
   id: z.uuid(),
   title: z.string(),
@@ -89,6 +94,7 @@ export const projectSchema = z.object({
 export type PlateInput = z.infer<typeof plateInputSchema>;
 export type FilamentInput = z.infer<typeof filamentInputSchema>;
 export type ProjectRequest = z.infer<typeof projectRequestSchema>;
+export type ProjectCreateRequest = z.infer<typeof projectCreateRequestSchema>;
 export type Project = z.infer<typeof projectSchema>;
 export interface ValidationError {
   error: "validation_failed";

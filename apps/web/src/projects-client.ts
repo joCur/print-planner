@@ -4,6 +4,7 @@ import {
   type ImportRequest,
   type JobStatusChange,
   type Project,
+  type ProjectCreateRequest,
   type ProjectRequest,
   type ThreemfAttachment,
   type ThreemfError,
@@ -49,7 +50,7 @@ export const printedQuery = queryOptions({
   },
 });
 
-export async function createProject(project: ProjectRequest) {
+export async function createProject(project: ProjectCreateRequest) {
   const response = await apiClient.api.projects.$post({ json: project });
   if (response.status === 201) {
     return response.json();

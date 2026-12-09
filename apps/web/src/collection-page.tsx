@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi, Link, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Ellipsis, Folder, FolderPlus, Pencil, SearchX, Trash2 } from "lucide-react";
 import { type CSSProperties, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -33,6 +33,10 @@ export function CollectionPage() {
   const { collectionId } = collectionRoute.useParams();
   const { data: collections } = useSuspenseQuery(collectionsQuery);
   const { data: ideas } = useSuspenseQuery(ideasQuery);
+  // Set when projects were just added to this collection.
+  const savedProjectIds = useRouterState({
+    select: (state) => state.location.state.savedProjectIds,
+  });
   const { actions, sheets } = useIdeaSheets();
   const [adding, setAdding] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -127,7 +131,12 @@ export function CollectionPage() {
         ) : (
           <>
             <IdeaViewBar total={members.length} fitting={shown.length} select={selectButton} />
-            <FittingIdeas ideas={shown} actions={actions} selection={selection} />
+            <FittingIdeas
+              ideas={shown}
+              highlightedIds={savedProjectIds}
+              actions={actions}
+              selection={selection}
+            />
           </>
         )}
       </main>

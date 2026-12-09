@@ -466,6 +466,11 @@
       "link": "MakerWorld-Link",
       "manual": "Von Hand"
     },
+    "collection": {
+      "label": "Sammlung",
+      "trigger": "Sammlung: {{name}}",
+      "none": "Keine"
+    },
     "link": {
       "url": "Links zu Modellen",
       "urlPlaceholder": "https://makerworld.com/de/models/…",
@@ -484,10 +489,14 @@
       "destination_other": "Landen in Ideen",
       "destinationQueue_one": "Kommt ans Ende der Warteschlange",
       "destinationQueue_other": "Kommen ans Ende der Warteschlange",
+      "destinationCollection_one": "Landet in „{{name}}“",
+      "destinationCollection_other": "Landen in „{{name}}“",
       "confirm": "Zu Ideen hinzufügen",
       "confirmSeveral": "{{count}} Projekte zu Ideen hinzufügen",
       "confirmQueue": "Zur Warteschlange",
       "confirmQueueSeveral": "{{count}} Projekte zur Warteschlange",
+      "confirmCollection": "Zur Sammlung hinzufügen",
+      "confirmCollectionSeveral": "{{count}} Projekte zur Sammlung hinzufügen",
       "confirmAnother": "Hinzufügen und weiteres",
       "added_one": "{{count}} Projekt hinzugefügt. Die Modelle in der Liste sind noch nicht dabei.",
       "added_other": "{{count}} Projekte hinzugefügt. Die Modelle in der Liste sind noch nicht dabei.",
@@ -495,6 +504,7 @@
       "addedAll_other": "{{count}} Projekte hinzugefügt.",
       "showIdeas": "In Ideen ansehen",
       "showQueue": "Warteschlange ansehen",
+      "showCollection": "Sammlung ansehen",
       "existing": {
         "title": "Dieses Modell hast du schon.",
         "inIdeas": "„{{title}}“ liegt in deinen Ideen.",
@@ -521,7 +531,8 @@
       "importFailed": "MakerWorld hat nicht wie erwartet geantwortet, deshalb klappte der Import nicht. Leg das Modell von Hand an; dein Link steht schon in den Notizen.",
       "rateLimited": "Du hast in den letzten Minuten viele Importe gestartet. Leg dieses Modell von Hand an oder versuch den Link in ein paar Minuten noch einmal. Dein Link steht schon in den Notizen."
     },
-    "savedToIdeas": "„{{title}}“ liegt jetzt in deinen Ideen."
+    "savedToIdeas": "„{{title}}“ liegt jetzt in deinen Ideen.",
+    "savedToCollection": "„{{title}}“ liegt jetzt in „{{name}}“."
   },
   "settings": {
     "title": "Einstellungen",

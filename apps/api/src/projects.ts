@@ -4,6 +4,7 @@ import {
   type Job,
   type Project,
   type ProjectDetail,
+  projectCreateRequestSchema,
   projectRequestSchema,
   type QueueRequest,
   queueRequestSchema,
@@ -14,7 +15,17 @@ import {
   threemfMediaType,
   type ValidationError,
 } from "@print-planner/contracts";
-import { and, type Database, eq, filament, file, inArray, plate, project } from "@print-planner/db";
+import {
+  and,
+  collectionProject,
+  type Database,
+  eq,
+  filament,
+  file,
+  inArray,
+  plate,
+  project,
+} from "@print-planner/db";
 import type { Storage } from "@print-planner/storage";
 import { readThreemf } from "@print-planner/threemf";
 import { Hono } from "hono";
@@ -27,6 +38,7 @@ import {
   fileKey,
   findProjects,
   insertPlatesAndFilaments,
+  ownsCollection,
   type Transaction,
   toProject,
 } from "./project-rows.ts";
@@ -37,6 +49,14 @@ const projectId = z.uuid();
 
 const projectRequest = validator("json", (value, c) => {
   const parsed = projectRequestSchema.safeParse(value);
+  if (!parsed.success) {
+    return c.json({ error: "validation_failed" } satisfies ValidationError, 400);
+  }
+  return parsed.data;
+});
+
+const projectCreateRequest = validator("json", (value, c) => {
+  const parsed = projectCreateRequestSchema.safeParse(value);
   if (!parsed.success) {
     return c.json({ error: "validation_failed" } satisfies ValidationError, 400);
   }
@@ -388,13 +408,21 @@ export function createProjectRoutes(
           200,
         );
       })
-      .post("/", projectRequest, async (c) => {
+      // A collection that is not the user's, or no longer there, creates nothing.
+      .post("/", projectCreateRequest, async (c) => {
         const body = c.req.valid("json");
+        const userId = c.get("userId");
         const id = await db.transaction(async (tx) => {
+          if (
+            body.collectionId !== null &&
+            !(await ownsCollection(tx, userId, body.collectionId))
+          ) {
+            return undefined;
+          }
           const [created] = await tx
             .insert(project)
             .values({
-              userId: c.get("userId"),
+              userId,
               title: body.title,
               notes: body.notes,
               sourceUrl: body.link,
@@ -407,9 +435,17 @@ export function createProjectRoutes(
             throw new Error("Inserting the project returned no row");
           }
           await insertPlatesAndFilaments(tx, created.id, body);
+          if (body.collectionId !== null) {
+            await tx
+              .insert(collectionProject)
+              .values({ collectionId: body.collectionId, projectId: created.id });
+          }
           return created.id;
         });
-        const [row] = await findProjects(db, c.get("userId"), { id });
+        if (id === undefined) {
+          return c.body(null, 404);
+        }
+        const [row] = await findProjects(db, userId, { id });
         if (!row) {
           throw new Error(`Project ${id} vanished right after it was created`);
         }

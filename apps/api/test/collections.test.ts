@@ -195,6 +195,49 @@ describe("moving ideas into a collection", () => {
   });
 });
 
+describe("adding a project straight into a collection", () => {
+  it("creates the project as an idea in the collection, not as a loose idea", async () => {
+    const cookie = await signedInUser();
+    const figures = await createdCollectionId(cookie, "Figures");
+    await createdProjectId(cookie, "Cable clip");
+
+    const response = await send(cookie, "POST", "/api/projects", {
+      title: "Dragon",
+      collectionId: figures,
+    });
+
+    expect(response.status).toBe(201);
+    expect(projectSchema.parse(await response.json()).collection).toEqual({
+      id: figures,
+      name: "Figures",
+    });
+    expect(await ideaCollections(cookie)).toEqual({ Dragon: "Figures", "Cable clip": null });
+  });
+
+  it.each([
+    {
+      name: "another user's collection",
+      collection: async () => createdCollectionId(await signedInUser(), "Figures"),
+    },
+    {
+      name: "a deleted collection",
+      collection: async (cookie: string) => {
+        const id = await createdCollectionId(cookie, "Figures");
+        expect((await deleteCollection(cookie, id)).status).toBe(204);
+        return id;
+      },
+    },
+  ])("refuses $name and creates nothing", async ({ collection }) => {
+    const cookie = await signedInUser();
+    const collectionId = await collection(cookie);
+
+    const response = await send(cookie, "POST", "/api/projects", { title: "Dragon", collectionId });
+
+    expect(response.status).toBe(404);
+    expect(await ideaCollections(cookie)).toEqual({});
+  });
+});
+
 describe("a project in a collection", () => {
   it("is back in its collection once its last job is removed from the queue", async () => {
     const cookie = await signedInUser();

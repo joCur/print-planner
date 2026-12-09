@@ -40,6 +40,13 @@ function delay(ms: number): CSSProperties {
 
 const countBump = { duration: 0.38, ease: [0.34, 1.56, 0.64, 1] } as const;
 
+// On a collection's page, adding a project puts it into that collection.
+function useAddSearch(): { collection?: string } {
+  const matchRoute = useMatchRoute();
+  const onCollection = matchRoute({ to: "/ideas/collections/$collectionId" });
+  return onCollection === false ? {} : { collection: onCollection.collectionId };
+}
+
 // The number of jobs waiting or printing, shown on the queue's navigation item once there are any.
 function useQueueCount(): number | undefined {
   const { data } = useQuery(queueQuery);
@@ -110,6 +117,7 @@ function Sidebar({ email }: { email: string }) {
   const { t } = useTranslation();
   const signOut = useSignOut();
   const queueCount = useQueueCount();
+  const addSearch = useAddSearch();
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col gap-[22px] self-start overflow-y-auto px-[18px] py-6 lg:flex [&>*]:flex-none">
       <Link
@@ -125,7 +133,7 @@ function Sidebar({ email }: { email: string }) {
         style={delay(entranceDelay.add)}
         data-testid="add-project"
       >
-        <Link to="/add">
+        <Link to="/add" search={addSearch}>
           <Plus aria-hidden="true" />
           {t("nav.addProject")}
         </Link>
@@ -222,6 +230,7 @@ function PhoneHeader({ email }: { email: string }) {
 function TabBar() {
   const { t } = useTranslation();
   const queueCount = useQueueCount();
+  const addSearch = useAddSearch();
   return (
     <div className="fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-[440px] gap-2.5 lg:hidden">
       <nav
@@ -265,6 +274,7 @@ function TabBar() {
       </nav>
       <Link
         to="/add"
+        search={addSearch}
         className="grid size-[60px] flex-none place-items-center self-center rounded-[22px] bg-primary text-primary-foreground shadow-[0_10px_28px_-8px_color-mix(in_srgb,var(--pp-accent)_70%,transparent),var(--pp-shadow-pop)] transition-transform duration-[140ms] ease-pp active:scale-94"
         aria-label={t("nav.addProject")}
         title={t("nav.addProject")}
