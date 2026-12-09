@@ -119,8 +119,11 @@
       "none": "Aus der Sammlung nehmen",
       "newLabel": "Neue Sammlung",
       "createAndMove": "Anlegen und verschieben",
-      "moved": "In „{{name}}“ verschoben",
-      "takenOut": "Aus „{{name}}“ genommen"
+      "moved_one": "In „{{name}}“ verschoben",
+      "moved_other": "{{count}} Ideen in „{{name}}“ verschoben",
+      "takenOut_one": "Aus „{{name}}“ genommen",
+      "takenOut_other": "{{count}} Ideen aus „{{name}}“ genommen",
+      "takenOutOfSeveral_other": "{{count}} Ideen aus ihren Sammlungen genommen"
     },
     "add": {
       "open": "Ideen hinzufügen",
@@ -163,6 +166,14 @@
       "text": "Wähl eine längere Zeit oder zeig wieder alle Ideen.",
       "clear": "Alle Ideen zeigen"
     }
+  },
+  "selection": {
+    "start": "Auswählen",
+    "label": "Ausgewählte Ideen",
+    "count_one": "{{count}} ausgewählt",
+    "count_other": "{{count}} ausgewählt",
+    "move": "Verschieben …",
+    "end": "Auswahl beenden"
   },
   "projectForm": {
     "addTitle": "Projekt hinzufügen",

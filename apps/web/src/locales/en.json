@@ -119,8 +119,11 @@
       "none": "Take out of the collection",
       "newLabel": "New collection",
       "createAndMove": "Create and move",
-      "moved": "Moved to “{{name}}”",
-      "takenOut": "Taken out of “{{name}}”"
+      "moved_one": "Moved to “{{name}}”",
+      "moved_other": "Moved {{count}} ideas to “{{name}}”",
+      "takenOut_one": "Taken out of “{{name}}”",
+      "takenOut_other": "Took {{count}} ideas out of “{{name}}”",
+      "takenOutOfSeveral_other": "Took {{count}} ideas out of their collections"
     },
     "add": {
       "open": "Add ideas",
@@ -163,6 +166,14 @@
       "text": "Pick a longer time, or show all ideas again.",
       "clear": "Show all ideas"
     }
+  },
+  "selection": {
+    "start": "Select",
+    "label": "Selected ideas",
+    "count_one": "{{count}} selected",
+    "count_other": "{{count}} selected",
+    "move": "Move to …",
+    "end": "End selection"
   },
   "projectForm": {
     "addTitle": "Add project",

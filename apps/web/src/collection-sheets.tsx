@@ -193,36 +193,92 @@ export function CollectionNameSheet({
   );
 }
 
-function MoveChoices({ project, onDone }: { project: Project; onDone: () => void }) {
+// Where ideas were before a move, one entry per collection, so that undoing can put them back.
+type Origin = { collection: Collection | null; projectIds: string[] };
+
+function originsOf(projects: Project[]): Origin[] {
+  const origins = new Map<string | null, Origin>();
+  for (const project of projects) {
+    const key = project.collection?.id ?? null;
+    const origin = origins.get(key);
+    if (origin) {
+      origin.projectIds.push(project.id);
+    } else {
+      origins.set(key, { collection: project.collection, projectIds: [project.id] });
+    }
+  }
+  return [...origins.values()];
+}
+
+// Puts every idea back into the collection it came from, or takes it out of the target again if
+// it came from outside every collection.
+function putBack(origins: Origin[], target: Collection | null) {
+  return Promise.all(
+    origins.map(({ collection, projectIds }) => {
+      if (collection !== null) {
+        return moveIntoCollection({ collectionId: collection.id, projectIds });
+      }
+      if (target === null) {
+        throw new Error("Ideas from outside every collection cannot have been taken out of one");
+      }
+      return Promise.all(
+        projectIds.map((projectId) => takeOutOfCollection({ collectionId: target.id, projectId })),
+      );
+    }),
+  );
+}
+
+function isInCollection(project: Project): project is Project & { collection: Collection } {
+  return project.collection !== null;
+}
+
+function MoveChoices({ projects, onMoved }: { projects: Project[]; onMoved: () => void }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const showUndo = useUndoToast();
   const { data: collections } = useSuspenseQuery(collectionsQuery);
-  const from = project.collection;
-  // Undoing puts the idea back where it was: in its old collection, or outside every collection.
+  const inCollections = projects.filter(isInCollection);
+  // A collection that already holds every idea is where they are; one that holds only some of
+  // them still takes the others.
+  const [first] = projects;
+  const shared = first?.collection ?? null;
+  const currentId =
+    shared !== null && projects.every((project) => project.collection?.id === shared.id)
+      ? shared.id
+      : undefined;
   const move = useMutation({
     mutationFn: async (target: Collection | null) => {
       if (target !== null) {
-        await moveIntoCollection({ collectionId: target.id, projectIds: [project.id] });
+        const moving = projects.filter((project) => project.collection?.id !== target.id);
+        await moveIntoCollection({
+          collectionId: target.id,
+          projectIds: moving.map((project) => project.id),
+        });
         return {
-          message: t("collections.move.moved", { name: target.name }),
-          undo: () =>
-            from === null
-              ? takeOutOfCollection({ collectionId: target.id, projectId: project.id })
-              : moveIntoCollection({ collectionId: from.id, projectIds: [project.id] }),
+          message: t("collections.move.moved", { name: target.name, count: moving.length }),
+          undo: () => putBack(originsOf(moving), target),
         };
       }
-      if (from === null) {
-        throw new Error("An idea outside every collection cannot be taken out of one");
-      }
-      await takeOutOfCollection({ collectionId: from.id, projectId: project.id });
+      await Promise.all(
+        inCollections.map((project) =>
+          takeOutOfCollection({ collectionId: project.collection.id, projectId: project.id }),
+        ),
+      );
+      const origins = originsOf(inCollections);
+      const [only] = origins;
       return {
-        message: t("collections.move.takenOut", { name: from.name }),
-        undo: () => moveIntoCollection({ collectionId: from.id, projectIds: [project.id] }),
+        message:
+          origins.length === 1 && only?.collection
+            ? t("collections.move.takenOut", {
+                name: only.collection.name,
+                count: inCollections.length,
+              })
+            : t("collections.move.takenOutOfSeveral", { count: inCollections.length }),
+        undo: () => putBack(origins, null),
       };
     },
     onSuccess: ({ message, undo }) => {
-      onDone();
+      onMoved();
       showUndo(message, undo);
     },
     // A collection created for the move is listed even when the move itself failed.
@@ -234,15 +290,19 @@ function MoveChoices({ project, onDone }: { project: Project; onDone: () => void
     <>
       <div className="grid gap-0.5">
         <SheetTitle>{t("collections.move.title")}</SheetTitle>
-        <SheetDescription className="mt-0">{project.title}</SheetDescription>
+        <SheetDescription className="mt-0">
+          {projects.length === 1 && first
+            ? first.title
+            : t("collections.count", { count: projects.length })}
+        </SheetDescription>
       </div>
-      {sorted.length === 0 && from === null ? null : (
+      {sorted.length === 0 && inCollections.length === 0 ? null : (
         <ul
           className="-m-1 grid max-h-[40dvh] list-none gap-1 overflow-y-auto p-1"
           data-testid="collection-choices"
         >
           {sorted.map((collection) => {
-            const current = collection.id === from?.id;
+            const current = collection.id === currentId;
             return (
               <li key={collection.id}>
                 <button
@@ -264,7 +324,7 @@ function MoveChoices({ project, onDone }: { project: Project; onDone: () => void
               </li>
             );
           })}
-          {from === null ? null : (
+          {inCollections.length === 0 ? null : (
             <li>
               <button
                 type="button"
@@ -301,22 +361,25 @@ function MoveChoices({ project, onDone }: { project: Project; onDone: () => void
   );
 }
 
-// Moves one idea into a collection, into a new one, or out of the one it is in.
+// Moves one or several ideas into a collection, into a new one, or out of the ones they are in.
+// Closing the sheet without a move leaves everything as it was; onMoved follows a move.
 export function MoveToCollectionSheet({
-  project,
+  projects,
   onClose,
+  onMoved,
 }: {
-  project: Project | undefined;
+  projects: Project[] | undefined;
   onClose: () => void;
+  onMoved: () => void;
 }) {
-  // The sheet keeps showing the last idea while it slides out after closing.
-  const [shown, setShown] = useState(project);
-  if (project !== undefined && project !== shown) {
-    setShown(project);
+  // The sheet keeps showing the last ideas while it slides out after closing.
+  const [shown, setShown] = useState(projects);
+  if (projects !== undefined && projects !== shown) {
+    setShown(projects);
   }
   return (
     <Sheet
-      open={project !== undefined}
+      open={projects !== undefined}
       onOpenChange={(open) => {
         if (!open) {
           onClose();
@@ -328,7 +391,7 @@ export function MoveToCollectionSheet({
         className="outline-none"
         data-testid="move-to-collection-sheet"
       >
-        {shown ? <MoveChoices project={shown} onDone={onClose} /> : null}
+        {shown ? <MoveChoices projects={shown} onMoved={onMoved} /> : null}
       </SheetContent>
     </Sheet>
   );
