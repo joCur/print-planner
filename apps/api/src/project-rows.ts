@@ -1,5 +1,14 @@
 import type { FilamentInput, PlateInput, Project } from "@print-planner/contracts";
-import { type Database, filament, notExists, plate, printJob } from "@print-planner/db";
+import {
+  and,
+  collection,
+  type Database,
+  eq,
+  filament,
+  notExists,
+  plate,
+  printJob,
+} from "@print-planner/db";
 
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -19,6 +28,19 @@ export async function insertPlatesAndFilaments(
       .insert(filament)
       .values(rows.filaments.map((row, position) => ({ ...row, projectId, position })));
   }
+}
+
+// New projects can only go into a collection of their own user.
+export async function ownsCollection(
+  tx: Transaction,
+  userId: string,
+  collectionId: string,
+): Promise<boolean> {
+  const [owned] = await tx
+    .select({ id: collection.id })
+    .from(collection)
+    .where(and(eq(collection.id, collectionId), eq(collection.userId, userId)));
+  return owned !== undefined;
 }
 
 export function fileKey(userId: string, fileId: string): string {

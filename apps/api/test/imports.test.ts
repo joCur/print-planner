@@ -1,6 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { readdir } from "node:fs/promises";
-import { importPreviewSchema, jobSchema, projectSchema } from "@print-planner/contracts";
+import {
+  collectionSchema,
+  importPreviewSchema,
+  jobSchema,
+  projectSchema,
+} from "@print-planner/contracts";
 import { createDatabase } from "@print-planner/db";
 import { runMigrations } from "@print-planner/db/migrate";
 import { recordedCover } from "@print-planner/importers/fixtures";
@@ -416,6 +421,99 @@ describe("the import destination", () => {
       .parse(await ideas.json())
       .map(({ id }) => id);
     expect(ideaIds).toEqual([project.id]);
+  });
+});
+
+async function createdCollectionId(cookie: string, name: string): Promise<string> {
+  const response = await post(cookie, "/api/collections", { name });
+  expect(response.status).toBe(201);
+  return collectionSchema.parse(await response.json()).id;
+}
+
+// Each idea's title with the name of the collection it is in, or null when it is in none.
+async function ideaCollections(cookie: string) {
+  const response = await app.request("/api/ideas", { headers: { cookie } });
+  expect(response.status).toBe(200);
+  return Object.fromEntries(
+    z
+      .array(projectSchema)
+      .parse(await response.json())
+      .map((idea) => [idea.title, idea.collection?.name ?? null]),
+  );
+}
+
+describe("importing into a collection", () => {
+  it("makes every chosen profile an idea in the collection", async () => {
+    const cookie = await signedInUser();
+    const keychains = await createdCollectionId(cookie, "Keychains");
+
+    const response = await post(cookie, "/api/imports", {
+      url: keychainUrl,
+      profileIds: ["977256", "977394"],
+      collectionId: keychains,
+    });
+
+    expect(response.status).toBe(201);
+    const collections = z
+      .array(projectSchema)
+      .parse(await response.json())
+      .map((project) => project.collection);
+    expect(collections).toEqual([
+      { id: keychains, name: "Keychains" },
+      { id: keychains, name: "Keychains" },
+    ]);
+    expect(Object.values(await ideaCollections(cookie))).toEqual(["Keychains", "Keychains"]);
+  });
+
+  it("keeps the projects as ideas in the collection when the import destination is Queue", async () => {
+    const cookie = await signedInUser();
+    const bookmarks = await createdCollectionId(cookie, "Bookmarks");
+    await chooseImportDestination(cookie, "queue");
+
+    const response = await post(cookie, "/api/imports", {
+      url: bookmarkUrl,
+      profileIds: ["977265"],
+      collectionId: bookmarks,
+    });
+
+    expect(response.status).toBe(201);
+    expect(await queueJobs(cookie)).toEqual([]);
+    expect(await ideaCollections(cookie)).toEqual({
+      "Stormlight archive - The Way of Kings Bookmark": "Bookmarks",
+    });
+  });
+
+  it.each([
+    {
+      name: "another user's collection",
+      collection: async () => createdCollectionId(await signedInUser(), "Bookmarks"),
+    },
+    {
+      name: "a deleted collection",
+      collection: async (cookie: string) => {
+        const id = await createdCollectionId(cookie, "Bookmarks");
+        const deleted = await app.request(`/api/collections/${id}`, {
+          method: "DELETE",
+          headers: { cookie },
+        });
+        expect(deleted.status).toBe(204);
+        return id;
+      },
+    },
+  ])("refuses $name and creates nothing, not even a stored cover", async ({ collection }) => {
+    const cookie = await signedInUser();
+    const collectionId = await collection(cookie);
+    const filesBefore = await storedFiles();
+
+    const response = await post(cookie, "/api/imports", {
+      url: bookmarkUrl,
+      profileIds: ["977265"],
+      collectionId,
+    });
+
+    expect(response.status).toBe(404);
+    expect(await ideaCollections(cookie)).toEqual({});
+    expect(await storedFiles()).toEqual(filesBefore);
   });
 });
 
