@@ -191,12 +191,26 @@ const printedRoute = createRoute({
   component: PrintedPage,
 });
 
+interface AddProjectSearch {
+  // Set when adding was opened from a collection's page; what is added goes into that collection.
+  collection?: string;
+}
+
 const addProjectRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/add",
+  validateSearch: (search: Record<string, unknown>): AddProjectSearch =>
+    typeof search.collection === "string" ? { collection: search.collection } : {},
   // The manual form checks a chosen image against the upload limit.
-  loader: ({ context }) => context.queryClient.ensureQueryData(uploadLimitQuery),
-  component: AddProjectPage,
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(uploadLimitQuery),
+      context.queryClient.ensureQueryData(collectionsQuery),
+    ]),
+  component: function AddProjectRoute() {
+    const { collection } = addProjectRoute.useSearch();
+    return <AddProjectPage collectionId={collection} />;
+  },
 });
 
 interface ImportSearch {
@@ -208,7 +222,11 @@ const importRoute = createRoute({
   path: "/import",
   validateSearch: (search: Record<string, unknown>): ImportSearch =>
     typeof search.url === "string" ? { url: search.url } : {},
-  loader: ({ context }) => context.queryClient.ensureQueryData(uploadLimitQuery),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(uploadLimitQuery),
+      context.queryClient.ensureQueryData(collectionsQuery),
+    ]),
   component: function ImportRoute() {
     const { url } = importRoute.useSearch();
     return <AddProjectPage key={url} sharedText={url ?? ""} />;

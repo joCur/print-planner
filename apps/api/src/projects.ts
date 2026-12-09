@@ -413,7 +413,10 @@ export function createProjectRoutes(
         const body = c.req.valid("json");
         const userId = c.get("userId");
         const id = await db.transaction(async (tx) => {
-          if (body.collectionId !== null && !(await ownsCollection(tx, userId, body.collectionId))) {
+          if (
+            body.collectionId !== null &&
+            !(await ownsCollection(tx, userId, body.collectionId))
+          ) {
             return undefined;
           }
           const [created] = await tx
