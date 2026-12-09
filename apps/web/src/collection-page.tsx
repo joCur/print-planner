@@ -12,6 +12,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "./components/ui/dropdown-menu.tsx";
+import { useIdeaSelection } from "./idea-selection.tsx";
 import { IdeaViewBar, useShownIdeas } from "./idea-view.tsx";
 import { FittingIdeas, useIdeaSheets } from "./ideas-page.tsx";
 import { ideasQuery } from "./projects-client.ts";
@@ -39,6 +40,7 @@ export function CollectionPage() {
   const collection = collections.find((candidate) => candidate.id === collectionId);
   const members = ideas.filter((idea) => idea.collection?.id === collectionId);
   const { shown } = useShownIdeas(members);
+  const { selection, selectButton, bar } = useIdeaSelection(shown);
   if (collection === undefined) {
     return <CollectionNotFound />;
   }
@@ -124,13 +126,14 @@ export function CollectionPage() {
           </div>
         ) : (
           <>
-            <IdeaViewBar total={members.length} fitting={shown.length} />
-            <FittingIdeas ideas={shown} actions={actions} />
+            <IdeaViewBar total={members.length} fitting={shown.length} select={selectButton} />
+            <FittingIdeas ideas={shown} actions={actions} selection={selection} />
           </>
         )}
       </main>
       {/* Outside the page's list, so a sheet slides out even after its idea left the collection. */}
       {sheets}
+      {bar}
       <AddIdeasSheet collection={collection} open={adding} onClose={() => setAdding(false)} />
       <CollectionNameSheet
         open={renaming}
